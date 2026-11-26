@@ -182,6 +182,26 @@ def load_map(version: str = ONTOLOGY_VERSION, ontology_dir: Path | None = None) 
     return [e for e in entries if e.status == "active"]
 
 
+TOTAL_MR_FILENAME = "total_mr.yaml"
+
+
+def load_total_mr_classes(
+    version: str = ONTOLOGY_VERSION, ontology_dir: Path | None = None
+) -> list[dict[str, Any]]:
+    """加载 total_mr 50 类（ts_index/totalseg_class/part），按 ts_index 升序。
+
+    与 map.yaml（CT 117 类 NL 解析表）分离，见 total_mr.yaml 头注。
+    """
+    path = (ontology_dir or ONTOLOGY_DIR) / version / TOTAL_MR_FILENAME
+    if not path.exists():
+        raise OntologyError(f"total_mr 类表不存在：{path}")
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    classes = raw.get("classes")
+    if not isinstance(classes, list):
+        raise OntologyError("total_mr.yaml 格式错误：classes 必须是列表")
+    return sorted(classes, key=lambda c: c["ts_index"])
+
+
 def load_overrides(
     version: str = ONTOLOGY_VERSION, ontology_dir: Path | None = None
 ) -> dict[str, MapEntry]:

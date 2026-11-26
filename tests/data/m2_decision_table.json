@@ -355,8 +355,8 @@
   "research_distill": "allowed",
   "research_use": "allowed",
   "route": [
-   false,
-   "blocked:not-ready"
+   true,
+   "ok+license_inherits"
   ]
  },
  "totalsegmentator/trunk_cavities": {

@@ -83,6 +83,60 @@ def class_map_present(entry: dict) -> bool:
         m in cls_ref for m in READY_PLACEHOLDER_MARKERS
     )
 
+# total_mr（N1-1/N1-2）：850 organ(29) + 851 muscle(21) 两模型组合。权重实测
+# （2026-11-26，sha256/size 本轮重哈希，与 phase-1 §4.2 一致）；status=verified
+# 要求每个组件都有 sha256+size，故用 components 列表，顶层不放单一 sha256。
+_TS_RESULTS = "~/.totalsegmentator/nnunet/results/"
+_TS_TRAINER = "nnUNetTrainer_2000epochs_NoMirroring__nnUNetPlans__3d_fullres"
+_TOTAL_MR_ENTRY: dict = {
+    "teacher_id": "totalsegmentator",
+    "task": "total_mr",
+    "checkpoint_id": "TotalSegmentator 2.10.0 total_mr = "
+    "Dataset850_TotalSegMRI_part1_organs_1088subj + "
+    "Dataset851_TotalSegMRI_part2_muscles_1088subj (fold_0/checkpoint_final.pth)",
+    "modalities": ("MR",),
+    "output_type": "mask",
+    "known_restrictions": [],
+    "provenance": {
+        "source": "https://github.com/wasserth/TotalSegmentator/ (README Subtasks 清单)",
+        "version": "2.10.0",
+        "verified": "M7-LICENSE-CHECK §四（公开 _mr 任务同在 Apache-2.0 清单内）；"
+        "权重 sha256/size 本机实测（N1-1）",
+    },
+    "weight_integrity": {
+        "status": "verified",
+        "components": [
+            {
+                "dataset": "Dataset850_TotalSegMRI_part1_organs_1088subj",
+                "sha256": "8577a4c22b5cc43e9ccc5fa6203451ee4b22f54000bf16cfc1c5625439861129",
+                "size_bytes": 250949869,
+                "checkpoint_path": _TS_RESULTS
+                + "Dataset850_TotalSegMRI_part1_organs_1088subj/"
+                + _TS_TRAINER
+                + "/fold_0/checkpoint_final.pth",
+            },
+            {
+                "dataset": "Dataset851_TotalSegMRI_part2_muscles_1088subj",
+                "sha256": "87d29b95c7e0db6cc402d773e58c24386ab1c40bc6d4923cd8144795bfebb2a0",
+                "size_bytes": 249849517,
+                "checkpoint_path": _TS_RESULTS
+                + "Dataset851_TotalSegMRI_part2_muscles_1088subj/"
+                + _TS_TRAINER
+                + "/fold_0/checkpoint_final.pth",
+            },
+        ],
+    },
+    "attribution_required": True,
+    "share_alike": False,
+    "license_verified": True,
+    "restriction_basis": "许可明文：Apache-2.0（LICENSE-CHECK §四，公开 _mr 任务 "
+    "同在 Apache-2.0 清单内）。两轴：署名义务，无 SA",
+    "output_license_inherits": [],
+    "class_map_ref": "ontology/v1/total_mr.yaml（以 TS 2.10.0 包内 "
+    "class_map['total_mr'] 50 类为准；不使用 Ultralytics 子集的 28 类）",
+    "data_contract_version": "v1",
+}
+
 # 首批条目（M7-LICENSE-CHECK §二/四/八 + M7-PLAN v3.2 §二；provenance 即核查依据）
 TEACHER_REGISTRY: list[dict] = [
     # TotalSegmentator 公开任务（TS CT 主力 + MRI _mr 族；Apache-2.0，§四）
@@ -145,12 +199,13 @@ TEACHER_REGISTRY: list[dict] = [
         "data_contract_version": "v1",
     }
     for t in (
-        "total_mr",
         "body_mr",
         "vertebrae_mr",
         "liver_segments_mr",
         "liver_lesions_mr",
     )
+] + [
+    _TOTAL_MR_ENTRY,
 ] + [
     # MRI-CORE ViT-B：特征编码器，不是开箱分割教师（LICENSE-CHECK §二）
     {
