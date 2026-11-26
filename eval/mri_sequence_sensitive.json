@@ -1,0 +1,180 @@
+{
+ "meta": {
+  "name": "mri_sequence_sensitive",
+  "generated_at": "2026-11-26",
+  "run": "N1-5 \u5e8f\u5217\u654f\u611f\u6027\u5c42\uff1aCrossPan \u914d\u5bf9\u5e8f\u5217\uff08T1/T2/OOP\uff0cGT \u80f0\u817a world-space \u91cd\u53e0 >0.3 \u5224\u540c\u75c5\u4f8b\uff09total_mr \u6559\u5e08\u63a8\u7406 vs CrossPan GT\uff08\u5355\u7c7b pancreas\uff09",
+  "threshold": 0.15,
+  "support_min": 5,
+  "n_runs": 66,
+  "n_scored": 66,
+  "note": "\u5dee\u5f02 >0.15 \u8fdb sequence_sensitive_classes\uff0cM7-e \u5bf9\u8fd9\u4e9b\u7c7b\u964d\u6743\u6216\u6807\u9700\u5e8f\u5217\u6761\u4ef6\u5316\uff1b(sequence, class) \u652f\u6301\u6570 <5 \u6807 insufficient_support\u3001\u4e0d\u8fdb\u52a0\u6743\u8bad\u7ec3\u3001\u4fdd\u7559\u672a\u52a0\u6743\u57fa\u7ebf\uff08\u63a5 B1 mri_split_manifest.json sequence_class_support \u53e3\u5f84\uff09"
+ },
+ "per_class_dice": {
+  "pancreas": {
+   "OOP": 0.475872530178792,
+   "T1": 0.6610670212156957,
+   "T2": 0.3043231818096961
+  }
+ },
+ "sequence_sensitive_classes": [
+  "pancreas"
+ ],
+ "support_grid": {
+  "rows": [
+   {
+    "sequence": "crosspan_oop",
+    "class": "pancreas",
+    "n": 20,
+    "support": "ok",
+    "sequence_available": true
+   },
+   {
+    "sequence": "crosspan_t1",
+    "class": "pancreas",
+    "n": 30,
+    "support": "ok",
+    "sequence_available": true
+   },
+   {
+    "sequence": "crosspan_t2",
+    "class": "pancreas",
+    "n": 16,
+    "support": "ok",
+    "sequence_available": true
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "spleen",
+    "n": 59,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "kidney_right",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "kidney_left",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "gallbladder",
+    "n": 55,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "esophagus",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "liver",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "stomach",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "aorta",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "inferior_vena_cava",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "pancreas",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "adrenal_gland_right",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "adrenal_gland_left",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "duodenum",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "urinary_bladder",
+    "n": 2,
+    "support": "insufficient_support"
+   },
+   {
+    "sequence": "chaos_t1dual",
+    "class": "liver",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t1dual",
+    "class": "kidney_right",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t1dual",
+    "class": "kidney_left",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t1dual",
+    "class": "spleen",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t2spir",
+    "class": "liver",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t2spir",
+    "class": "kidney_right",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t2spir",
+    "class": "kidney_left",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t2spir",
+    "class": "spleen",
+    "n": 20,
+    "support": "ok"
+   }
+  ],
+  "insufficient_support": []
+ }
+}
