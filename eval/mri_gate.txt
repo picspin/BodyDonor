@@ -1,0 +1,32 @@
+# N1-5 MRI 核心门禁集（AMOS22 MRI）：20 Va + 10 Tr（seed=20261126 分层）
+# case_ids_hash=c53139780e87da33；与 CT gate（eval/holdout.txt）不混算
+amos_0510	amos_mri
+amos_0518	amos_mri
+amos_0522	amos_mri
+amos_0544	amos_mri
+amos_0545	amos_mri
+amos_0546	amos_mri
+amos_0547	amos_mri
+amos_0549	amos_mri
+amos_0550	amos_mri
+amos_0551	amos_mri
+amos_0552	amos_mri
+amos_0553	amos_mri
+amos_0554	amos_mri
+amos_0556	amos_mri
+amos_0559	amos_mri
+amos_0561	amos_mri
+amos_0562	amos_mri
+amos_0563	amos_mri
+amos_0568	amos_mri
+amos_0570	amos_mri
+amos_0572	amos_mri
+amos_0573	amos_mri
+amos_0575	amos_mri
+amos_0576	amos_mri
+amos_0578	amos_mri
+amos_0581	amos_mri
+amos_0588	amos_mri
+amos_0590	amos_mri
+amos_0595	amos_mri
+amos_0598	amos_mri
