@@ -148,6 +148,7 @@ def record_qc_trace(
     student_source: str | None,
     thresholds: dict[str, Any],
     modality: str | None = None,
+    teacher_id: str | None = None,
 ) -> DecisionTrace:
     """构造 qc_scoring 阶段 trace（qc_series 产 QCReport 的同一事务里 add）。
 
@@ -155,6 +156,9 @@ def record_qc_trace(
     gate_decision 尚未发生 → null（gate_decision 阶段另记一条）。
     S3 增列：modality 由调用方传入（qc_series 已查 Series.modality）；
     skip_reason 从 rule_scores 的 skipped 原文提取（写入处已有，不新造 plumbing）。
+    N1-6：teacher_id = 本次决策中被评估的教师（调用方传入，不从 qc_trace 查
+    注册表）；nnInteractive 产物填 baselineTeacherVersion；无教师上下文
+    （review-ui 人工 mask）→ None，不硬造。
     """
     return DecisionTrace(
         case_id=case_id,
@@ -175,6 +179,7 @@ def record_qc_trace(
         calibration=snapshot_calibration(thresholds),
         modality=modality,
         skip_reason=_skip_reasons(rule_scores),
+        teacher_id=teacher_id,
     )
 
 
@@ -194,6 +199,7 @@ def record_gate_trace(
     sample_group: str | None,
     thresholds: dict[str, Any],
     modality: str | None = None,
+    teacher_id: str | None = None,
 ) -> DecisionTrace:
     """构造 gate_decision 阶段 trace（generate_review_tasks 分档+建任务同一事务）。
 
@@ -202,6 +208,8 @@ def record_gate_trace(
     S3 W10：modality/skip_reason 与 qc_scoring trace 同源——modality 由
     qc_pipeline 从 persisted QCReport.rule_scores 所属 Series 传入（generate_
     review_tasks 候选池行含 Series.modality），skip_reason 从 rule_scores 提取。
+    N1-6：teacher_id = 本次路由决策中被评估的教师（与 qc_scoring 同一 mask
+    同一解析，调用方传入）；无教师上下文 → None。
     """
     return DecisionTrace(
         case_id=case_id,
@@ -228,6 +236,7 @@ def record_gate_trace(
         review_task_id=review_task_id,
         modality=modality,
         skip_reason=_skip_reasons(rule_scores),
+        teacher_id=teacher_id,
     )
 
 

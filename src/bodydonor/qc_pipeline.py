@@ -50,6 +50,37 @@ def _latest_mask_version(session, series_id: str) -> MaskVersion | None:  # noqa
     )
 
 
+# N1-6：教师产物 created_by 规范形 {registry_id}:{task}（registry_id 前缀表）；
+# legacy 连字符形 {registry_id}-{task} 归一。review-ui 三种非教师产物不在此表，
+# 解析为 None（不冒充教师）。join 交叉验证见 tests/test_m6f_trace.py 不变量。
+_TEACHER_CREATED_BY_PREFIXES = ("totalsegmentator",)
+
+
+def _teacher_id_for_mask(mv: Any) -> str | None:  # noqa: ANN401
+    """被评估/被路由 mask 的 teacher_id（MaskVersion.created_by 解析）。
+
+    - 教师产物：规范形 "{registry_id}:{task}" 原样；legacy
+      "{registry_id}-{task}"（TOT-2 前历史行）→ "{registry_id}:{task}"。
+    - nnInteractive 产物（review-ui-submit-nni）：teacher_id =
+      provenance.baselineTeacherVersion（修正所基于的教师版本；不是
+      source 值 nninteractive_guided）。
+    - review-ui / review-ui-propagate / NULL（人工与人工传播 mask，非教师
+      产物）→ None，不硬造。
+    """
+    created_by = getattr(mv, "created_by", None)
+    if not created_by:
+        return None
+    if created_by == "review-ui-submit-nni":
+        prov = mv.provenance if isinstance(mv.provenance, dict) else {}
+        baseline = prov.get("baselineTeacherVersion")
+        return str(baseline) if baseline is not None else None
+    for prefix in _TEACHER_CREATED_BY_PREFIXES:
+        if created_by.startswith(f"{prefix}:") or created_by.startswith(f"{prefix}-"):
+            # 规范形原样；legacy 连字符 → 冒号（任务 4：规范化 {registry_id}:{task}）
+            return created_by.replace(f"{prefix}-", f"{prefix}:", 1)
+    return None
+
+
 def qc_series(
     series_id: str,
     settings: Settings,
@@ -199,6 +230,7 @@ def qc_series(
                         student_source=student_source,
                         thresholds=th,
                         modality=modality_row,  # S3：qc_scoring trace 记模态
+                        teacher_id=_teacher_id_for_mask(mv),  # N1-6：被评估 mask 的教师
                     )
                 )
                 s.commit()
@@ -489,6 +521,7 @@ def generate_review_tasks(
                             sample_group=group_out,
                             thresholds=th,
                             modality=modality_by_series.get(mv.series_id),
+                            teacher_id=_teacher_id_for_mask(mv),  # N1-6：被路由 mask 的教师
                         )
                     )
                 s.commit()

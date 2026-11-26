@@ -89,11 +89,13 @@ def test_total_mr_real_amos_pipeline(tmp_path) -> None:  # noqa: ANN001
     try:
         with Session(engine) as s:
             mv = s.execute(select(MaskVersion)).scalars().one()
-            assert mv.created_by == "totalsegmentator-total_mr" and mv.source == "teacher"
+            assert mv.created_by == "totalsegmentator:total_mr" and mv.source == "teacher"
             rpt = s.execute(select(QCReport)).scalars().one()
             assert rpt.rule_scores["hu_distribution"] == {"skipped": "modality unsupported"}
             tr = s.execute(select(DecisionTrace)).scalars().one()
             assert tr.modality == "MR" and tr.mask_version_id == mv.mask_version_id
+            # N1-6：teacher_id 主查询字段写入（被评估 mask 的教师）
+            assert tr.teacher_id == "totalsegmentator:total_mr"
     finally:
         engine.dispose()
     assert any(e["task"] == "total_mr" for e in TEACHER_REGISTRY)

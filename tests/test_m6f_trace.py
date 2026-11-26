@@ -260,6 +260,108 @@ def test_record_gate_trace_modality_and_skip_reason_columns() -> None:
     assert t.skip_reason == "no student mask"
 
 
+def test_record_trace_teacher_id_column() -> None:
+    """N1-6 失败测试先行：两个写入点都收 teacher_id（决策中被评估/被路由的
+    教师）；nnInteractive 产物填 baselineTeacherVersion（非 nninteractive_guided）。"""
+    t = record_qc_trace(**_qc_kwargs(), teacher_id="totalsegmentator:total_mr")
+    assert t.teacher_id == "totalsegmentator:total_mr"
+    row = PriorityRow(mask_version_id="mv-x", priority=0.5, gating_tier="auto")
+    g = record_gate_trace(
+        case_id="case-x",
+        series_id="series-x",
+        mask_version_id="mv-x",
+        qc_report_id="qc-x",
+        flags=[],
+        rule_scores={},
+        interaction_metrics=None,
+        ranked_row=row,
+        component_availability=None,
+        tier="auto",
+        review_task_id=None,
+        sample_group=None,
+        thresholds=MIN_THRESHOLDS,
+        teacher_id="9",  # nnInteractive 产物：baselineTeacherVersion
+    )
+    assert g.teacher_id == "9"
+    # 不传 = None（无教师上下文不硬造；review-ui 人工 mask 场景）
+    assert record_qc_trace(**_qc_kwargs()).teacher_id is None
+
+
+def test_teacher_id_parse_consistent_with_created_by() -> None:
+    """不变量：teacher_id 与 created_by 解析一致（主查询字段 vs 交叉验证 join）。
+
+    规范形 {registry_id}:{task} 原样；legacy 连字符形归一；review-ui 三种
+    非教师产物不冒充教师（解析为 None）。"""
+    from bodydonor.qc_pipeline import _teacher_id_for_mask
+
+    class _MV:  # 最小 duck type（只读 created_by/provenance）
+        def __init__(self, created_by: str | None, provenance: Any = None) -> None:
+            self.created_by = created_by
+            self.provenance = provenance
+
+    # 教师产物：规范形 / legacy 形 → {registry_id}:{task}
+    assert _teacher_id_for_mask(_MV("totalsegmentator:total_mr")) == "totalsegmentator:total_mr"
+    assert _teacher_id_for_mask(_MV("totalsegmentator-total")) == "totalsegmentator:total"
+    # nnInteractive 产物：baselineTeacherVersion（不是 source 值）
+    assert _teacher_id_for_mask(_MV("review-ui-submit-nni", {"baselineTeacherVersion": 9})) == "9"
+    # 非教师产物：不冒充
+    for cb in ("review-ui", "review-ui-propagate", "review-ui-submit-nni", None, ""):
+        assert _teacher_id_for_mask(_MV(cb)) is None
+    # trace 与解析一致：input_refs.mask_version_id 非空 → teacher_id 同源
+    parsed = _teacher_id_for_mask(_MV("totalsegmentator:total_mr"))
+    t = record_qc_trace(**_qc_kwargs(), teacher_id=parsed)
+    assert t.input_refs["mask_version_id"] == "mv-x"
+    assert t.teacher_id is not None and t.teacher_id == parsed
+
+
+def test_qc_series_writes_teacher_id_from_mask(
+    tmp_path: Path,
+) -> None:
+    """接线：qc_series 从被评估 mask 解析 teacher_id 写入 qc_scoring trace
+    （教师产物 / nnInteractive 产物两种来源；review-ui 人工 mask → None）。"""
+    arr = np.zeros((4, 4, 4), dtype=np.uint8)
+    arr[1:3, 1:3, 1:3] = 3
+    s = _make_settings(tmp_path)
+    _seed_mask_payload(tmp_path, s, arr)
+    from sqlalchemy.orm import Session
+
+    from bodydonor import db
+    from bodydonor.models import MaskVersion
+    from bodydonor.qc_pipeline import qc_series
+
+    # 教师产物（规范形 created_by）
+    engine = db._engine(s.database.url)
+    try:
+        with engine.connect() as c:
+            sess = Session(c)
+            mv = sess.query(MaskVersion).filter_by(mask_version_id="mv-wired").one()
+            mv.created_by = "totalsegmentator:total_mr"
+            sess.commit()
+            sess.close()
+    finally:
+        engine.dispose()
+    qc_series("series-wired", s, thresholds=MIN_THRESHOLDS)
+    t = next(t for t in _traces(s) if t.pipeline_stage == "qc_scoring")
+    assert t.teacher_id == "totalsegmentator:total_mr"
+
+    # nnInteractive 产物：provenance.baselineTeacherVersion → teacher_id=该版本
+    engine = db._engine(s.database.url)
+    try:
+        with engine.connect() as c:
+            sess = Session(c)
+            mv = sess.query(MaskVersion).filter_by(mask_version_id="mv-wired").one()
+            mv.created_by = "review-ui-submit-nni"
+            mv.provenance = {"baselineTeacherVersion": 9}
+            sess.commit()
+            sess.close()
+    finally:
+        engine.dispose()
+    qc_series("series-wired", s, thresholds=MIN_THRESHOLDS)
+    t2 = _traces(s)[-1]
+    assert t2.pipeline_stage == "qc_scoring"
+    assert t2.teacher_id == "9"
+
+
 def test_record_gate_trace_auto_no_task() -> None:
     """tier=auto：不生成 ReviewTask（M6-d 语义）→ review_task_generated=False。"""
     row = PriorityRow(mask_version_id="mv-x", priority=0.0, gating_tier="auto")

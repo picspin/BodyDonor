@@ -68,16 +68,17 @@ def test_total_mr_pipeline_smoke(tmp_path) -> None:  # noqa: ANN001
 
         with Session(engine) as s:
             mv = s.execute(select(MaskVersion)).scalars().one()
-            assert mv.created_by == "totalsegmentator-total_mr" and mv.source == "teacher"
+            assert mv.created_by == "totalsegmentator:total_mr" and mv.source == "teacher"
             rpt = s.execute(select(QCReport)).scalars().one()
             assert rpt.rule_scores["hu_distribution"] == {"skipped": "modality unsupported"}
             tr = s.execute(select(DecisionTrace)).scalars().one()
             assert tr.modality == "MR"
-            # 教师血缘经 trace.mask_version_id -> MaskVersion（created_by/source）。
-            # 已知缺口（S3 有意留 NULL，未新造 plumbing）：trace.teacher_id 列生产路径
-            # 从不写入，故不在此断言；是否由 qc_series 回填留待 batch 2 拍板。
+            # N1-6：teacher_id 主查询字段写入（被评估 mask 的教师）；HU 规则
+            # skipped 留记录（与 N1-3/N1-4 同口径）。
+            assert tr.teacher_id == "totalsegmentator:total_mr"
             assert tr.mask_version_id == mv.mask_version_id
-            assert "modality unsupported" in (tr.skip_reason or "")  # 其余两项为显式 skipped（无学生 mask / 无交互）
+            # 其余两项为显式 skipped（无学生 mask / 无交互）
+            assert "modality unsupported" in (tr.skip_reason or "")
     finally:
         engine.dispose()
     assert any(e["task"] == "total_mr" for e in TEACHER_REGISTRY)
