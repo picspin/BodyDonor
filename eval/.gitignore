@@ -5,6 +5,7 @@
 !consistency_baseline.json
 !mri_gate.txt
 !mri_calib.txt
+!mri_consistency_baseline.json
 !.gitignore
 !build_holdout.py
 !evaluate_holdout.py
