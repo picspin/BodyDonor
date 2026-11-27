@@ -1,10 +1,13 @@
 """N1-6 一次性回填：按 teacher_id 语义给已有 DecisionTrace 行补 teacher_id。
 
-语义（与 qc_pipeline._teacher_id_for_mask 同一口径）：
+语义（与 qc_pipeline._teacher_id_for_mask 同一口径，F4 修正后）：
 - input_refs.mask_version_id -> MaskVersion.created_by 解析：
   - 教师产物：规范形 "{registry_id}:{task}" 原样；legacy "{registry_id}-{task}"
     （TOT-2 前历史行）→ "{registry_id}:{task}"。
-  - nnInteractive 产物（review-ui-submit-nni）：provenance.baselineTeacherVersion。
+  - nnInteractive 产物（review-ui-submit-nni）：teacher_id = 基线教师身份
+    （基线 MaskVersion.created_by）。生产库 decision_traces 现为 0 行、
+    nnInteractive 行解析需按 series 逐行查基线，此处不做 DB 查询 → 保持
+    None（不猜教师、不回退版本号字符串）；生产路径由 qc_pipeline 运行时解析。
   - review-ui / review-ui-propagate / NULL → 不填（非教师产物，不冒充）。
 
 用法（主 .venv + PYTHONPATH=src）：

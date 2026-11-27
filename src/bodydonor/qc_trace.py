@@ -149,6 +149,7 @@ def record_qc_trace(
     thresholds: dict[str, Any],
     modality: str | None = None,
     teacher_id: str | None = None,
+    extra_input_refs: dict[str, Any] | None = None,
 ) -> DecisionTrace:
     """构造 qc_scoring 阶段 trace（qc_series 产 QCReport 的同一事务里 add）。
 
@@ -156,9 +157,11 @@ def record_qc_trace(
     gate_decision 尚未发生 → null（gate_decision 阶段另记一条）。
     S3 增列：modality 由调用方传入（qc_series 已查 Series.modality）；
     skip_reason 从 rule_scores 的 skipped 原文提取（写入处已有，不新造 plumbing）。
-    N1-6：teacher_id = 本次决策中被评估的教师（调用方传入，不从 qc_trace 查
-    注册表）；nnInteractive 产物填 baselineTeacherVersion；无教师上下文
-    （review-ui 人工 mask）→ None，不硬造。
+    N1-6/F4：teacher_id = 本次决策中被评估 mask 的基线教师身份（形如
+    {registry_id}:{task}，调用方传入）；无教师上下文（review-ui 人工 mask、
+    nnInteractive 基线解析不到）→ None，不硬造。extra_input_refs：基线 mask
+    标识与版本号另存（baseline_mask_version_id / baseline_teacher_version /
+    baseline_teacher_id_reason，解析不到时的原因记录处）。
     """
     return DecisionTrace(
         case_id=case_id,
@@ -169,6 +172,7 @@ def record_qc_trace(
             "mask_version_id": mask_version_id,
             "qc_report_id": qc_report_id,
             "student_source": student_source,  # ModelVersion id / "no case_id" / "unavailable: …"
+            **(extra_input_refs or {}),
         },
         process_signals={
             **_interaction_signals(interaction_metrics, rule_scores, flags),
@@ -200,6 +204,7 @@ def record_gate_trace(
     thresholds: dict[str, Any],
     modality: str | None = None,
     teacher_id: str | None = None,
+    extra_input_refs: dict[str, Any] | None = None,
 ) -> DecisionTrace:
     """构造 gate_decision 阶段 trace（generate_review_tasks 分档+建任务同一事务）。
 
@@ -208,8 +213,9 @@ def record_gate_trace(
     S3 W10：modality/skip_reason 与 qc_scoring trace 同源——modality 由
     qc_pipeline 从 persisted QCReport.rule_scores 所属 Series 传入（generate_
     review_tasks 候选池行含 Series.modality），skip_reason 从 rule_scores 提取。
-    N1-6：teacher_id = 本次路由决策中被评估的教师（与 qc_scoring 同一 mask
-    同一解析，调用方传入）；无教师上下文 → None。
+    N1-6/F4：teacher_id = 本次路由决策中被路由 mask 的基线教师身份（与
+    qc_scoring 同一 mask 同一解析，调用方传入）；无教师上下文 → None。
+    extra_input_refs：基线 mask 标识与版本号另存（解析不到时的原因记录处）。
     """
     return DecisionTrace(
         case_id=case_id,
@@ -219,6 +225,7 @@ def record_gate_trace(
         input_refs={
             "mask_version_id": mask_version_id,
             "qc_report_id": qc_report_id,
+            **(extra_input_refs or {}),
         },
         process_signals={
             **_interaction_signals(interaction_metrics, rule_scores, flags),

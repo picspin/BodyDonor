@@ -57,13 +57,22 @@ _TEACHER_CREATED_BY_PREFIXES = ("totalsegmentator",)
 
 
 def _teacher_id_for_mask(mv: Any) -> str | None:  # noqa: ANN401
-    """被评估/被路由 mask 的 teacher_id（MaskVersion.created_by 解析）。
+    """被评估/被路由 mask 的 teacher_id（F4 语义：mask 的基线教师身份）。
 
-    - 教师产物：规范形 "{registry_id}:{task}" 原样；legacy
-      "{registry_id}-{task}"（TOT-2 前历史行）→ "{registry_id}:{task}"。
-    - nnInteractive 产物（review-ui-submit-nni）：teacher_id =
-      provenance.baselineTeacherVersion（修正所基于的教师版本；不是
-      source 值 nninteractive_guided）。
+    三样东西分别保存（不混装一列）：
+    - (i) 生成模型：MaskVersion.source / created_by（nnInteractive 产物即
+      review-ui-submit-nni / nninteractive_guided）——本函数不返回它。
+    - (ii) 基线教师：teacher_id 本列，形如 "{registry_id}:{task}"
+      （如 totalsegmentator:total_mr）。
+    - (iii) 基线 mask 的标识与版本号：input_refs.baseline_mask_version_id /
+      baseline_teacher_version（qc_series / generate_review_tasks 调用方写入；
+      本函数不做 DB 查询，查基线行由调用方用 _lookup_baseline_teacher_mask）。
+
+    - 教师产物：created_by 即基线教师身份，规范形 "{registry_id}:{task}"
+      原样；legacy "{registry_id}-{task}"（TOT-2 前历史行）→ 冒号形。
+    - nnInteractive 产物（review-ui-submit-nni）：优先读 mv.baseline_teacher_id
+      （调用方从基线 MaskVersion.created_by 解析后挂上）；解析不到 → None，
+      不回退到 provenance.baselineTeacherVersion（版本号不是教师身份）。
     - review-ui / review-ui-propagate / NULL（人工与人工传播 mask，非教师
       产物）→ None，不硬造。
     """
@@ -71,14 +80,46 @@ def _teacher_id_for_mask(mv: Any) -> str | None:  # noqa: ANN401
     if not created_by:
         return None
     if created_by == "review-ui-submit-nni":
-        prov = mv.provenance if isinstance(mv.provenance, dict) else {}
-        baseline = prov.get("baselineTeacherVersion")
-        return str(baseline) if baseline is not None else None
+        baseline = getattr(mv, "baseline_teacher_id", None)
+        return str(baseline) if baseline else None
     for prefix in _TEACHER_CREATED_BY_PREFIXES:
         if created_by.startswith(f"{prefix}:") or created_by.startswith(f"{prefix}-"):
             # 规范形原样；legacy 连字符 → 冒号（任务 4：规范化 {registry_id}:{task}）
             return created_by.replace(f"{prefix}-", f"{prefix}:", 1)
     return None
+
+
+def _lookup_baseline_teacher_mask(
+    session, series_id: str, baseline_version: int | None
+) -> tuple[MaskVersion | None, str | None]:
+    """按 series + baselineTeacherVersion 查基线 teacher MaskVersion 行（DB 只读）。
+
+    返回 (行 | None, 失败原因 | None)。查不到（版本号 None / 无该行）返回
+    (None, 原因)，**不猜教师、不猜版本号**；SELECT 只读，不写不锁。
+    （基线 mask 本身是 MaskVersion 行，series_id + version 唯一
+    uq_maskversion_series_version；其 created_by 即基线教师身份。）
+    """
+    from sqlalchemy import select
+
+    if baseline_version is None:
+        return None, "provenance.baselineTeacherVersion 缺失（基线版本查不到）"
+    row = (
+        session.execute(
+            select(MaskVersion)
+            .where(MaskVersion.series_id == series_id[:60])
+            .where(MaskVersion.version == int(baseline_version))
+            .limit(1)
+        )
+        .scalars()
+        .first()
+    )
+    if row is None:
+        return (
+            None,
+            f"series {series_id[:60]} 无 version {baseline_version} "
+            "MaskVersion 行（基线 mask 查不到）",
+        )
+    return row, None
 
 
 def qc_series(
@@ -118,6 +159,8 @@ def qc_series(
 
     th = thresholds or load_qc_thresholds()
     url = settings.database.url
+    baseline_mask_id: str | None = None
+    baseline_reason: str | None = None
     engine = db._engine(url)
     try:
         with engine.connect() as conn:
@@ -128,6 +171,22 @@ def qc_series(
             modality_row = s.execute(
                 select(Series.modality).where(Series.series_id == series_id[:60])
             ).scalar_one_or_none()
+            # ---- F4：nnInteractive 产物解析基线教师身份（会话内，DB 只读）----
+            baseline_version = (
+                mv.provenance.get("baselineTeacherVersion")
+                if isinstance(mv.provenance, dict)
+                else None
+            )
+            if mv is not None and mv.created_by == "review-ui-submit-nni":
+                baseline_mask, baseline_reason = _lookup_baseline_teacher_mask(
+                    s,
+                    mv.series_id,
+                    int(baseline_version) if baseline_version is not None else None,
+                )
+                mv.baseline_teacher_id = (
+                    _teacher_id_for_mask(baseline_mask) if baseline_mask is not None else None
+                )
+                baseline_mask_id = baseline_mask.mask_version_id if baseline_mask else None
             s.close()
     finally:
         engine.dispose()
@@ -138,6 +197,16 @@ def qc_series(
     prov = mv.provenance if isinstance(mv.provenance, dict) else {}
     interaction_metrics = prov.get("interactionMetrics")
     interaction_metrics = interaction_metrics if isinstance(interaction_metrics, dict) else {}
+
+    # ---- F4：基线 mask 标识/版本/原因入 input_refs（解析在上方会话内完成）----
+    baseline_refs: dict[str, Any] = {}
+    if baseline_version is not None:
+        baseline_refs["baseline_teacher_version"] = baseline_version
+    if mv.created_by == "review-ui-submit-nni":
+        if baseline_mask_id is not None:
+            baseline_refs["baseline_mask_version_id"] = baseline_mask_id
+        if baseline_reason is not None:
+            baseline_refs["baseline_teacher_id_reason"] = baseline_reason
 
     # ---- M6-e：学生 mask 可选路径（case_id 给出才查，缺失不造假）----
     student_mask_arr = None
@@ -230,7 +299,8 @@ def qc_series(
                         student_source=student_source,
                         thresholds=th,
                         modality=modality_row,  # S3：qc_scoring trace 记模态
-                        teacher_id=_teacher_id_for_mask(mv),  # N1-6：被评估 mask 的教师
+                        teacher_id=_teacher_id_for_mask(mv),  # F4：被评估 mask 的基线教师
+                        extra_input_refs=baseline_refs,  # F4：基线 mask 标识/版本/原因
                     )
                 )
                 s.commit()
@@ -405,6 +475,8 @@ def generate_review_tasks(
             case_by_series: dict[str, str | None] = {}
             # S3 W10：series -> modality（gate_decision trace 与 qc_scoring 同源）
             modality_by_series: dict[str, str | None] = {}
+            # F4：mask_version -> 基线 mask 引用/原因（nnInteractive 产物）
+            baseline_refs_by_mv: dict[str, dict[str, Any]] = {}
             if mv_ids:
                 for mv in (
                     s.execute(select(MaskVersion).where(MaskVersion.mask_version_id.in_(mv_ids)))
@@ -414,6 +486,33 @@ def generate_review_tasks(
                     mv_map[mv.mask_version_id] = mv
                     case_by_series[mv.series_id] = mv.series.case_id
                     modality_by_series[mv.series_id] = mv.series.modality
+                    # F4：nnInteractive 产物解析基线教师身份（行 created_by）；
+                    # 查不到 → None（不猜），原因记该 mask 的 input_refs
+                    prov_m = mv.provenance if isinstance(mv.provenance, dict) else {}
+                    if mv.created_by == "review-ui-submit-nni":
+                        bm, br = _lookup_baseline_teacher_mask(
+                            s,
+                            mv.series_id,
+                            int(prov_m["baselineTeacherVersion"])
+                            if prov_m.get("baselineTeacherVersion") is not None
+                            else None,
+                        )
+                        mv.baseline_teacher_id = (
+                            _teacher_id_for_mask(bm) if bm is not None else None
+                        )
+                        baseline_refs_by_mv[mv.mask_version_id] = {
+                            **(
+                                {"baseline_teacher_version": prov_m["baselineTeacherVersion"]}
+                                if prov_m.get("baselineTeacherVersion") is not None
+                                else {}
+                            ),
+                            **(
+                                {"baseline_mask_version_id": bm.mask_version_id}
+                                if bm is not None
+                                else {}
+                            ),
+                            **({"baseline_teacher_id_reason": br} if br is not None else {}),
+                        }
                     prov = mv.provenance if isinstance(mv.provenance, dict) else {}
                     im = prov.get("interactionMetrics")
                     # M6-c：w1/w2 数据源（per-class 过程指标，纯自动 case 为空）
@@ -521,7 +620,8 @@ def generate_review_tasks(
                             sample_group=group_out,
                             thresholds=th,
                             modality=modality_by_series.get(mv.series_id),
-                            teacher_id=_teacher_id_for_mask(mv),  # N1-6：被路由 mask 的教师
+                            teacher_id=_teacher_id_for_mask(mv),  # F4：被路由 mask 的基线教师
+                            extra_input_refs=baseline_refs_by_mv.get(mv_id),  # F4：基线 mask 引用
                         )
                     )
                 s.commit()
