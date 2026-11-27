@@ -4,7 +4,8 @@
 写入，图像与 GT 同损坏互洽，骗过全部 affine 级校验。
 
 本脚本两步：
-1. fix    —— 就地 np.transpose(arr, (1, 0, 2))，保留原 affine（图像与 GT 同步）。
+1. fix    —— 面内转置还原 np.transpose(arr, (1, 0, 2)) + affine 手性修正
+   flip @ affine（图像与 GT 同步；数组转置只进一次，axcodes 已 LPS 时幂等跳过）。
 2. verify —— 像素级校验：任抽 1 例，NIfTI 切片 == 源 DICOM pixel_array
    （图像）且 == 源 PNG（GT），直接相等；不一致 raise 非零退出。
 

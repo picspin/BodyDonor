@@ -126,3 +126,29 @@ def test_teacher_only_classes_not_in_mean_dice() -> None:
     # 类清单口径：肌肉类 + brain + prostate
     assert "prostate" in teacher_only and "brain" in teacher_only
     assert "gluteus_maximus_left" in teacher_only and "iliopsoas_left" in teacher_only
+
+
+def test_unverified_classes_covers_all_no_gt_classes() -> None:
+    """unverified_classes = 36 类完整名单（teacher_only 22 + 另 14 类）。
+
+    teacher_only=22 只是子集；另 14 类（colon/heart/vertebrae 等）在 AMOS 门禁
+    30 例上有非空预测体素但 GT 无对应类，同样不进 mean Dice——此前未列名单，
+    F5 补入（N1 纠正轮任务 4b）。
+    """
+    manifest = json.loads(
+        (N1_DATA / "mri_gate/mri_split_manifest.json").read_text(encoding="utf-8")
+    ) if (N1_DATA / "mri_gate/mri_split_manifest.json").exists() else None
+    if manifest is None:
+        pytest.skip("mri_split_manifest.json not on this machine")
+    from bodydonor.ontology import load_total_mr_classes
+
+    unverified = set(manifest["unverified_classes"])
+    total_mr = {c["totalseg_class"] for c in load_total_mr_classes()}
+    assert len(unverified) == 36  # 50 输出类 − 14 类 AMOS GT
+    assert unverified <= total_mr
+    assert not unverified & _AMOS_14_CLASSES  # 与 AMOS GT 交集为空
+    assert set(manifest["teacher_only_classes"]) < unverified  # 22 是真子集
+    # 另 14 类确在名单（此前缺失的口径）
+    assert {"colon", "heart", "vertebrae", "sacrum", "spinal_cord",
+            "small_bowel", "lung_left", "lung_right",
+            "intervertebral_discs"} <= unverified
