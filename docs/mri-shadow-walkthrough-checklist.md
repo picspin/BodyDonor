@@ -70,5 +70,6 @@ FROM mask_versions mv WHERE mv.created_at >= '<走查日期>';
 - [ ] 门禁对照参照 `eval/mri_consistency_baseline.json`（amos_0575 期望
       0.8404、amos_0553 期望 0.6175、amos_0507 期望 0.7786——走查当天如跑
       Dice 对照则核对；不跑则记录来源）。
-- [ ] CHAOS 例（chaos_10_T1DUAL）预期 Dice≈0.002（gate_note 已触发）——
-      走查记录里如实写「泛化边界例，非缺陷」。
+- [ ] CHAOS 例（chaos_10_T1DUAL）预期四器官可用但低于 AMOS（N1-F2 修复后
+      T1DUAL mean ≈0.72 量级，chaos_summary.json；旧 ≈0.002 已作废——转换
+      几何 bug 已修）——走查记录里如实写「泛化层例，非模型缺陷」。

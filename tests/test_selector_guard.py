@@ -34,9 +34,7 @@ class TestSelectorRegression:
             cand = by_id[rec.series_id]
             reason = cand.exclude_reason or ""
             if rec.num_slices < 30:
-                assert cand.excluded is True, (
-                    f"{rec.series_id} 层数 {rec.num_slices} < 30 必须排除"
-                )
+                assert cand.excluded is True, f"{rec.series_id} 层数 {rec.num_slices} < 30 必须排除"
                 assert "层数" in reason or "LOCALIZER" in reason
             else:
                 # 40 层非轴位原始序列不应因别人的规则被误标
@@ -55,18 +53,14 @@ class TestSelectorRegression:
         report = ingest(tmp_path / "dicom")
         candidates = apply_series_rules(report)
         picked = select(candidates)
-        assert all(
-            next(c for c in candidates if c.series_id == p).num_slices >= 30 for p in picked
-        )
+        assert all(next(c for c in candidates if c.series_id == p).num_slices >= 30 for p in picked)
 
 
 def _guard_cands() -> list[SeriesCandidate]:
     """防线测试的候选：40 层正常 + 2 层被排除。"""
     return [
         SeriesCandidate(series_id="s40", num_slices=40),
-        SeriesCandidate(
-            series_id="s2", num_slices=2, excluded=True, exclude_reason="层数 2 < 30"
-        ),
+        SeriesCandidate(series_id="s2", num_slices=2, excluded=True, exclude_reason="层数 2 < 30"),
     ]
 
 
@@ -136,3 +130,28 @@ class TestSliceGuard:
         committed = commit(outcome, settings, storage, user_overrides=[sid])
         assert committed.selected_series_ids == [sid]
         assert len(committed.case_ids) == 1
+
+
+class TestEmptySelectedNoIndexError:
+    """N1-F2：CHAOS gate 批量脚本 selected 为空时 IndexError 回归。
+
+    F1 实录（chaos_2/15/20/39 T1DUAL 26 层 < MIN_SLICES=30，scan 正确排除
+    → selected_series_ids 为空 → 脚本 outcome.selected_series_ids[0] 硬取
+    → IndexError 4 例）。修复 = 消费方判空记 error 跳过，不 [0] 硬取。
+    回归测试断言：空 selected 时 scan/commit 不抛 IndexError、usage 注明原因。
+    """
+
+    def test_empty_selected_no_index_error(self, tmp_path, settings) -> None:  # noqa: ANN001
+        from bodydonor.pipeline import commit, scan
+        from bodydonor.storage import LocalFsStorage
+
+        # 26 层 < 30，同 CHAOS 4 例（shape (z,y,x) 数组序）
+        nii = make_nifti(tmp_path / "thin.nii.gz", shape=(26, 64, 64))
+        outcome = scan(nii, settings, modality="CT")
+        assert outcome.selected_series_ids == []  # 规则正确排除
+
+        settings.database.url = f"sqlite:///{tmp_path}/t.db"
+        committed = commit(outcome, settings, LocalFsStorage(tmp_path / "s"))
+        # 不抛 IndexError；usage 注明原因（消费方据此记 error 跳过）
+        assert committed.usage.get("recorded") is False
+        assert committed.usage.get("reason") == "no series selected"

@@ -31,7 +31,7 @@ CC-BY-4.0、CHAOS cc-by-nc-sa-4.0 隔离独立制品），**绝不碰真实患�
 | A | amos_0575 | `~/data/BodyDonor/downloads/n1/amos22_mri/amos22/imagesVa/amos_0575.nii.gz` | AMOS22 公开子集（CC-BY-4.0） | 常规通过例：门禁 30 例最高分 0.8404（gate_results.json）——验证「没 flag 的真好」；也是确定性对照输入（sha256 7a86ff92…） |
 | B | amos_0553 | `~/data/BodyDonor/downloads/n1/amos22_mri/amos22/imagesVa/amos_0553.nii.gz` | 同 A | 门禁最低分例 0.6175（仍过 0.60 观察阈值）：看医生如何处置贴阈值例；逐类低分（肾上腺/十二指肠 0.52–0.57 区域） |
 | C | amos_0507 | `~/data/BodyDonor/downloads/n1/amos22_mri/amos22/imagesTr/amos_0507.nii.gz` | 同 A | N1-4 首跑例（mean Dice 0.7786，calib 集）：per-class 明细已出（大器官 >0.92、肾上腺/食管/十二指肠 0.53–0.64），有完整端到端先例 |
-| D | chaos_10_T1DUAL | `~/data/BodyDonor/downloads/n1/chaos_nii/chaos_10_T1DUAL_image.nii.gz` | CHAOS（cc-by-nc-sa-4.0，出站形态与 nni 同类隔离，M7-S3P2-D ⑥） | 泛化边界例：CHAOS 层 mean Dice ≈0.002（gate_note 已触发）——能力边界处教师行为，观察医生如何处置完全不可用例（预期 rejected 路径） |
+| D | chaos_10_T1DUAL | `~/data/BodyDonor/downloads/n1/chaos_nii/chaos_10_T1DUAL_image.nii.gz` | CHAOS（cc-by-nc-sa-4.0，出站形态与 nni 同类隔离，M7-S3P2-D ⑥） | 泛化层例：N1-F2 修复后（转换面内转置已修复）T1DUAL mean Dice ≈0.72 量级（chaos_summary.json），四器官可用但低于 AMOS ~0.91——观察医生如何处置跨数据集质量下降例（旧 "≈0.002 = 模型失效" 结论已作废：根因是 CHAOS DICOM→NIfTI 转换几何 bug，N1-F1/F2） |
 
 **与 CT 走查的差异**：四例全 MR（modality=MR 必须显式传）；HU 规则 skipped
 （`{"skipped": "modality unsupported"}`，N1-4 实测）；CT 走查的 nnInteractive
@@ -89,7 +89,8 @@ case 存在性核实方法（走查当天复核一遍即可）：
   `/labels.json`、`/seg-meta`。
 - 医生逐类开关核对 teacher mask（50 类，含 teacher_only 肌肉 20 + brain +
   prostate——**AMOS GT 无这些类，逐类开关只看教师输出有无**）。
-- ★ Case D（chaos_10）预期大面积空 mask（CHAOS 层 Dice≈0.002）——观察医生
+- ★ Case D（chaos_10）预期四器官 mask 可用但质量低于 AMOS（N1-F2 修复后
+  T1DUAL mean ≈0.72 量级；旧 Dice≈0.002 结论已作废——转换几何 bug 已修）——观察医生
   如何处置。
 
 ### 第 5 步：nnInteractive 修正 ★ 本轮不适用（如实写明）
