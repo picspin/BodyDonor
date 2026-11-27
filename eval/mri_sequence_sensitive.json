@@ -2,12 +2,14 @@
  "meta": {
   "name": "mri_sequence_sensitive",
   "generated_at": "2026-11-26",
-  "run": "N1-5 \u5e8f\u5217\u654f\u611f\u6027\u5c42\uff1aCrossPan \u914d\u5bf9\u5e8f\u5217\uff08T1/T2/OOP\uff0cGT \u80f0\u817a world-space \u91cd\u53e0 >0.3 \u5224\u540c\u75c5\u4f8b\uff09total_mr \u6559\u5e08\u63a8\u7406 vs CrossPan GT\uff08\u5355\u7c7b pancreas\uff09",
+  "run": "N1-5 序列敏感性层：CrossPan 序列分层观察（T1/T2/OOP 非配对，GT 胰腺 world-space 重叠仅作几何质控提示、不作患者身份判据）total_mr 教师推理 vs CrossPan GT（单类 pancreas）",
   "threshold": 0.15,
   "support_min": 5,
   "n_runs": 66,
   "n_scored": 66,
-  "note": "\u5dee\u5f02 >0.15 \u8fdb sequence_sensitive_classes\uff0cM7-e \u5bf9\u8fd9\u4e9b\u7c7b\u964d\u6743\u6216\u6807\u9700\u5e8f\u5217\u6761\u4ef6\u5316\uff1b(sequence, class) \u652f\u6301\u6570 <5 \u6807 insufficient_support\u3001\u4e0d\u8fdb\u52a0\u6743\u8bad\u7ec3\u3001\u4fdd\u7559\u672a\u52a0\u6743\u57fa\u7ebf\uff08\u63a5 B1 mri_split_manifest.json sequence_class_support \u53e3\u5f84\uff09"
+  "note": "差异 >0.15 进 sequence_sensitive_classes，M7-e 对这些类降权或标需序列条件化；(sequence, class) 支持数 <5 标 insufficient_support、不进加权训练、保留未加权基线（接 B1 mri_split_manifest.json sequence_class_support 口径）。F3 降级：序列层为非配对序列分层观察（CrossPan 编号匹配，NIfTI 分发无可靠身份映射）；world-space Dice >0.3 仅几何质控提示，不作患者身份判据；per_class_dice 数值口径为序列间差异（T1 vs T2 差异 0.357 > 0.15）。",
+  "paired": false,
+  "identity_verdict": "编号/几何提示、未证实同患者"
  },
  "per_class_dice": {
   "pancreas": {
