@@ -7,15 +7,22 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from bodydonor.interaction_metrics import (
+    CONVERGENCE_CONSECUTIVE,
+    METRICS_VERSION,
     TAU_CONVERGENCE,
     InteractionTracker,
+    consumable_convergence_steps,
     convergence_steps,
     dice_binary,
     load_teacher_eval,
     teacher_reliability,
 )
+from bodydonor.qc_interaction import rule_interaction_convergence
+from bodydonor.qc_priority import component_convergence
 
 
 def _cube(shape: tuple[int, int, int], box: tuple[int, int, int, int, int, int]):
@@ -46,34 +53,53 @@ class TestDiceBinary:
 
 
 class TestConvergenceSteps:
-    def test_two_consecutive_below_tau_triggers(self) -> None:
-        # 连续 2 步 < τ（0.01）→ 第 2 步触发
-        assert convergence_steps([0.12, 0.008, 0.005]) == 3
+    def test_two_consecutive_stable_triggers(self) -> None:
+        # 连续 2 步 1−Dice < τ（0.01）→ 第 2 步触发（相似度接近 1 才稳定）
+        assert convergence_steps([0.12, 1.0, 0.995]) == 3
 
-    def test_single_below_tau_after_big_delta_not_enough(self) -> None:
-        # 仅 1 步 < τ（连续 2 步才计数）
-        assert convergence_steps([0.12, 0.008]) is None
+    def test_single_stable_after_big_delta_not_enough(self) -> None:
+        # 仅 1 步满足（连续 2 步才计数）
+        assert convergence_steps([0.12, 1.0]) is None
 
     def test_three_steps_trigger_at_three(self) -> None:
-        assert convergence_steps([0.12, 0.008, 0.005]) == 3
+        assert convergence_steps([0.12, 1.0, 0.995]) == 3
 
-    def test_single_below_tau_not_enough(self) -> None:
-        # 连续 2 步才计数：单步 < τ 不触发
-        assert convergence_steps([0.005]) is None
+    def test_single_stable_not_enough(self) -> None:
+        # 连续 2 步才计数：单步满足不触发
+        assert convergence_steps([0.995]) is None
 
-    def test_reset_by_above_tau(self) -> None:
-        # 中间断开则连续计数重置，从头数
-        assert convergence_steps([0.008, 0.02, 0.008, 0.005]) == 4
+    def test_reset_by_unstable(self) -> None:
+        # 中间断开则连续计数重置，从头数（0.98 重置）
+        assert convergence_steps([0.995, 0.98, 1.0, 0.995]) == 4
 
     def test_boundary_equal_tau_not_below(self) -> None:
-        # ΔDice == τ 不算 < τ
-        assert convergence_steps([TAU_CONVERGENCE, TAU_CONVERGENCE]) is None
+        # 1−Dice == τ 不算 < τ（Dice == 1−τ 不触发）
+        assert convergence_steps([1 - TAU_CONVERGENCE, 1 - TAU_CONVERGENCE]) is None
 
     def test_never_converges(self) -> None:
         assert convergence_steps([0.5, 0.4, 0.3]) is None
 
     def test_empty(self) -> None:
         assert convergence_steps([]) is None
+
+    def test_disjoint_drafts_do_not_converge(self) -> None:
+        """M7-INSTITUTION §4.1.1 方向回归：两草稿几乎不重叠（Dice≈0）→ 不收敛。
+
+        旧口径（相似度 < τ 即收敛）把最大不稳定判成收敛——本用例在旧代码
+        上得 2（收敛），新代码（1−Dice=1.0 ≥ τ）得 None。"""
+        assert convergence_steps([0.0, 0.0]) is None
+
+    def test_identical_drafts_converge(self) -> None:
+        """M7-INSTITUTION §4.1.1 方向回归：两草稿几乎相同（Dice≈1）→ 收敛。"""
+        assert convergence_steps([1.0, 1.0]) == 2
+
+    def test_threshold_boundary_sides(self) -> None:
+        """阈值边界：Dice 恰在 1−τ 两侧——左侧（1−Dice > τ）不触发，
+        右侧（1−Dice < τ）触发。"""
+        below = 1 - TAU_CONVERGENCE - 1e-9  # 1−Dice 略大于 τ → 不稳定
+        above = 1 - TAU_CONVERGENCE + 1e-9  # 1−Dice 略小于 τ → 稳定
+        assert convergence_steps([below, below]) is None
+        assert convergence_steps([above, above]) == 2
 
 
 class TestTeacherReliability:
@@ -150,7 +176,7 @@ class TestInteractionTracker:
         d1 = _cube((4, 4, 4), (0, 2, 0, 2, 0, 2))
         d2 = _cube((4, 4, 4), (0, 2, 0, 2, 0, 2))
         d2[3, 3, 3] = 1
-        d3 = d2.copy()  # 第三步不变 → delta=1.0 > τ
+        d3 = d2.copy()  # 第三步不变 → delta=1.0，1−delta=0 < τ（稳定）
         t.record_draft("liver", d1, 3)
         t.record_draft("liver", d2, 4)
         t.record_draft("liver", d3, 5)
@@ -162,52 +188,62 @@ class TestInteractionTracker:
             "finalLocalDice",
             "teacherReliability",
             "abandonedAttempts",
+            "metricsVersion",
         }
         assert m["numPrompts"] == 5  # 最后一次全量提示数
         assert len(m["perStepDeltaDice"]) == 2
-        assert m["convergenceSteps"] is None  # 第二个 delta=1.0 重置
+        # delta 序列 [Dice(d1,d2), 1.0]：第 1 个不稳定（1−Dice>τ）重置，
+        # 第 2 个稳定——仅 1 步连续 < τ 不触发
+        assert m["convergenceSteps"] is None
+        assert m["metricsVersion"] == 2  # M7-INSTITUTION §4.1.1 口径版本
         assert m["finalLocalDice"] == 0.91
         assert m["teacherReliability"] == "high"
         assert m["abandonedAttempts"] == 0
 
     def test_metrics_convergence_in_draft_deltas(self) -> None:
         t = InteractionTracker()
-        # 草稿间 Dice 对大草稿的 1 体素微调不敏感（4096 体素 delta≈0.9995 > τ）；
-        # delta=1.0（草稿不变）与双空集 1.0 都不 < τ。<τ 收敛的实际形态：
-        # 草稿剧烈变化到近乎无交集（如漂移的小草稿，Dice 0.0 < τ）。
+        # v2 口径（M7-INSTITUTION §4.1.1）：收敛 = 草稿间几乎无变化
+        # （Dice≈1，1−Dice < τ）；草稿漂移（Dice=0）是最大不稳定。
         small1 = _cube((20, 20, 20), (2, 3, 2, 3, 2, 3))  # 1 体素
-        small2 = _cube((20, 20, 20), (2, 3, 2, 3, 3, 4))  # 1 体素，z 漂移 → 不相交
-        small3 = _cube((20, 20, 20), (2, 3, 2, 3, 4, 5))  # 再漂移 → 不相交
-        assert dice_binary(small1, small2) == 0.0  # < τ
-        assert dice_binary(small2, small3) == 0.0  # < τ（连续 2 步）
+        small2 = small1.copy()  # 不变 → Dice=1.0（稳定）
+        small3 = small1.copy()  # 不变 → Dice=1.0（连续 2 步稳定）
+        assert dice_binary(small1, small2) == 1.0  # 1−Dice=0 < τ
+        assert dice_binary(small2, small3) == 1.0  # 1−Dice=0 < τ（连续 2 步）
         t.record_draft("liver", small1, 1)
         t.record_draft("liver", small2, 2)
         t.record_draft("liver", small3, 3)
         m = t.build_metrics("liver")
-        # 3 步草稿 → 2 个 delta；连续 2 步 < τ 在 delta 序列第 2 位触发
+        # 3 步草稿 → 2 个 delta；连续 2 步稳定在第 2 位触发
         assert m["convergenceSteps"] == 2
-        assert m["perStepDeltaDice"] == [0.0, 0.0]
+        assert m["perStepDeltaDice"] == [1.0, 1.0]
 
     def test_metrics_convergence_judged_on_raw_delta(self) -> None:
-        """收敛判定用原始 ΔDice、round(4) 只做展示（N-1 修复回归）。
+        """收敛判定用原始相似度、round(4) 只做展示（N-1 修复回归，v2 口径）。
 
-        判定用例：delta = 10/1005 ≈ 0.0099502 —— 原始值 < τ(0.01)，但
-        round(…, 4) = 0.01 不 < τ。旧实现（先 round 再判）在该边界判为
-        未收敛；新实现按原始值判收敛。"""
+        判定用例：delta = 19810/20010 ≈ 0.990005——原始 1−delta ≈ 0.009995 <
+        τ(0.01)（按原始值收敛），但展示舍入 round(delta, 4) = 0.99 →
+        1−0.99 = 0.01 不 < τ（按展示值判未收敛）。旧实现（先 round 再判）
+        在该边界判未收敛；新实现按原始值判收敛。"""
+        # A=B=10005、交 9905 体素 → Dice = 0.990005（恰在 1−τ 边界内侧）
+        a = np.zeros(10105, dtype=np.uint8)
+        a[:10005] = 1
+        b = a.copy()
+        b[:100] = 0  # 移走 100 体素
+        b[10005:10105] = 1
+        raw = dice_binary(a, b)  # 2*9905/20010
+        assert (1.0 - raw) < TAU_CONVERGENCE  # 原始值低于阈值（收敛侧）
+        assert round(raw, 4) == 0.99  # 展示舍入后 1−round = 0.01 不低于阈值
+        assert convergence_steps([raw, raw]) == 2  # 原始值判收敛
+        assert convergence_steps([round(raw, 4), round(raw, 4)]) is None  # 展示值判未收敛
+
         t = InteractionTracker()
-        big = _cube((20, 20, 20), (0, 10, 0, 10, 0, 10))  # 1000 体素
-        sub1 = _cube((20, 20, 20), (0, 5, 0, 1, 0, 1))  # 5 体素 ⊆ big
-        sub2 = _cube((20, 20, 20), (10, 15, 0, 1, 0, 1))  # 5 体素，与 sub1 不相交
-        raw = dice_binary(big, sub1)
-        assert raw < TAU_CONVERGENCE  # 原始值低于阈值
-        assert round(raw, 4) >= TAU_CONVERGENCE  # 舍入后不低于阈值（边界用例成立）
-        t.record_draft("liver", big, 1)
-        t.record_draft("liver", sub1, 2)  # delta1 ≈ 0.00995（< τ，round 后 = 0.01）
-        t.record_draft("liver", sub2, 3)  # delta2 = 0.0（< τ）
+        t.record_draft("liver", a, 1)
+        t.record_draft("liver", b, 2)  # delta1 ≈ 0.990005（原始收敛侧）
+        t.record_draft("liver", b.copy(), 3)  # delta2 = 1.0（稳定，连续 2 步）
         m = t.build_metrics("liver")
-        # 连续 2 步原始 ΔDice < τ → 第 2 个 delta 触发（旧先舍入实现会得 None）
+        # 连续 2 步原始 1−Dice < τ → 第 2 个 delta 触发（旧先舍入实现会得 None）
         assert m["convergenceSteps"] == 2
-        assert m["perStepDeltaDice"] == [round(raw, 4), 0.0]
+        assert m["perStepDeltaDice"] == [round(raw, 4), 1.0]
 
     def test_abandoned_attempts_counted_and_drafts_cleared(self) -> None:
         t = InteractionTracker()
@@ -252,6 +288,7 @@ class TestInteractionTracker:
             "finalLocalDice": 0.83,
             "teacherReliability": "high",
             "abandonedAttempts": 0,
+            "metricsVersion": 2,
         }
 
 
@@ -975,3 +1012,196 @@ class TestRestoreTrackerFromMetrics:
         restore_tracker_from_metrics(t, {"aorta": {"numPrompts": 0, "abandonedAttempts": 0}})
         assert "aorta" not in t.abandoned
         assert "aorta" not in t.prompt_counts
+
+
+# ---------------------------------------------------------------------------
+# M7-INSTITUTION Item 1：收敛指标 1−Dice 口径（§4.1.1）——属性测试 /
+# metricsVersion 守卫 / 新旧口径差分
+# ---------------------------------------------------------------------------
+
+
+class TestConvergenceProperties:
+    """Hypothesis 属性测试（v2 口径：1−Dice < τ 连续 consecutive 步收敛）。"""
+
+    @settings(max_examples=200, deadline=None)
+    @given(
+        seq=st.lists(
+            st.floats(min_value=0.0, max_value=1.0, allow_nan=False), min_size=0, max_size=30
+        ),
+        tau=st.floats(min_value=1e-6, max_value=0.5, allow_nan=False),
+        consecutive=st.integers(min_value=1, max_value=5),
+    )
+    def test_monotonicity_higher_dice_converges_no_later(
+        self, seq: list[float], tau: float, consecutive: int
+    ) -> None:
+        """单调性：Dice 越大（草稿越相似）越易收敛——把每个值抬高后触发步数
+        不晚于原序列（或原未收敛抬高后可能收敛，反之不成立）。"""
+        base = convergence_steps(seq, tau=tau, consecutive=consecutive)
+        lifted = [min(1.0, d + tau / 2) for d in seq]
+        lifted_steps = convergence_steps(lifted, tau=tau, consecutive=consecutive)
+        if base is not None:
+            # 原序列已收敛 → 抬高后仍收敛且不晚
+            assert lifted_steps is not None
+            assert lifted_steps <= base
+
+    @settings(max_examples=50, deadline=None)
+    @given(
+        seq=st.lists(
+            st.floats(min_value=0.0, max_value=0.99, allow_nan=False), min_size=1, max_size=20
+        ),
+        tau=st.floats(min_value=1e-6, max_value=0.01, allow_nan=False),
+    )
+    def test_all_unstable_never_converges(self, seq: list[float], tau: float) -> None:
+        """全部 1−Dice ≥ τ（Dice ≤ 1−τ，草稿持续变化）→ 永不收敛。"""
+        assert convergence_steps(seq, tau=tau) is None
+
+    @settings(max_examples=20, deadline=None)
+    @given(n=st.integers(min_value=1, max_value=10))
+    def test_dice_one_always_converges(self, n: int) -> None:
+        """Dice=1（草稿不变，1−Dice=0 < τ）连续 n≥2 步 → 收敛；n=1 不触发。"""
+        seq = [1.0] * n
+        got = convergence_steps(seq)
+        if n >= CONVERGENCE_CONSECUTIVE:
+            assert got == CONVERGENCE_CONSECUTIVE
+        else:
+            assert got is None
+
+    @settings(max_examples=20, deadline=None)
+    @given(n=st.integers(min_value=1, max_value=10))
+    def test_dice_zero_never_converges(self, n: int) -> None:
+        """Dice=0（草稿完全不重叠，最大不稳定）→ 永不收敛（方向回归）。"""
+        assert convergence_steps([0.0] * n) is None
+
+
+class TestMetricsVersionGuard:
+    """metricsVersion 守卫（§4.1.1 历史指标版本标注）：v1 落库条目不被新判定消费。"""
+
+    @staticmethod
+    def _entry(
+        num_prompts: int = 1,
+        convergence_steps: int | None = None,
+        final_local_dice: float | None = 0.9,
+        reliability: str = "high",
+        abandoned: int = 0,
+    ) -> dict:
+        """合成 interactionMetrics 条目（test_qc_interaction._entry 同形）。"""
+        return {
+            "numPrompts": num_prompts,
+            "convergenceSteps": convergence_steps,
+            "perStepDeltaDice": [],
+            "finalLocalDice": final_local_dice,
+            "teacherReliability": reliability,
+            "abandonedAttempts": abandoned,
+        }
+
+    @staticmethod
+    def _cfg(**kw) -> dict:
+        """最小规则 config（test_qc_interaction._cfg 同形）。"""
+        return {"enabled": True, "source": "cold_start", "calibrated_on": 0, **kw}
+
+    def test_build_metrics_emits_version(self) -> None:
+        t = InteractionTracker()
+        t.record_draft("liver", _cube((4, 4, 4), (0, 2, 0, 2, 0, 2)), 1)
+        t.record_draft("liver", _cube((4, 4, 4), (0, 2, 0, 2, 0, 2)), 2)
+        m = t.build_metrics("liver")
+        assert m["metricsVersion"] == METRICS_VERSION
+        assert m["metricsVersion"] == 2
+
+    def test_consumable_v2_entry(self) -> None:
+        """v2 条目（metricsVersion==2）：convergenceSteps 可消费。"""
+        entry = {"metricsVersion": 2, "convergenceSteps": 4}
+        assert consumable_convergence_steps(entry) == 4
+
+    def test_v1_entry_not_consumable(self) -> None:
+        """v1 落库条目（无 metricsVersion 键）：步数按缺失处理，不消费。"""
+        entry = {"convergenceSteps": 4}  # 历史 v1 数据：无版本键
+        assert consumable_convergence_steps(entry) is None
+
+    def test_v1_entry_not_consumed_by_rule(self) -> None:
+        """旧口径数据不被新判定直接消费：v1 条目 convergenceSteps=99（旧口径
+        下的"收敛"步数）不触发 v2 convergence 规则的步数判据。"""
+        v1_entry = self._entry(num_prompts=1, convergence_steps=99)
+        v1_entry.pop("metricsVersion", None)  # 无版本键 = v1 历史数据
+        flagged, _score, detail = rule_interaction_convergence({"liver": v1_entry}, self._cfg())
+        assert not flagged  # 步数判据不消费 v1 数据（numPrompts=1 在界内）
+        assert detail["worst_convergence_steps"] == 0
+
+    def test_v1_entry_not_consumed_by_priority(self) -> None:
+        """旧口径数据不被 w1 分量消费：v1 条目步数按 0 处理。"""
+        v1_entry = {"numPrompts": 1, "convergenceSteps": 99, "teacherReliability": "high"}
+        w = component_convergence({"liver": v1_entry}, {"n_max_prompts": 15, "k_max_steps": 6})
+        assert w == pytest.approx(1 / 15)  # 只剩 numPrompts 项
+
+    def test_v2_entry_consumed_by_rule(self) -> None:
+        """v2 条目正常消费：metricsVersion==2 + convergenceSteps=7 > k_max=6 → flag。"""
+        v2_entry = self._entry(num_prompts=1, convergence_steps=7)
+        v2_entry["metricsVersion"] = 2
+        flagged, _score, detail = rule_interaction_convergence({"liver": v2_entry}, self._cfg())
+        assert flagged
+        assert detail["worst_convergence_steps"] == 7
+
+    def test_unknown_version_not_consumable(self) -> None:
+        """未知版本（如未来 v3）按缺失处理，不猜。"""
+        entry = {"metricsVersion": 3, "convergenceSteps": 4}
+        assert consumable_convergence_steps(entry) is None
+
+    def test_garbage_steps_not_consumable(self) -> None:
+        """类型异常（bool/非 int）不消费（不猜）。"""
+        assert (
+            consumable_convergence_steps({"metricsVersion": 2, "convergenceSteps": True}) is None
+        )
+        assert (
+            consumable_convergence_steps({"metricsVersion": 2, "convergenceSteps": "many"}) is None
+        )
+        assert consumable_convergence_steps({"metricsVersion": 2}) is None
+
+
+class TestDifferentialOldVsNew:
+    """差分测试：同一组草稿序列，新旧口径输出对照（v2 §4.1.1 版本差声明）。"""
+
+    def test_same_sequence_different_verdicts(self) -> None:
+        """同一步数序列：旧口径（相似度 < τ 判收敛）与新口径（1−Dice < τ）
+        判定逐项对照——旧口径把最大不稳定判成收敛，新口径反转。"""
+        # 旧口径实现（修复前 main HEAD 66a660e 的逻辑，只在此复制作对照）
+        def old_convergence(
+            deltas: list[float], tau: float = 0.01, consecutive: int = 2
+        ) -> int | None:
+            run = 0
+            for i, d in enumerate(deltas, start=1):
+                if d < tau:
+                    run += 1
+                    if run >= consecutive:
+                        return i
+                else:
+                    run = 0
+            return None
+
+        scenarios = {
+            # 两草稿几乎不重叠（最大不稳定）：旧收敛 / 新不收敛
+            "disjoint_drafts": ([0.0, 0.0], None),
+            # 两草稿几乎相同（稳定）：旧不收敛 / 新收敛
+            "identical_drafts": ([1.0, 1.0], 2),
+            # 草稿小步演化（大草稿 1 体素微调，Dice≈0.9995）：旧不收敛 / 新收敛
+            "small_drift_large_draft": ([0.12, 0.9995, 0.9995], 3),
+            # 草稿剧烈变化（漂移小草稿）：旧收敛 / 新不收敛
+            "wild_drift_small_draft": ([0.0, 0.0, 0.0], None),
+        }
+        for name, (deltas, expected_new) in scenarios.items():
+            old = old_convergence(deltas)
+            new = convergence_steps(deltas)
+            assert new == expected_new, f"{name}: 新口径 {new} != 预期 {expected_new}"
+            if name in ("disjoint_drafts", "wild_drift_small_draft"):
+                assert old is not None and new is None, f"{name}: 旧收敛新不收敛（方向反转）"
+            else:
+                assert old is None and new is not None, f"{name}: 旧不收敛新收敛（方向反转）"
+
+    def test_cross_version_comparison_declares_gap(self) -> None:
+        """跨版本比较不得直接相减：v1 步数（相似度 < τ 口径）与 v2 步数
+        （1−Dice 口径）语义不同——v1 条目经守卫函数返回 None，不可比。"""
+        v1_entry = {"convergenceSteps": 4}  # v1：相似度 < τ 触发（不稳定步数）
+        v2_entry = {"metricsVersion": 2, "convergenceSteps": 4}  # v2：1−Dice < τ
+        v1_steps = consumable_convergence_steps(v1_entry)
+        v2_steps = consumable_convergence_steps(v2_entry)
+        assert v1_steps is None  # v1 不可消费 → 跨版本相减在源头被挡
+        assert v2_steps == 4
+        # 相同数值不同语义：v1 的 4 步是"剧烈变化 4 步"，v2 的 4 步是"稳定 4 步"

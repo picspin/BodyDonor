@@ -103,9 +103,11 @@ def main() -> int:
     assert metrics["numPrompts"] == 3
     assert metrics["perStepDeltaDice"] == manual
     assert metrics["finalLocalDice"] == final_local
-    # aorta 30 cases（非低频）→ high；草稿逐级扩展无 <τ 收敛 → None
+    # aorta 30 cases（非低频）→ high；草稿逐级扩展（每步都在变，Dice < 1）
+    # → 1−Dice 口径下无收敛 → None（M7-INSTITUTION §4.1.1 v2 口径）
     assert metrics["teacherReliability"] == "high"
     assert metrics["convergenceSteps"] is None
+    assert metrics["metricsVersion"] == 2
     assert metrics["abandonedAttempts"] == 0
     assert counts is not None and counts["aorta"] == 30
     assert teacher_reliability("aorta", counts) == "high"
