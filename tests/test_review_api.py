@@ -16,6 +16,43 @@ from bodydonor.pipeline import commit, scan
 from bodydonor.storage import LocalFsStorage
 
 
+def _write_correction(  # noqa: ANN001
+    storage, key, img, target_label=1, voxels=((0, 4, 0, 4, 10),)
+) -> str:
+    """在 storage 写 nninteractive-correction/ 产物（二值修正 mask + sidecar）。"""
+    import json as _json
+
+    series_dir = "/".join(key.split("/")[:2])
+    corr_arr = np.zeros(img.shape, dtype=np.uint8)
+    for x0, x1, y0, y1, z in voxels:
+        corr_arr[x0:x1, y0:y1, z] = 1
+    corr = nib.Nifti1Image(corr_arr, img.affine)
+    with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
+        tmp_name = tf.name
+    try:
+        nib.save(corr, tmp_name)
+        payload = Path(tmp_name).read_bytes()
+    finally:
+        Path(tmp_name).unlink(missing_ok=True)
+    storage.save(f"{series_dir}/nninteractive-correction/correction_mask.nii.gz", payload)
+    sidecar = {
+        "source": "nninteractive_guided",
+        "license": "CC BY-NC-SA 4.0",
+        "target_label": target_label,
+        "provenance": {
+            "sessionId": "sess-1",
+            "baselineTeacherVersion": None,
+            "prompts": [],
+            "acceptedClasses": [],
+        },
+    }
+    storage.save(
+        f"{series_dir}/nninteractive-correction/correction_source.json",
+        _json.dumps(sidecar).encode("utf-8"),
+    )
+    return series_dir
+
+
 @pytest.fixture
 def committed_series(tmp_path, settings, monkeypatch, isolate_db_url):  # noqa: ANN001
     """commit 一个合成 NIfTI 序列（40 层，通过 <30 层防线）。
@@ -529,48 +566,15 @@ class TestReviewPageM5:
         assert "negative_point" not in r.text  # 旧字段已不再发送
         # 旧"仅支持点提示" toast 已改（接通后不再提示）
         assert "当前后端仅支持点提示" not in r.text
+
+
+class TestReviewSubmitNni:
     """M5-e 提交端点：修正 mask 合并进基线 → MaskVersion(source=nninteractive_guided)。"""
-
-    def _write_correction(  # noqa: ANN001
-        self, storage, key, img, target_label=1, voxels=((0, 4, 0, 4, 10),)
-    ) -> str:
-        """在 storage 写 nninteractive-correction/ 产物（二值修正 mask + sidecar）。"""
-        import json as _json
-
-        series_dir = "/".join(key.split("/")[:2])
-        corr_arr = np.zeros(img.shape, dtype=np.uint8)
-        for x0, x1, y0, y1, z in voxels:
-            corr_arr[x0:x1, y0:y1, z] = 1
-        corr = nib.Nifti1Image(corr_arr, img.affine)
-        with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
-            tmp_name = tf.name
-        try:
-            nib.save(corr, tmp_name)
-            payload = Path(tmp_name).read_bytes()
-        finally:
-            Path(tmp_name).unlink(missing_ok=True)
-        storage.save(f"{series_dir}/nninteractive-correction/correction_mask.nii.gz", payload)
-        sidecar = {
-            "source": "nninteractive_guided",
-            "license": "CC BY-NC-SA 4.0",
-            "target_label": target_label,
-            "provenance": {
-                "sessionId": "sess-1",
-                "baselineTeacherVersion": None,
-                "prompts": [],
-                "acceptedClasses": [],
-            },
-        }
-        storage.save(
-            f"{series_dir}/nninteractive-correction/correction_source.json",
-            _json.dumps(sidecar).encode("utf-8"),
-        )
-        return series_dir
 
     def test_submit_nni_creates_guided_version(self, committed_series) -> None:  # noqa: ANN001
         sid, storage, key, mask_key, settings = committed_series
         img = nib.load(str(storage.root / key))
-        self._write_correction(storage, key, img)  # 16 体素在 (0:4, 0:4, z=10)
+        _write_correction(storage, key, img)  # 16 体素在 (0:4, 0:4, z=10)
         with client() as c:
             r = c.post(
                 f"/review/{sid}/submit-nni",
@@ -660,7 +664,7 @@ class TestReviewPageM5:
         """
         sid, storage, key, mask_key, settings = committed_series
         img = nib.load(str(storage.root / key))
-        self._write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
+        _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
         with client() as c:
             r1 = c.post(
                 f"/review/{sid}/submit-nni",
@@ -685,7 +689,7 @@ class TestReviewPageM5:
             assert v1 == 1
 
             # 第二次修正产物：不同位置（z=11）
-            self._write_correction(storage, key, img, voxels=((0, 4, 0, 4, 11),))
+            _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 11),))
             r2 = c.post(
                 f"/review/{sid}/submit-nni",
                 json={
@@ -717,7 +721,7 @@ class TestReviewPageM5:
     def test_submit_nni_target_mismatch_422(self, committed_series) -> None:  # noqa: ANN001
         sid, storage, key, mask_key, settings = committed_series
         img = nib.load(str(storage.root / key))
-        self._write_correction(storage, key, img, target_label=2)
+        _write_correction(storage, key, img, target_label=2)
         with client() as c:
             r = c.post(
                 f"/review/{sid}/submit-nni",
@@ -775,7 +779,7 @@ class TestReviewPageM5:
         """未带 baselineTeacherVersion 时，后端查最新 MaskVersion 版本号补上。"""
         sid, storage, key, mask_key, settings = committed_series
         img = nib.load(str(storage.root / key))
-        self._write_correction(storage, key, img)
+        _write_correction(storage, key, img)
         with client() as c:
             # 先 save 一次，建 v1（manual）作为修正所基于的显示基线
             r0 = c.post(
@@ -804,6 +808,207 @@ class TestReviewPageM5:
             )
         assert r.status_code == 200
         assert r.json()["provenance"]["baselineTeacherVersion"] == 1
+
+
+class TestSubmitNniLabelContract:
+    """Item 2a：submit-nni 产物附带三区记录（provenance.labelContract）。
+
+    三区定义域 = 基线 mask 前景 ∪ 修正前景；删除意图 = 请求可选
+    deletion_mask 路径（负修正记录），无删除意图时显式记 empty（非缺记录）。
+    """
+
+    def _submit(self, sid, deletion_mask=None) -> dict:
+        with client() as c:
+            payload = {
+                "target_label": 1,
+                "prompts": [
+                    {
+                        "type": "point",
+                        "x": 2,
+                        "y": 2,
+                        "z": 10,
+                        "include": True,
+                        "class": "label-1",
+                    }
+                ],
+                "acceptedClasses": ["label-1"],
+                "sessionId": "sess-2a",
+                "baselineTeacherVersion": None,
+            }
+            if deletion_mask is not None:
+                payload["deletionMask"] = deletion_mask
+            return c.post(f"/review/{sid}/submit-nni", json=payload).json()
+
+    def test_provenance_has_three_region_record(self, committed_series) -> None:  # noqa: ANN001
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img)  # 16 体素 (0:4,0:4,z=10)
+        body = self._submit(sid)
+        lc = body["provenance"]["labelContract"]
+        assert lc["domain"] == "baseline_fg ∪ correction_fg"
+        assert lc["deletionIntent"] == "empty"  # 无删除意图 ≠ 缺记录
+        assert lc["deletionSource"] is None
+        assert set(lc["counts"]) == {"domain", "replace", "deletable", "unreviewed"}
+        assert lc["counts"]["replace"] == 16
+        # 已审核掩码落盘（与 mask 同形 0/1）
+        reviewed = nib.load(str(storage.root / lc["reviewedMaskKey"]))
+        arr = np.asarray(reviewed.dataobj)
+        assert set(np.unique(arr)) == {0, 1}
+        assert int((arr[0:4, 0:4, 10] == 1).sum()) == 16  # 替换区 = 1
+        assert int((arr[5:15, 5:15, 5:15] == 1).sum()) == 0  # 未审核区 = 0
+        assert int((arr[20:28, 20:28, 20:28] == 1).sum()) == 0
+
+    def test_deletion_mask_recorded(self, committed_series) -> None:  # noqa: ANN001
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img)
+        # 删除意图掩码：基线 label-1 前景内一块假阳性 (5:7,5:7,5:7) = 8 体素
+        dele_arr = np.zeros(img.shape, dtype=np.uint8)
+        dele_arr[5:7, 5:7, 5:7] = 1
+        dele = nib.Nifti1Image(dele_arr, img.affine)
+        with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
+            dele_path = tf.name
+            nib.save(dele, dele_path)
+        try:
+            body = self._submit(sid, deletion_mask=dele_path)
+        finally:
+            Path(dele_path).unlink(missing_ok=True)
+        lc = body["provenance"]["labelContract"]
+        assert lc["deletionIntent"] == "recorded"
+        assert lc["counts"]["deletable"] == 8
+        assert lc["counts"]["unreviewed"] == 992  # (1000+16)(定义域) - 16(替换) - 8(删除)
+        reviewed = nib.load(str(storage.root / lc["reviewedMaskKey"]))
+        arr = np.asarray(reviewed.dataobj)
+        assert int((arr[5:7, 5:7, 5:7] == 1).sum()) == 8  # 可删除区 = 1
+
+    def test_deletion_mask_affine_mismatch_422(self, committed_series) -> None:  # noqa: ANN001
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img)
+        dele_arr = np.zeros(img.shape, dtype=np.uint8)
+        dele_arr[5:7, 5:7, 5:7] = 1
+        bad_affine = img.affine.copy()
+        bad_affine[0, 3] += 1.0
+        dele = nib.Nifti1Image(dele_arr, bad_affine)
+        with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
+            dele_path = tf.name
+            nib.save(dele, dele_path)
+        try:
+            with client() as c:
+                r = c.post(
+                    f"/review/{sid}/submit-nni",
+                    json={
+                        "target_label": 1,
+                        "prompts": [],
+                        "acceptedClasses": ["label-1"],
+                        "sessionId": "sess-2a",
+                        "baselineTeacherVersion": None,
+                        "deletionMask": dele_path,
+                    },
+                )
+        finally:
+            Path(dele_path).unlink(missing_ok=True)
+        assert r.status_code == 422
+        assert "deletion" in r.json()["detail"].lower()
+
+
+class TestSubmitNniMergeDiff:
+    """Item 2b：差分测试——同一输入走旧 merge 与新 merge，输出逐体素一致。
+
+    2a 合并逻辑未改（`arr[corr_arr > 0] = target_label`，app.py 同行）；
+    三区记录/已审核掩码只作旁路记录，不改变合并产物。差分 = 旧 merge
+    重算 vs 端点保存的 vN mask，逐体素比较。
+    """
+
+    _PAYLOAD = {
+        "target_label": 1,
+        "prompts": [
+            {
+                "type": "point",
+                "x": 2,
+                "y": 2,
+                "z": 10,
+                "include": True,
+                "class": "label-1",
+            }
+        ],
+        "acceptedClasses": ["label-1"],
+        "sessionId": "sess-diff",
+        "baselineTeacherVersion": None,
+    }
+
+    def _old_merge(self, base_arr, corr_arr, target_label):
+        """旧 merge（main HEAD 66a660e 口径）：只覆盖正区域，无删除语义。"""
+        out = np.asarray(base_arr).astype(np.int32).copy()
+        out[corr_arr > 0] = target_label
+        return out
+
+    def test_merge_diff_zero(self, committed_series) -> None:  # noqa: ANN001
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
+        with client() as c:
+            r = c.post(f"/review/{sid}/submit-nni", json=self._PAYLOAD)
+        assert r.status_code == 200
+        saved = np.asarray(nib.load(str(storage.root / r.json()["key"])).dataobj)
+        base = np.asarray(nib.load(str(storage.root / mask_key)).dataobj)
+        corr_key = "/".join(key.split("/")[:2]) + "/nninteractive-correction/correction_mask.nii.gz"
+        corr = np.asarray(nib.load(str(storage.root / corr_key)).dataobj)
+        old = self._old_merge(base, corr, 1)
+        assert np.array_equal(saved, old)  # 差分 = 0（逐体素）
+
+    def test_merge_diff_zero_with_deletion_mask(self, committed_series) -> None:  # noqa: ANN001
+        # 删除意图只作记录（2a 契约），不改变合并产物——带 deletionMask 差分仍 = 0
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
+        dele_arr = np.zeros(img.shape, dtype=np.uint8)
+        dele_arr[5:7, 5:7, 5:7] = 1
+        dele = nib.Nifti1Image(dele_arr, img.affine)
+        with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
+            dele_path = tf.name
+            nib.save(dele, dele_path)
+        try:
+            payload = dict(self._PAYLOAD, deletionMask=dele_path)
+            with client() as c:
+                r = c.post(f"/review/{sid}/submit-nni", json=payload)
+        finally:
+            Path(dele_path).unlink(missing_ok=True)
+        assert r.status_code == 200
+        saved = np.asarray(nib.load(str(storage.root / r.json()["key"])).dataobj)
+        base = np.asarray(nib.load(str(storage.root / mask_key)).dataobj)
+        corr_key = "/".join(key.split("/")[:2]) + "/nninteractive-correction/correction_mask.nii.gz"
+        corr = np.asarray(nib.load(str(storage.root / corr_key)).dataobj)
+        old = self._old_merge(base, corr, 1)
+        assert np.array_equal(saved, old)  # 差分 = 0（删除意图不改变合并产物）
+
+    def test_old_submit_without_record_rejected_by_validation(
+        self, committed_series
+    ) -> None:  # noqa: ANN001
+        """三区记录"有 vs 无"对照：旧提交产物无三区记录 → 新校验拒绝并带原因。"""
+        from bodydonor.label_contract import validate_cache_entry
+
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
+        with client() as c:
+            r = c.post(f"/review/{sid}/submit-nni", json=self._PAYLOAD)
+        assert r.status_code == 200
+        prov = r.json()["provenance"]
+
+        # 有三区记录：新提交产物 → 校验通过
+        assert validate_cache_entry({"provenance": prov, "input_refs": {"k": "v"}}) is True
+
+        # 无三区记录：模拟旧提交产物（剥掉 2a 新增字段）→ 拒绝并带原因
+        old_prov = {
+            k: v for k, v in prov.items() if k not in ("labelContract",)
+        }
+        import pytest as _pytest
+
+        from bodydonor.label_contract import CacheEntryError
+
+        with _pytest.raises(CacheEntryError, match="labelContract"):
+            validate_cache_entry({"provenance": old_prov, "input_refs": {"k": "v"}})
 
 
 class TestNninteractiveCorrectPrompts:

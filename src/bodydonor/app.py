@@ -1572,6 +1572,17 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail="no mask to correct")
     from .nifti_geom import AffineMismatchError, assert_affine_match
 
+    # Item 2a：可选 deletionMask（医生删除意图掩码文件路径，独立输入/存储形态，
+    # 缺失 = deletionIntent="empty" 显式记录，非缺记录）。
+    deletion_path_str = body.get("deletionMask")
+    deletion_path = None
+    if deletion_path_str is not None:
+        deletion_path = st.root / str(deletion_path_str)
+        if not deletion_path.exists():
+            raise HTTPException(
+                status_code=422, detail=f"deletionMask 不存在：{deletion_path_str}"
+            )
+
     try:
         with (
             _nifti_from_bytes(st.load(img_key)) as img,
@@ -1587,6 +1598,25 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
             if n_corr == 0:
                 raise ValueError("修正 mask 全空（无修正体素），拒绝提交空版本")
             arr[corr_arr > 0] = target_label
+            # Item 2a：三区记录（定义域 = 基线前景 ∪ 修正前景；合并逻辑不改，
+            # 删除意图只作记录）。deletionMask 须与 image 同 affine。
+            from .label_contract import label_contract_record, partition_regions, reviewed_mask
+
+            base_label_fg = np.asarray(mask.dataobj) == target_label
+            if deletion_path is not None:
+                with _nifti_from_bytes(deletion_path.read_bytes()) as dele:
+                    assert_affine_match(
+                        img, dele, label=f"review_submit_nni deletionMask {series_id}"
+                    )
+                    deletion_fg = np.asarray(dele.dataobj) > 0
+                deletion_intent, deletion_source = "recorded", str(deletion_path_str)
+            else:
+                deletion_fg, deletion_intent, deletion_source = None, "empty", None
+            regions = partition_regions(base_label_fg, corr_arr > 0, deletion_fg)
+            provenance["labelContract"] = label_contract_record(
+                regions, deletion_intent, deletion_source
+            )
+            reviewed = reviewed_mask(regions)
     except AffineMismatchError as e:
         raise HTTPException(status_code=422, detail=str(e)) from None
     except ValueError as e:
@@ -1596,6 +1626,21 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
     provenance["correctionSidecar"] = (
         f"{series_dir}/nninteractive-correction/correction_source.json"
     )
+
+    # Item 2a：已审核区域掩码落盘（与 mask 同形 uint8 0/1），key 进 provenance
+    # （§3.2 缓存条目 2b 校验用；训练时未审核区域不得当作真值）。
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
+        _tmp_reviewed = tf.name
+    try:
+        nib.save(nib.Nifti1Image(reviewed, affine), _tmp_reviewed)
+        reviewed_payload = _Path(_tmp_reviewed).read_bytes()
+    finally:
+        _Path(_tmp_reviewed).unlink(missing_ok=True)
+    reviewed_key = f"{series_dir}/nninteractive-correction/reviewed_mask.nii.gz"
+    st.save(reviewed_key, reviewed_payload)
+    provenance["labelContract"]["reviewedMaskKey"] = reviewed_key
 
     from sqlalchemy import select
 
