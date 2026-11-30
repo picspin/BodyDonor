@@ -146,7 +146,12 @@ def validate_cache_entry(entry: dict[str, Any]) -> bool:
     missing = [k for k in _LABEL_CONTRACT_KEYS if k not in lc]
     if missing:
         raise CacheEntryError(f"缓存条目 labelContract 缺失：{missing}：拒绝入缓存")
-    missing_counts = [k for k in _COUNT_KEYS if k not in lc["counts"]]
+    counts = lc.get("counts")
+    if not isinstance(counts, dict):
+        raise CacheEntryError(
+            f"缓存条目 labelContract.counts 须为 dict（null/缺键同拒）：{type(counts).__name__}"
+        )
+    missing_counts = [k for k in _COUNT_KEYS if k not in counts]
     if missing_counts:
         raise CacheEntryError(
             f"缓存条目 labelContract.counts 缺失：{missing_counts}：拒绝入缓存"

@@ -227,6 +227,13 @@ class TestCacheEntryValidation:
         with pytest.raises(CacheEntryError, match="deletionIntent"):
             validate_cache_entry(entry2)
 
+    def test_counts_none_rejected_as_cache_entry_error(self) -> None:
+        # nit a：counts=None（JSON null）报 CacheEntryError，不抛 TypeError
+        entry = self._entry()
+        entry["provenance"]["labelContract"]["counts"] = None
+        with pytest.raises(CacheEntryError, match="counts"):
+            validate_cache_entry(entry)
+
     def test_rejected_reason_message_names_field(self) -> None:
         entry = self._entry()
         entry["provenance"].pop("labelContract")
