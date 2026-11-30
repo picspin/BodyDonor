@@ -129,6 +129,39 @@ def _assert_outputs_equal(rep_a, rep_b, *, uid2ds=None) -> None:
 class TestIngestOutputDifferential:
     """第三组差分：文件夹 ingest vs dicomweb ingest 输出一致（合成 DICOM）。"""
 
+    def test_preview_slice_same_both_paths(self, tmp_path: Path) -> None:
+        """nit f：单切片预览（pixel_data/hu_range）两路取同一层（几何排序，
+        非文件名排序首个）。
+
+        现状 items[0] = 文件夹名排序首个；两路落盘文件名不同（sliceNNNN.dcm
+        vs SOP-UID.dcm）会取到不同层（实测 probe：同一 series 文件夹路径
+        hu=(-723,1275) vs dicomweb hu=(-923,1075)）。
+        """
+        from bodydonor.dicomweb_client import SeriesRef
+        from bodydonor.ingest import ingest
+        from bodydonor.session_pixels import new_session
+
+        datasets = _make_series_datasets(n=4)
+        # 逆序落盘：文件名排序与几何序相反（预览差分才有判别力）
+        folder = tmp_path / "folder"
+        folder.mkdir()
+        for i, ds in enumerate(reversed(datasets)):
+            ds.save_as(str(folder / f"slice{i + 1:04d}.dcm"), enforce_file_format=True)
+        datasets_meta = [  # 已保存文件的再读取（保存会补 file_meta）
+            __import__("pydicom").dcmread(str(p)) for p in sorted(folder.glob("*.dcm"))
+        ]
+        srv, base = _make_mock_server(datasets_meta)
+        try:
+            rep_a = ingest(folder, modality=None)
+            sess = new_session(tmp_root=tmp_path / "sess")
+            ref = SeriesRef(base, str(datasets[0].StudyInstanceUID), SERIES_UID)
+            sess.fetch_series(ref)
+            rep_b = sess.ingest_series(ref)
+            assert rep_a.series[0].hu_range == rep_b.series[0].hu_range
+            sess.end_session()
+        finally:
+            srv.shutdown()
+
     def test_folder_vs_dicomweb_same_output(self, tmp_path: Path) -> None:
         from bodydonor.dicomweb_client import SeriesRef
         from bodydonor.ingest import ingest

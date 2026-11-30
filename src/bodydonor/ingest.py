@@ -391,6 +391,48 @@ def _ingest_folder(
     return report
 
 
+def _geometry_sorted_items(items: list[tuple[Path, Any]]) -> list[tuple[Path, Any]]:
+    """预览切片选取用的几何排序（法向投影降序，与 _sort_by_normal_descending
+    同一 DICOM 帧序惯例）。
+
+    现状预览取 items[0] = 文件名排序首个；文件夹导入与 dicomweb 导入落盘
+    文件名不同（sliceNNNN.dcm vs SOP-UID.dcm），两路预览切片会取到不同层
+    （nit f：实测同一 series 两路 hu_range 失配）。缺 IPP/IOP 异常保持原序
+    （尽力排序，不拒收）。
+    """
+    import numpy as _np
+
+    def ipp(pair: tuple[Path, Any]) -> list[float] | None:
+        v = getattr(pair[1], "ImagePositionPatient", None)
+        iop = getattr(pair[1], "ImageOrientationPatient", None)
+        if v is None or iop is None or len(v) != 3 or len(iop) != 6:
+            return None
+        return [float(x) for x in v], [float(x) for x in iop]
+
+    pairs = [ipp(it) for it in items]
+    if not all(p is not None for p in pairs):
+        return items
+    iop0 = _np.asarray(pairs[0][1], dtype=float)  # type: ignore[index]
+    normal = _np.cross(iop0[0:3], iop0[3:6])
+    if not _np.any(normal):
+        return items
+    try:
+        return sorted(
+            items,
+            key=lambda it: float(
+                _np.dot(
+                    _np.asarray(
+                        [float(x) for x in it[1].ImagePositionPatient], dtype=float
+                    ),
+                    normal,
+                )
+            ),
+            reverse=True,
+        )
+    except TypeError:
+        return items
+
+
 def _build_dicom_series(
     uid: str,
     items: list[tuple[Path, Any]],
@@ -448,10 +490,11 @@ def _build_dicom_series(
             else:
                 orientation = "oblique"
 
-    # HU 范围：读首个含像素的文件
+    # HU 范围 + 单切片预览：几何排序首个（nit f——与 dicomweb 路径同一层，
+    # 不按文件名排序：两路落盘文件名不同会取到不同层）
     hu_range = None
     pixel_img = None
-    for _, ds in items:
+    for _, ds in _geometry_sorted_items(items):
         if getattr(ds, "pixel_array", None) is None:
             continue
         try:
