@@ -74,18 +74,35 @@ def ts_teacher_inference(
     （CPU 回退 / 无 CUDA）时为 None（不猜数字）。
     """
     from bodydonor.gpu_lock import acquire
-    from bodydonor.research_eval import load_research_eval, log_run_line
+    from bodydonor.research_eval import load_research_eval, log_run_line, record_research_run
     from bodydonor.segmentation import run_total
 
     settings = load_settings()
     out_dir.mkdir(parents=True, exist_ok=True)
     job_id = f"holdout-{image_path.name[:20]}"
-    # M7 §12：研究入口运行配置校验 + run 维度审计（默认关时 log_run_line 不动）。
+    # M7 §12：研究入口运行配置校验 + run 维度审计（默认关时不动）。
     # 校验失败 raise（fail-closed，不堵默认路径——默认 enabled=false 直接跳过）。
+    # nit-e：审计落 DB（ResearchEvalRun）+ 结构化日志行双写（log_run_line 保留）。
     research_cfg = load_research_eval()
     if research_cfg.get("enabled"):
         log_run_line("eval", job_id, research_cfg["dataset_name"],
                      research_cfg["operator"], n_cases=1)
+        from sqlalchemy.orm import Session
+
+        from bodydonor import db
+
+        engine = db._engine(settings.database.url)
+        try:
+            with engine.connect() as conn:
+                s = Session(conn)
+                try:
+                    record_research_run(s, research_cfg, entry_source="eval",
+                                        run_id=job_id, input_key=str(image_path))
+                    s.commit()
+                finally:
+                    s.close()
+        finally:
+            engine.dispose()
     lock = acquire(
         settings.resolved_data_dir / ".gpu.lock",
         reason="batch", task="total", job_id=job_id, wait=3600,
