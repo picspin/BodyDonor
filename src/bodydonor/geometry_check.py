@@ -285,14 +285,19 @@ def check_pixel_sampling(
     )
     picks = picks[: max(PIXEL_SAMPLE_MIN, min(PIXEL_SAMPLE_MAX, n_samples))]
     iop = np.asarray(source_instances["instances"][0]["image_orientation_patient"], dtype=float)
-    # 行/列余弦符号决定 DICOM 像素行/列与 RAS 数组轴的对应方向：
-    # RAS 数组轴 = -IOP 方向（LPS→RAS x/y 分量取负）→ IOP 主导分量为负时
-    # 数组轴与 DICOM 序反向（取负两次同向）。实测（合成 + 真实 CHAOS
-    # iop=[1,0,0,0,1,0] raw 匹配）证实主导分量 >0 不翻转。
-    # shortcut: 斜向 IOP（双非零分量）下此逐轴判定不完整，when 转换层
-    # 出现斜向 IOP 失配案例时改按逐分量符号比对
-    flip_rows = iop[0] < 0
-    flip_cols = iop[4] < 0
+    # 行/列方向对应按逐分量符号比对：转换层（真实 ingest 路径 + 合成构造）
+    # 的不变式是 affine 第 0/1 列 = IOP 行/列余弦的全分量取负（x/y/z 全取，
+    # 实测 12 种轴向/斜向 orientation 均成立）。NIfTI 数组轴方向 = 实际
+    # affine 列；与 -IOP 轴点积 < 0 ⇒ 数组轴与 DICOM 序反向 ⇒ 翻转该轴。
+    # 对任意轴向/斜向 IOP 完备（逐轴 iop[0]/iop[4] shortcut 对行 x 负与
+    # 斜向列负的 orientation 误翻转会拒收正确 series——probe 实测）。
+    # 正交轴置换（面内转置）点积=0 不触发 flip，由形状失配分支与 affine
+    # 校验承担（CHAOS 个案口径不变）。
+    aff = np.asarray(img.affine, dtype=float)
+    row_cos = np.asarray(iop[0:3], dtype=float)
+    col_cos = np.asarray(iop[3:6], dtype=float)
+    flip_rows = float(np.dot(aff[0:3, 0], -row_cos)) < 0
+    flip_cols = float(np.dot(aff[0:3, 1], -col_cos)) < 0
     n_checked = 0
     for zk in picks:
         fk = _expected_pixel_axis(img, source_instances, zk)

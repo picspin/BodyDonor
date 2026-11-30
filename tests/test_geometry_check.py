@@ -223,6 +223,33 @@ class TestCheckPixelSampling:
         assert res.passed
         assert any("skip" in r.lower() or "不可得" in r for r in res.reasons)
 
+    @pytest.mark.parametrize(
+        "iop",
+        [
+            [1.0, 0.0, 0.0, 0.0, 1.0, 0.0],  # axial standard（CHAOS 同款）
+            [-1.0, 0.0, 0.0, 0.0, 1.0, 0.0],  # 行 x 分量为负
+            [0.0, 1.0, 0.0, 1.0, 0.0, 0.0],  # 面内行列互换
+            [0.0, 0.0, -1.0, 0.0, 1.0, 0.0],  # 法向 -z
+            [1.0, 0.0, 0.0, 0.0, 0.0, 1.0],  # 列沿 z
+            [0.0, -1.0, 0.0, 1.0, 0.0, 0.0],  # 行沿 -y
+            [0.707, 0.707, 0.0, 0.0, 1.0, 0.0],  # 斜向行（双非零分量）
+            [-0.707, 0.707, 0.0, 0.0, 1.0, 0.0],  # 斜向行 x 负
+            [0.0, 1.0, 0.0, -0.707, -0.707, 0.0],  # 斜向列
+            [0.6, 0.8, 0.0, -0.8, 0.6, 0.0],  # 全斜面内
+        ],
+    )
+    def test_flip_per_component_all_iop_orientations_pass(self, iop) -> None:
+        """nit d：逐分量符号比对——任意轴向/斜向 IOP 下转换产物不翻转、抽检通过。
+
+        现状逐轴 shortcut（flip_rows=iop[0]<0 / flip_cols=iop[4]<0）对行 x 分量
+        为负或斜向列分量为负的 orientation 误翻转会拒收正确转换的 series
+        （实测 probe：12 种 IOP 转换产物全部 none-flip 对齐）。
+        """
+        src, voxels = _dicom_source_instances(4, iop=iop, shape=(8, 6))
+        img = _nifti_from_dicom(voxels, src)
+        res = check_pixel_sampling(img, src, dicom_pixels=voxels)
+        assert res.passed, res.reasons
+
 
 # ---------------------------------------------------------------------------
 # ③ 几何对应校验（数组索引→患者物理坐标）
