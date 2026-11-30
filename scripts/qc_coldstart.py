@@ -41,11 +41,17 @@ def ts_teacher_mask(
     if not any(out_dir.glob("*.nii.gz")):
         # 推理（GPU 锁 + JSON 契约 runner，M2-align 3.2/3.3）
         from bodydonor.gpu_lock import acquire
+        from bodydonor.research_eval import load_research_eval, log_run_line
         from bodydonor.segmentation import run_total
 
         s = load_settings()
         lock_path = s.resolved_data_dir / ".gpu.lock"
         job_id = f"coldstart-{image_path.stem[:16]}"
+        # M7 §12：研究入口运行配置校验 + run 维度审计（默认关时行为不变）。
+        research_cfg = load_research_eval()
+        if research_cfg.get("enabled"):
+            log_run_line("coldstart", job_id, research_cfg["dataset_name"],
+                         research_cfg["operator"], n_cases=1)
         lock = acquire(lock_path, reason="batch", task=task, job_id=job_id, wait=3600)
         try:
             run_total(

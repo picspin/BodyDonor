@@ -212,7 +212,44 @@ def license_usage() -> dict[str, object]:
             s.close()
     finally:
         engine.dispose()
-    return {"states": out, "enforcement": "active_on_import"}
+    # M7 §12：research_eval 节回显（与 CLI 表对齐）——只读配置 + run 计数
+    from .research_eval import RESEARCH_EVAL_PATH, load_research_eval
+
+    try:
+        research_cfg = load_research_eval(RESEARCH_EVAL_PATH)
+    except Exception:  # noqa: BLE001 — 配置缺失/损坏时回显 disabled（查看端点不拦）
+        research_cfg = {"enabled": False}
+    research_out: dict[str, Any] = {"enabled": research_cfg.get("enabled", False)}
+    if research_out["enabled"]:
+        from sqlalchemy import select as _select
+
+        from .db import _engine as _mk_engine
+        from .models import ResearchEvalRun
+
+        re_engine = _mk_engine(settings.database.url)
+        try:
+            with re_engine.connect() as re_conn:
+                from sqlalchemy.orm import Session as _Session
+
+                re_s = _Session(re_conn)
+                n_runs = len(
+                    re_s.execute(_select(ResearchEvalRun.research_run_id)).all()
+                )
+                re_s.close()
+        finally:
+            re_engine.dispose()
+        research_out.update(
+            {
+                "dataset_name": research_cfg["dataset_name"],
+                "purpose": research_cfg["purpose"],
+                "operator": research_cfg["operator"],
+                "budget_mode": research_cfg["budget_mode"],
+                "max_cases": research_cfg["max_cases"],
+                "expires_at": research_cfg["expires_at"],
+                "runs_recorded": n_runs,
+            }
+        )
+    return {"states": out, "enforcement": "active_on_import", "research_eval": research_out}
 
 
 @app.post("/agent-context/preview")
