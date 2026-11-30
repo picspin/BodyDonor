@@ -129,3 +129,61 @@ class TestDeterminantGuard:
             encoding="utf-8"
         )
         assert "test_negative_determinant_passes" in src
+
+
+class TestSecondRoundGuards:
+    """第二轮续跑 D7–D11（submit-nni 接线 + 6 nit 轮）guard 复核在位。"""
+
+    def test_checklist_tracks_second_round_rules(self) -> None:
+        """清单文件含 D7–D11 五条新规则。"""
+        text = CHECKLIST.read_text(encoding="utf-8")
+        for rule in ("D7", "D8", "D9", "D10", "D11"):
+            assert f"### {rule}." in text, f"清单缺 {rule}"
+
+    def test_allowlist_deployed_settings_hook_exists(self) -> None:
+        """D7：allowlist 默认回退读部署方配置（_deployed_settings 钩子在位）。"""
+        src = (REPO_ROOT / "src" / "bodydonor" / "ingest.py").read_text(
+            encoding="utf-8"
+        )
+        assert "_deployed_settings" in src
+        assert "OnPremLimits()" not in src.split("def ingest(")[1].split("def ")[0], (
+            "ingest dicomweb 分支回退硬编码默认清单（D7 违反：应读 _deployed_settings）"
+        )
+
+    def test_frozen_dataclass_injection_retired(self) -> None:
+        """D8：object.__setattr__ 注入路径退役（src 内清零）。"""
+        src_dir = REPO_ROOT / "src" / "bodydonor"
+        offenders = [
+            p.name
+            for p in src_dir.glob("*.py")
+            if "object.__setattr__" in p.read_text(encoding="utf-8")
+        ]
+        assert offenders == [], f"src 内仍有 object.__setattr__ 注入：{offenders}"
+        # pixel_dir 显式字段在 dataclass 契约内
+        ingest_src = (REPO_ROOT / "src" / "bodydonor" / "ingest.py").read_text(
+            encoding="utf-8"
+        )
+        assert "pixel_dir: Path | None = None" in ingest_src
+
+    def test_flip_per_component_test_exists(self) -> None:
+        """D9：flip 逐分量符号比对参数化测试在位。"""
+        src = (REPO_ROOT / "tests" / "test_geometry_check.py").read_text(
+            encoding="utf-8"
+        )
+        assert "test_flip_per_component_all_iop_orientations_pass" in src
+
+    def test_preview_slice_differential_test_exists(self) -> None:
+        """D10：预览切片双路径差分测试在位。"""
+        src = (REPO_ROOT / "tests" / "test_v5_differential.py").read_text(
+            encoding="utf-8"
+        )
+        assert "test_preview_slice_same_both_paths" in src
+
+    def test_run_record_persistence_test_exists(self) -> None:
+        """D11：三入口 record_research_run 落库测试在位（新连接回读）。"""
+        src = (REPO_ROOT / "tests" / "test_wiring_nits_e.py").read_text(
+            encoding="utf-8"
+        )
+        assert "test_ts_teacher_inference_persists_run_record" in src
+        assert "test_ts_teacher_mask_persists_run_record" in src
+        assert "test_distill_main_loop_persists_run_record" in src

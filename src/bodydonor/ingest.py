@@ -54,7 +54,7 @@ class DicomwebRef:
     base_url: str
     study_uid: str
     series_uid: str
-    pixel_dir: Path | None = None  # 会话临时目录（显式参数，不 object.__setattr__ 注入）
+    pixel_dir: Path | None = None  # 会话临时目录（显式参数，nit c：注入路径退役）
 
 
 def _is_dicomweb_ref(x: Any) -> bool:

@@ -74,6 +74,67 @@ ruff 可覆盖的静态模式进 `pyproject.toml [tool.ruff.lint]`（select 规�
   （三个既有入口源码含 `load_research_eval` 引用——新入口漏接时此测试
   模式可复制；扫描 scripts/eval 直调入口）。
 
+## 第二轮续跑新增（2026-12-01，submit-nni 接线 + 6 nit 轮）
+
+### D7. allowlist 绕行硬编码默认清单
+- **diff 教训**：nit b——`ingest()` dicomweb 分支的 allowlist 校验在非显式
+  `OnPremLimits` 入参时回退硬编码默认 `OnPremLimits()`（含 dicomweb），
+  部署方 config/settings.yaml 的 restrictive 清单只在会话路径
+  （`InstitutionSession._check_allowed`）强制，直接调用可绕过部署配置。
+- **规则**：安全清单（ingest allowlist、许可白名单等）的默认回退须读
+  部署方配置（`_deployed_settings()` 模式：load_settings 默认路径，测试
+  可 monkeypatch），不得回退代码内硬编码默认值；显式入参与会话路径同一
+  强制口径。
+- **guard**：`tests/test_wiring_nits.py::TestAllowlistDirectCallEnforced`
+  （restrictive 清单直接调用拒收、会话路径既有强制回归、默认配置不因
+  allowlist 拒收）。
+
+### D8. frozen dataclass 字段经 object.__setattr__ 注入
+- **diff 教训**：nit c——`DicomwebRef._pixel_dir` 经 `object.__setattr__`
+  注入（frozen dataclass 绕行），5 处调用点 + `getattr` 软读；注入路径
+  绕过类型检查与 dataclass 字段契约，漏注入只在中途报错。
+- **规则**：frozen dataclass 的新增携带数据一律走显式字段（默认值 +
+  显式传参），不得 `object.__setattr__` 注入；已注入字段退役时全部调用点
+  同步改传参（grep `object.__setattr__` 清零）。
+- **guard**：`tests/test_wiring_nits.py::TestPixelDirExplicitParam`
+  （字段在 dataclass fields 列表、kwarg 可传、frozen 语义不变）+
+  `grep -c "object.__setattr__" src/` = 0。
+
+### D9. 逐轴 shortcut 对斜向 orientation 不完备
+- **diff 教训**：nit d——像素抽检 flip 判据 `flip_rows=iop[0]<0 /
+  flip_cols=iop[4]<0` 逐轴固定位置 shortcut：对行 x 分量为负或斜向列分量
+  为负的 orientation 误翻转，正确转换的 series 被拒收（probe 实测 3 种
+  orientation 误翻）。逐分量点积（affine 列 vs -IOP 轴）对 12 种轴向/斜向
+  orientation 全部与事实一致。
+- **规则**：方向/符号判定不得取固定轴位分量（iop[0]/iop[4]），须按逐分量
+  符号比对（点积/全分量取负不变式）；新 orientation 判据须参数化测试覆盖
+  轴向 + 斜向 + 负分量 case。
+- **guard**：`tests/test_geometry_check.py::
+  test_flip_per_component_all_iop_orientations_pass`（10 种 orientation
+  参数化）。
+
+### D10. 双路径预览切片按文件名排序取层
+- **diff 教训**：nit f——`_build_dicom_series` 预览（pixel_data/hu_range）
+  取 `items[0]` = 文件名排序首个；文件夹导入（sliceNNNN.dcm）与 dicomweb
+  导入（SOP-UID.dcm）落盘文件名不同，同一 series 两路预览取到不同层
+  （实测 hu_range 失配）。
+- **规则**：多路径共享的取样（预览层、HU 范围、统计抽样）不得依赖落盘
+  文件名顺序，须按几何/语义排序（法向投影降序，与 `_sort_by_normal_
+  descending` 同惯例）；差分测试须有"文件名序与几何序相反"的构造。
+- **guard**：`tests/test_v5_differential.py::TestIngestOutputDifferential::
+  test_preview_slice_same_both_paths`（逆序落盘构造，两路 hu_range 相等）。
+
+### D11. Session 事务包裹错误（engine.begin() 不提交被回滚）
+- **diff 教训**：nit e——落库首版用 `engine.begin()` 包裹 `Session`：
+  `session.flush` 不经 `engine.begin()` 的连接，`session.close()` 无提交
+  即回滚，DB 零行（探针实测）。仓库既定模式是 `Session(conn)` +
+  `s.commit()`。
+- **规则**：SQLAlchemy 落库一律用 `with engine.connect() as conn:
+  Session(conn)` + 显式 `commit()`；不得用 `engine.begin()` 包裹 Session
+  （事务主体错位）。写后断言须经新连接回读（不读同一 Session 缓存）。
+- **guard**：`tests/test_wiring_nits_e.py` 三入口 DB 行断言（经新连接
+  回读；事务模式错了即 0 行红）。
+
 ## ruff 层（静态可覆盖）
 
 `pyproject.toml [tool.ruff.lint]` select 已含 `B`（bugbear）与 `SIM`；
