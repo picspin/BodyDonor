@@ -16,7 +16,7 @@ limits:
     pixel_egress: allow_public_only
   on_prem:
     max_upload_mb: null
-    ingest: [upload, folder_import]
+    ingest: [upload, folder_import, dicomweb, orthanc]
 
 # 解压保护（zip 炸弹负测试的判定值，M1 起用于 ingest）
 extract_limits:

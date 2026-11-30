@@ -1,0 +1,388 @@
+"""M7 Item 3b 测试：会话影像读取契约（§1.6）+ 部署边界核查（§1.5）+ 几何接线。
+
+- 会话契约五项逐项（§1.6 ①–⑤）：会话内读取 / 会话过期 / 重新打开重新拉取 +
+  重新几何校验 / 会话内重拉内容一致性 / submit-nni 修正读取兜底；
+- 部署边界核查（§1.5）：启动时四项均在边界内，否则拒绝启动；
+- 清单外 ingest 值在生产路径上被拒绝（生产接线，非裸函数）；
+- 几何校验（Item 4）在 DICOMweb 转换层实际接线（§1.4 三项 + trace）。
+"""
+
+from __future__ import annotations
+
+import io
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from bodydonor.config import OnPremLimits, Settings
+from bodydonor.dicomweb_client import SeriesRef
+from bodydonor.ingest import IngestError
+
+N1 = Path.home() / "data/BodyDonor/downloads/n1"
+PROBE = N1 / "chaos_dicom_probe/Train_Sets/MR/13/T1DUAL/DICOM_anon/InPhase"
+
+
+def _chaos_available() -> bool:
+    return PROBE.exists() and bool(list(PROBE.glob("*.dcm")))
+
+
+# ---------------------------------------------------------------------------
+# mock DICOMweb 服务（标准库 http.server；真实 CHAOS DICOM 字节）
+# ---------------------------------------------------------------------------
+
+
+def _make_mock_server(datasets: list[Any]) -> tuple[HTTPServer, str]:
+    """最小 DICOMweb 桩：QIDO-RS /instances + WADO-RS 单实例字节。"""
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a: Any) -> None:
+            pass
+
+        def do_GET(self) -> None:  # noqa: N802
+            p = self.path
+            if p.endswith("/instances"):
+                body = b"[" + b",".join(
+                    b'{"00080018":{"Value":["' + str(d.SOPInstanceUID).encode() + b'"]}}'
+                    for d in datasets
+                ) + b"]"
+                self.send_response(200)
+                self.send_header("Content-Type", "application/dicom+json")
+                self.end_headers()
+                self.wfile.write(body)
+            elif "/instances/" in p:
+                uid = p.rsplit("/", 1)[1]
+                d = next(d for d in datasets if str(d.SOPInstanceUID) == uid)
+                buf = io.BytesIO()
+                d.save_as(buf, enforce_file_format=False)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/dicom")
+                self.end_headers()
+                self.wfile.write(buf.getvalue())
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    return srv, f"http://127.0.0.1:{srv.server_port}"
+
+
+@pytest.fixture
+def chaos_mock() -> Any:
+    """真实 CHAOS DICOM 灌入 mock 服务（QIDO/WADO-RS）。"""
+    if not _chaos_available():
+        pytest.skip("本机 CHAOS DICOM 不在")
+    import pydicom
+
+    files = sorted(PROBE.glob("*.dcm"))
+    datasets = [pydicom.dcmread(str(f)) for f in files]
+    srv, base = _make_mock_server(datasets)
+    yield {
+        "base": base,
+        "study_uid": str(datasets[0].StudyInstanceUID),
+        "series_uid": str(datasets[0].SeriesInstanceUID),
+        "n": len(datasets),
+        "datasets": datasets,
+    }
+    srv.shutdown()
+
+
+# ---------------------------------------------------------------------------
+# §1.6 会话契约五项（S9 冒烟，真实路径）
+# ---------------------------------------------------------------------------
+
+
+class TestSessionContract:
+    def test_s9_1_in_session_read(self, chaos_mock, tmp_path: Path) -> None:
+        """① 会话内读取：经契约接口以 series_id 读会话临时目录影像成功。"""
+        from bodydonor.institution_session import (
+            SessionExpiredError,
+            new_institution_session,
+        )
+
+        m = chaos_mock
+        sess = new_institution_session(
+            base_url=m["base"],
+            tmp_root=tmp_path / "sess",
+            limits=OnPremLimits(),
+        )
+        ref = SeriesRef(m["base"], m["study_uid"], m["series_uid"])
+        result = sess.fetch_series(ref)
+        assert len(result.instances) == m["n"]
+        # 契约读取接口：series_id -> 会话临时目录内 DICOM 文件
+        files = sess.read_series_files(m["series_uid"])
+        assert len(files) == m["n"]
+        assert all(f.exists() for f in files)
+        sess.end_session()
+        with pytest.raises(SessionExpiredError):
+            sess.read_series_files(m["series_uid"])
+
+    def test_s9_2_expired_read_raises_with_trace(self, chaos_mock, tmp_path: Path) -> None:
+        """② 会话过期：读取返回明确"会话已过期"错误 + 过期事件写入审计记录。"""
+        from bodydonor.institution_session import (
+            SessionExpiredError,
+            new_institution_session,
+        )
+
+        m = chaos_mock
+        sess = new_institution_session(
+            base_url=m["base"],
+            tmp_root=tmp_path / "sess",
+            limits=OnPremLimits(),
+        )
+        ref = SeriesRef(m["base"], m["study_uid"], m["series_uid"])
+        sess.fetch_series(ref)
+        sess.end_session()
+        with pytest.raises(SessionExpiredError) as e:
+            sess.read_series_files(m["series_uid"])
+        assert "会话已过期" in str(e.value)
+        # 过期事件写入审计记录（DecisionTrace 形态）
+        events = sess.audit_events()
+        assert any(ev.get("event") == "session_expired" for ev in events)
+
+    def test_s9_3_reopen_refetches_and_rechecks_geometry(
+        self, chaos_mock, tmp_path: Path
+    ) -> None:
+        """③ 重新打开：重新拉取（不复用已删临时目录）+ 重新走几何校验。"""
+        from bodydonor.institution_session import new_institution_session
+
+        m = chaos_mock
+        ref = SeriesRef(m["base"], m["study_uid"], m["series_uid"])
+        sess = new_institution_session(
+            base_url=m["base"], tmp_root=tmp_path / "sess", limits=OnPremLimits()
+        )
+        sess.fetch_series(ref)
+        first_geom = sess.last_geometry_result(m["series_uid"])
+        assert first_geom is not None and first_geom.passed
+        n_fetch_1 = len(sess.read_series_files(m["series_uid"]))
+        sess.end_session()
+
+        # 重新打开（同 series 新会话）：须重新拉取
+        sess2 = new_institution_session(
+            base_url=m["base"], tmp_root=tmp_path / "sess2", limits=OnPremLimits()
+        )
+        sess2.fetch_series(ref)
+        files2 = sess2.read_series_files(m["series_uid"])
+        assert len(files2) == n_fetch_1
+        # 重新拉取后重新走几何校验（新会话有独立校验结论）
+        second_geom = sess2.last_geometry_result(m["series_uid"])
+        assert second_geom is not None and second_geom.passed
+        assert second_geom is not first_geom
+        sess2.end_session()
+
+    def test_s9_4_refetch_mismatch_rejected(self, chaos_mock, tmp_path: Path) -> None:
+        """④ 会话内重拉：SOP UID 清单 + 逐层哈希与首次比对，不一致即拒收。"""
+        from bodydonor.dicomweb_client import DicomwebResumeMismatchError
+        from bodydonor.institution_session import new_institution_session
+
+        m = chaos_mock
+        ref = SeriesRef(m["base"], m["study_uid"], m["series_uid"])
+        sess = new_institution_session(
+            base_url=m["base"], tmp_root=tmp_path / "sess", limits=OnPremLimits()
+        )
+        sess.fetch_series(ref)
+        first_manifest = sess.last_manifest(m["series_uid"])
+        assert first_manifest
+        # 内容被篡改（换一层字节）后重拉
+        tampered = list(m["datasets"])
+        buf = io.BytesIO()
+        tampered[-1].save_as(buf, enforce_file_format=False)
+        raw = bytearray(buf.getvalue())
+        raw[-1] ^= 0xFF
+        tampered[-1] = pydicom_dcmread_bytes(bytes(raw))
+        srv2, base2 = _make_mock_server(tampered)
+        try:
+            ref2 = SeriesRef(base2, m["study_uid"], m["series_uid"])
+            with pytest.raises(DicomwebResumeMismatchError):
+                sess.refetch_series(ref2)
+        finally:
+            srv2.shutdown()
+        # 拒收原因已记录
+        events = sess.audit_events()
+        assert any(ev.get("event") == "refetch_mismatch" for ev in events)
+        sess.end_session()
+
+    def test_s9_5_submit_nni_fallback_no_degraded_continue(
+        self, chaos_mock, tmp_path: Path
+    ) -> None:
+        """⑤ 修正读取兜底：会话影像不可读时不得降级为空影像/旧 mask 继续。"""
+        from bodydonor.institution_session import (
+            SessionExpiredError,
+            new_institution_session,
+        )
+
+        m = chaos_mock
+        ref = SeriesRef(m["base"], m["study_uid"], m["series_uid"])
+        sess = new_institution_session(
+            base_url=m["base"], tmp_root=tmp_path / "sess", limits=OnPremLimits()
+        )
+        sess.fetch_series(ref)
+        sess.end_session()
+        # 过期后修正读取（submit-nni 下游走 read_series_image）必须硬报错
+        with pytest.raises(SessionExpiredError) as e:
+            sess.read_series_image(m["series_uid"])
+        assert "会话已过期" in str(e.value)
+        # 不得返回空影像
+        assert not hasattr(sess, "_degraded_pixels")
+
+
+def pydicom_dcmread_bytes(data: bytes) -> Any:
+    import pydicom
+
+    return pydicom.dcmread(io.BytesIO(data), force=False)
+
+
+# ---------------------------------------------------------------------------
+# §1.5 部署边界核查
+# ---------------------------------------------------------------------------
+
+
+class TestDeploymentBoundary:
+    def test_all_inside_boundary_passes(self, tmp_path: Path) -> None:
+        """四项均在边界内（边界=显式工作区）→ 核查通过。"""
+        from bodydonor.institution_session import check_deployment_boundary
+
+        s = Settings()
+        inside = tmp_path / "workspace"
+        ok = check_deployment_boundary(
+            settings=s,
+            inference_dir=inside / "inference",
+            tmp_dir=inside / "tmp",
+            trainer_dir=inside / "trainer",
+            storage_dir=inside / "storage",
+            workspace=inside,
+        )
+        assert ok.passed
+        assert ok.details["components_checked"] == 4
+
+    def test_component_outside_boundary_rejected(self, tmp_path: Path) -> None:
+        """任一项落在边界外 → 拒绝启动（不默认放行）。"""
+        from bodydonor.institution_session import check_deployment_boundary
+
+        s = Settings()
+        inside = tmp_path / "workspace"
+        outside = Path("/opt/foreign")
+        res = check_deployment_boundary(
+            settings=s,
+            inference_dir=inside / "inference",
+            tmp_dir=outside / "tmp",
+            trainer_dir=inside / "trainer",
+            storage_dir=inside / "storage",
+            workspace=inside,
+        )
+        assert not res.passed
+        assert "tmp" in str(res.reasons)
+
+    def test_mock_boundary_is_local_workspace(self, tmp_path: Path) -> None:
+        """mock 环境边界即本地工作区（settings 未配置远端 → 本地根）。"""
+        from bodydonor.institution_session import deployment_boundary_root
+
+        s = Settings()
+        root = deployment_boundary_root(s, workspace=tmp_path)
+        assert Path(root).resolve() == tmp_path.resolve()
+
+
+# ---------------------------------------------------------------------------
+# 生产接线：清单外 ingest 值在生产路径上被拒绝（非裸函数）
+# ---------------------------------------------------------------------------
+
+
+class TestIngestListProductionWiring:
+    def test_fetch_series_rejects_out_of_list(self, tmp_path: Path) -> None:
+        """生产接线①：DicomwebSession.fetch_series 入口校验 allowlist。"""
+        from bodydonor.institution_session import new_institution_session
+
+        sess = new_institution_session(
+            base_url="http://mock",
+            tmp_root=tmp_path / "sess",
+            limits=OnPremLimits(ingest=["upload"]),
+        )
+        ref = SeriesRef("http://mock", "1.2.3", "1.2.4")
+        with pytest.raises(IngestError) as e:
+            sess.fetch_series(ref)
+        assert "dicomweb" in str(e.value)
+
+    def test_ingest_series_rejects_out_of_list(self, tmp_path: Path) -> None:
+        """生产接线②：ingest_series 入口校验 allowlist。"""
+        from bodydonor.institution_session import new_institution_session
+
+        sess = new_institution_session(
+            base_url="http://mock",
+            tmp_root=tmp_path / "sess",
+            limits=OnPremLimits(ingest=["upload"]),
+        )
+        with pytest.raises(IngestError):
+            sess.ingest_series()
+
+    def test_dicomweb_ref_ingest_rejects_out_of_list(self, tmp_path: Path) -> None:
+        """ingest() 的 dicomweb 分支接 allowlist：清单外值在生产路径被拒。"""
+        from bodydonor.ingest import DicomwebRef, ingest
+
+        ref = DicomwebRef(base_url="http://mock", study_uid="1.2.3", series_uid="1.2.4")
+        object.__setattr__(ref, "_pixel_dir", tmp_path / "pixels")
+        with pytest.raises(IngestError) as e:
+            ingest(ref, limits=OnPremLimits(ingest=["upload"]))
+        assert "dicomweb" in str(e.value)
+
+
+# ---------------------------------------------------------------------------
+# 几何校验（Item 4）在 DICOMweb 转换层实际接线（§1.4）
+# ---------------------------------------------------------------------------
+
+
+class TestGeometryWiringInConversion:
+    def test_dicomweb_conversion_runs_geometry_checks(
+        self, chaos_mock, tmp_path: Path
+    ) -> None:
+        """S3 转换走 §1.4 校验：三项 + record_geometry_trace，失配拒收。"""
+        from bodydonor.institution_session import new_institution_session
+
+        m = chaos_mock
+        ref = SeriesRef(m["base"], m["study_uid"], m["series_uid"])
+        sess = new_institution_session(
+            base_url=m["base"], tmp_root=tmp_path / "sess", limits=OnPremLimits()
+        )
+        sess.fetch_series(ref)
+        geom = sess.run_geometry_checks(m["series_uid"])
+        assert geom is not None
+        assert geom["passed"] is True
+        assert set(geom["results"]) == {
+            "affine_vs_dicom",
+            "pixel_sampling",
+            "geometry_correspondence",
+        }
+        assert all(r.passed for r in geom["results"].values())
+        assert geom["trace_recorded"] is True
+        assert geom["trace"].pipeline_stage == "geometry_check"
+        sess.end_session()
+
+    def test_dicomweb_conversion_rejects_corrupted_header(
+        self, chaos_mock, tmp_path: Path
+    ) -> None:
+        """几何失配拒收：故意改错一层 IOP 后转换层拒收该 series。"""
+        from bodydonor.institution_session import new_institution_session
+
+        m = chaos_mock
+        # 头部被篡改的服务端（第一层 IOP 行余弦错）
+        bad = [d for d in m["datasets"]]
+        bad[0].ImageOrientationPatient = [1.0, 0.0, 0.0, 0.5, 1.0, 0.0]
+        srv2, base2 = _make_mock_server(bad)
+        try:
+            ref = SeriesRef(base2, m["study_uid"], m["series_uid"])
+            sess = new_institution_session(
+                base_url=base2, tmp_root=tmp_path / "sess", limits=OnPremLimits()
+            )
+            with pytest.raises(IngestError) as e:
+                sess.fetch_series(ref)
+            # 拒收原因已记录（§1.4：失配拒收 + 记录原因）
+            assert "几何校验拒收" in str(e.value)
+            geom = sess._geometry.get(m["series_uid"])
+            assert geom is not None and geom["passed"] is False
+            assert geom["trace_recorded"] is True
+            sess.end_session()
+        finally:
+            srv2.shutdown()

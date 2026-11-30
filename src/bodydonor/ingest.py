@@ -8,7 +8,9 @@
 | DICOM 文件夹或 zip | 自动按 SeriesInstanceUID 拆分为多个 Series |
 | 多序列批量（文件夹树或 zip） | 递归扫描，每个 Series 独立成一条记录 |
 
-不做（v1.1 Ingest 插件）：文件夹监听、Orthanc DICOMweb、PACS C-FIND。
+不做（v1.1 Ingest 插件）：文件夹监听、PACS C-FIND；Orthanc DICOMweb 已于 M7
+Item 3a/3b 经 DICOMweb 拉取客户端支持（DicomwebRef 第四种输入，
+session_pixels/institution_session 会话层，设计稿 §1.2/§1.6）。
 
 流程（proposal §6 第 1–2 阶段）：
 De-ID 与像素烧录检测（第一步）→ 读取（文件夹/zip/NIfTI 分派）→ 按 SeriesInstanceUID
@@ -39,6 +41,24 @@ NIFTI_SUFFIXES = {".nii", ".gz"}  # .nii 与 .nii.gz（.gz 仅在 .nii.gz 时由
 NIFTI_NAME_SUFFIXES = (".nii", ".nii.gz")
 DICOM_SUFFIXES = {".dcm", ".dicom", ""}
 ZIP_SUFFIXES = {".zip"}
+
+
+@dataclass(frozen=True)
+class DicomwebRef:
+    """DICOMweb 拉取引用（M7 Item 3a，设计稿 §1.2）：ingest() 的第四种输入。
+
+    拉取 → 会话临时目录 → 调现有 ingest()（下游全部复用）。持有者负责
+    临时目录生命周期（session_pixels.DicomwebSession）。
+    """
+
+    base_url: str
+    study_uid: str
+    series_uid: str
+
+
+def _is_dicomweb_ref(x: Any) -> bool:
+    """input_kind='dicomweb' 分支判定。"""
+    return isinstance(x, DicomwebRef)
 
 # zip 流式解压临时目录（M1-fix：原生盘，不落 /tmp 内存盘；可 env 覆盖）
 ZIP_TMP_DIR_ENV = "BODYDONOR_ZIP_TMP_DIR"
@@ -167,21 +187,40 @@ def _looks_like_dicom(path: Path) -> bool:
 
 
 def ingest(
-    path_or_stream: Path | BinaryIO | bytes,
+    path_or_stream: Path | BinaryIO | bytes | DicomwebRef,
     limits: ExtractLimits | None = None,
     source_name: str = "",
     recursive: bool = True,
     modality: str | None = None,
 ) -> ImportReport:
-    """Import Bundle 单一入口：三种输入 -> ImportReport（含 [SeriesRecord]）。
+    """Import Bundle 单一入口：四种输入 -> ImportReport（含 [SeriesRecord]）。
 
     - Path 指向 NIfTI 文件 / DICOM 文件夹 / zip（自动分派）
     - BinaryIO/bytes 视为 zip 流（API 上传通道）
+    - DicomwebRef：DICOMweb 拉取引用（会话临时目录内 DICOM 已落盘；M7 Item 3a）
     - recursive：文件夹树递归扫描（多序列批量）
     - modality：NIfTI 输入必填（NIfTI 头无模态信息，不默认按 CT——S3F）；
       DICOM 路径以头内 Modality 为准，忽略本参数
     """
     limits = limits or ExtractLimits()
+    if _is_dicomweb_ref(path_or_stream):
+        ref = path_or_stream
+        # 3b 生产接线：dicomweb 分支接 on_prem.ingest allowlist（清单外值在
+        # 生产路径上被拒绝，非仅裸函数校验）
+        from .config import OnPremLimits
+        from .session_pixels import check_ingest_allowed
+
+        on_prem = limits if isinstance(limits, OnPremLimits) else OnPremLimits()
+        check_ingest_allowed("dicomweb", on_prem)
+        pixel_root = getattr(ref, "_pixel_dir", None)
+        if pixel_root is None:
+            raise IngestError(
+                f"DicomwebRef {ref.series_uid} 无会话临时目录"
+                "（须经 session_pixels.DicomwebSession 拉取后再 ingest）"
+            )
+        report = _ingest_folder(Path(pixel_root), limits, recursive=True)
+        report.input_kind = "dicomweb"
+        return report
     if isinstance(path_or_stream, (str, bytes)) and not isinstance(path_or_stream, Path):
         data = path_or_stream if isinstance(path_or_stream, bytes) else path_or_stream.read()
         return _ingest_zip_stream(
@@ -752,6 +791,7 @@ __all__ = [
     "ImportReport",
     "IngestError",
     "SeriesRecord",
+    "DicomwebRef",
     "ingest",
     "apply_series_rules",
     "candidate_by_id",
