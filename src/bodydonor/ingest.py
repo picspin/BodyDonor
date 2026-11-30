@@ -186,6 +186,17 @@ def _looks_like_dicom(path: Path) -> bool:
         return False
 
 
+def _deployed_settings():  # noqa: ANN201 — Settings（避免循环 import）
+    """部署方配置（load_settings 默认路径；测试可 monkeypatch）。
+
+    dicomweb 分支的 allowlist 校验读这里——直接调 ingest(DicomwebRef) 受
+    部署方 config/settings.yaml 清单约束（nit-b：不回退硬编码默认清单）。
+    """
+    from .config import load_settings
+
+    return load_settings()
+
+
 def ingest(
     path_or_stream: Path | BinaryIO | bytes | DicomwebRef,
     limits: ExtractLimits | None = None,
@@ -206,11 +217,16 @@ def ingest(
     if _is_dicomweb_ref(path_or_stream):
         ref = path_or_stream
         # 3b 生产接线：dicomweb 分支接 on_prem.ingest allowlist（清单外值在
-        # 生产路径上被拒绝，非仅裸函数校验）
+        # 生产路径上被拒绝，非仅裸函数校验）。nit-b：直接调用（limits=None 或
+        # 普通 ExtractLimits）也按部署方 config/settings.yaml 清单校验——
+        # 不回退硬编码默认清单（部署方 restrictive 清单须在直接路径上强制，
+        # 与会话路径同一强制口径）。
         from .config import OnPremLimits
         from .session_pixels import check_ingest_allowed
 
-        on_prem = limits if isinstance(limits, OnPremLimits) else OnPremLimits()
+        on_prem = limits if isinstance(limits, OnPremLimits) else None
+        if on_prem is None:
+            on_prem = _deployed_settings().limits.on_prem
         check_ingest_allowed("dicomweb", on_prem)
         pixel_root = getattr(ref, "_pixel_dir", None)
         if pixel_root is None:
