@@ -54,6 +54,7 @@ class DicomwebRef:
     base_url: str
     study_uid: str
     series_uid: str
+    pixel_dir: Path | None = None  # 会话临时目录（显式参数，不 object.__setattr__ 注入）
 
 
 def _is_dicomweb_ref(x: Any) -> bool:
@@ -228,7 +229,7 @@ def ingest(
         if on_prem is None:
             on_prem = _deployed_settings().limits.on_prem
         check_ingest_allowed("dicomweb", on_prem)
-        pixel_root = getattr(ref, "_pixel_dir", None)
+        pixel_root = ref.pixel_dir
         if pixel_root is None:
             raise IngestError(
                 f"DicomwebRef {ref.series_uid} 无会话临时目录"

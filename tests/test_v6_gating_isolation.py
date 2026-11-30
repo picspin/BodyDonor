@@ -103,8 +103,12 @@ class TestSwitchOffRejects:
 
         sess = DicomwebSession(tmp_root=tmp_path / "sess")
         sess.pixel_dir.mkdir(parents=True, exist_ok=True)
-        dref = DicomwebRef(base_url="http://mock", study_uid="1.2.3", series_uid="1.2.4")
-        object.__setattr__(dref, "_pixel_dir", sess.pixel_dir)
+        dref = DicomwebRef(
+            base_url="http://mock",
+            study_uid="1.2.3",
+            series_uid="1.2.4",
+            pixel_dir=sess.pixel_dir,
+        )
         limits = OnPremLimits(ingest=["upload", "folder_import"])
         with pytest.raises(Exception, match="dicomweb"):
             ingest(dref, limits=limits)

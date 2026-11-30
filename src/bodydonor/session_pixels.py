@@ -87,13 +87,13 @@ class DicomwebSession:
         target = ref or (self.refs[-1] if self.refs else None)
         if target is None:
             raise IngestError("会话内无已拉取 series")
-        # DicomwebRef 附带 _pixel_dir：ingest 分派到该临时目录
+        # DicomwebRef 附带 pixel_dir：ingest 分派到该临时目录
         dref = DicomwebRef(
             base_url=target.base_url,
             study_uid=target.study_uid,
             series_uid=target.series_uid,
+            pixel_dir=self.pixel_dir / target.series_uid,
         )
-        object.__setattr__(dref, "_pixel_dir", self.pixel_dir / target.series_uid)
         return ingest(dref)
 
     def end_session(self) -> None:

@@ -2,6 +2,7 @@
 
 - nit b：allowlist 统一强制路径——直接 ingest(DicomwebRef) 受部署方
   config/settings.yaml 清单约束（不绕回硬编码默认清单）。
+- nit c：DicomwebRef._pixel_dir 显式参数（不 object.__setattr__ 注入）。
 """
 
 from __future__ import annotations
@@ -38,8 +39,12 @@ class TestAllowlistDirectCallEnforced:
         )
         sess_dir = tmp_path / "sess" / "pixels" / "1.2.4"
         sess_dir.mkdir(parents=True)
-        ref = DicomwebRef(base_url="http://mock", study_uid="1.2.3", series_uid="1.2.4")
-        object.__setattr__(ref, "_pixel_dir", sess_dir)
+        ref = DicomwebRef(
+            base_url="http://mock",
+            study_uid="1.2.3",
+            series_uid="1.2.4",
+            pixel_dir=sess_dir,
+        )
         # limits=None（直接调用现状）——须按部署方清单拒收，不回退默认清单
         with pytest.raises(IngestError) as e:
             ingest(ref, limits=None)
@@ -79,3 +84,43 @@ def _default_settings():
     from bodydonor.config import Settings
 
     return Settings()
+
+
+class TestPixelDirExplicitParam:
+    """nit c：_pixel_dir 改 DicomwebRef 显式参数（默认 None=无会话临时目录）。"""
+
+    def test_pixel_dir_kwarg_accepted(self, tmp_path: Path) -> None:
+        """pixel_dir 作为显式 dataclass 字段可传（不 object.__setattr__ 注入）。"""
+        from bodydonor.ingest import DicomwebRef
+
+        ref = DicomwebRef(
+            base_url="http://mock",
+            study_uid="1.2.3",
+            series_uid="1.2.4",
+            pixel_dir=tmp_path / "pixels",
+        )
+        assert ref.pixel_dir == tmp_path / "pixels"
+
+    def test_pixel_dir_default_none(self) -> None:
+        """缺省 pixel_dir=None（无会话临时目录），ingest 报缺失同现状。"""
+        from dataclasses import fields
+
+        from bodydonor.ingest import DicomwebRef
+
+        names = [f.name for f in fields(DicomwebRef)]
+        assert "pixel_dir" in names
+        assert DicomwebRef(
+            base_url="http://mock", study_uid="1.2.3", series_uid="1.2.4"
+        ).pixel_dir is None
+
+    def test_setattr_injection_no_longer_needed(self) -> None:
+        """object.__setattr__ 注入路径退役：显式字段即可（frozen 不变）。"""
+        import pytest as _pytest
+
+        from bodydonor.ingest import DicomwebRef
+
+        ref = DicomwebRef(
+            base_url="http://mock", study_uid="1.2.3", series_uid="1.2.4"
+        )
+        with _pytest.raises(Exception):  # noqa: B017 — frozen dataclass 仍拒绝改字段
+            ref.base_url = "http://other"

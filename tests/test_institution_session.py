@@ -322,8 +322,12 @@ class TestIngestListProductionWiring:
         """ingest() 的 dicomweb 分支接 allowlist：清单外值在生产路径被拒。"""
         from bodydonor.ingest import DicomwebRef, ingest
 
-        ref = DicomwebRef(base_url="http://mock", study_uid="1.2.3", series_uid="1.2.4")
-        object.__setattr__(ref, "_pixel_dir", tmp_path / "pixels")
+        ref = DicomwebRef(
+            base_url="http://mock",
+            study_uid="1.2.3",
+            series_uid="1.2.4",
+            pixel_dir=tmp_path / "pixels",
+        )
         with pytest.raises(IngestError) as e:
             ingest(ref, limits=OnPremLimits(ingest=["upload"]))
         assert "dicomweb" in str(e.value)

@@ -337,9 +337,9 @@ class InstitutionSession:
             return None
         # source_instances：ingest() 的 dicomweb 分支（allowlist 校验同源）
         dref = DicomwebRef(
-            base_url=self.base_url, study_uid="", series_uid=series_uid
+            base_url=self.base_url, study_uid="", series_uid=series_uid,
+            pixel_dir=self.pixel_dir,
         )
-        object.__setattr__(dref, "_pixel_dir", self.pixel_dir)
         report = ingest(dref, limits=None)
         if not report.series:
             self._geometry[series_uid] = {
@@ -427,8 +427,8 @@ class InstitutionSession:
             base_url=target.base_url,
             study_uid=target.study_uid,
             series_uid=target.series_uid,
+            pixel_dir=self.pixel_dir / target.series_uid,
         )
-        object.__setattr__(dref, "_pixel_dir", self.pixel_dir / target.series_uid)
         return ingest(dref)
 
     def materialize_series_nifti(self, series_uid: str) -> Path:
@@ -458,8 +458,10 @@ class InstitutionSession:
         files = self.read_series_files(series_uid)
         if not files:
             raise IngestError(f"会话内无 series {series_uid} 的影像")
-        dref = DicomwebRef(base_url=self.base_url, study_uid="", series_uid=series_uid)
-        object.__setattr__(dref, "_pixel_dir", self.pixel_dir)
+        dref = DicomwebRef(
+            base_url=self.base_url, study_uid="", series_uid=series_uid,
+            pixel_dir=self.pixel_dir,
+        )
         report = ingest(dref, limits=None)
         if not report.series or not report.series[0].source_instances:
             raise IngestError(f"series {series_uid} ingest 无实例（deid/读取失败）")
