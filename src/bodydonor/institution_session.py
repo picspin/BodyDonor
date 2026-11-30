@@ -235,6 +235,34 @@ class InstitutionSession:
         """
         return self.read_series_files(series_uid)
 
+    def store_series_baseline_mask(self, series_uid: str, payload: bytes) -> Path:
+        """会话持有基线 mask（§1.6 ⑤ 接线，R1 主任务）：写会话临时目录。
+
+        落处 = {tmp_root}/masks/{series_uid}/baseline_mask.nii.gz（不落 storage
+        ——§1.3 像素不落库同一纪律；end_session 同树删除）。基线 mask 由上游
+        教师推理产物提供（会话内直通，不落持久层）。
+        """
+        self._require_alive()
+        d = self.tmp_root / "masks" / series_uid
+        d.mkdir(parents=True, exist_ok=True)
+        p = d / "baseline_mask.nii.gz"
+        p.write_bytes(payload)
+        return p
+
+    def read_series_baseline_mask(self, series_uid: str) -> Path:
+        """§1.6 ⑤：submit-nni 会话路径读基线 mask（契约接口）。
+
+        会话过期/未存基线 mask 硬报错（不降级为空 mask/旧 mask 继续）。
+        """
+        self._require_alive()
+        p = self.tmp_root / "masks" / series_uid / "baseline_mask.nii.gz"
+        if not p.exists():
+            raise IngestError(
+                f"会话内无 series {series_uid} 的基线 mask（未存或已清空）："
+                "先跑教师基线推理再提交修正"
+            )
+        return p
+
     def _require_alive(self) -> None:
         if self.ended:
             raise SessionExpiredError(
@@ -402,6 +430,54 @@ class InstitutionSession:
         )
         object.__setattr__(dref, "_pixel_dir", self.pixel_dir / target.series_uid)
         return ingest(dref)
+
+    def materialize_series_nifti(self, series_uid: str) -> Path:
+        """会话 DICOM → NIfTI（会话临时目录内落盘，交互修正/submit-nni 的
+        NIfTI 输入形态）。
+
+        转换与 run_geometry_checks 同一 nibabel 直构（体素 (row, col, k)，
+        k = entries 帧序法向降序；affine = _expected_affine 同源重建）——不走
+        sitk 写盘（ITK LPS→RAS 约定会面内转置，CHAOS 教训同一形态）。落处 =
+        {tmp_root}/nifti/{series_uid}/image.nii.gz（不落 storage，§1.3 像素不
+        落库同一纪律；end_session 同树删除）。须先 run_geometry_checks 校验通过
+        （几何失配的 series 不给下游 NIfTI）。
+        """
+        import numpy as np
+        import pydicom
+        from nibabel import Nifti1Image
+
+        from .geometry_check import _expected_affine
+        from .ingest import ingest
+
+        geom = self._geometry.get(series_uid)
+        if not geom or not geom.get("passed"):
+            raise IngestError(
+                f"series {series_uid} 几何校验未通过（§1.4）：不得给下游 NIfTI"
+                "（先 run_geometry_checks 校验）"
+            )
+        files = self.read_series_files(series_uid)
+        if not files:
+            raise IngestError(f"会话内无 series {series_uid} 的影像")
+        dref = DicomwebRef(base_url=self.base_url, study_uid="", series_uid=series_uid)
+        object.__setattr__(dref, "_pixel_dir", self.pixel_dir)
+        report = ingest(dref, limits=None)
+        if not report.series or not report.series[0].source_instances:
+            raise IngestError(f"series {series_uid} ingest 无实例（deid/读取失败）")
+        inst = report.series[0].source_instances
+        uid2ds = {str(d.SOPInstanceUID): d for d in (pydicom.dcmread(str(f)) for f in files)}
+        slices = [
+            uid2ds[e["sop_instance_uid"]].pixel_array for e in inst["instances"]
+        ]
+        arr = np.stack(slices).astype(np.int16)
+        arr_vol = np.transpose(arr, (1, 2, 0))  # (row, col, k) 体素布局
+        expected = _expected_affine(inst)
+        if expected is None:
+            raise IngestError(f"series {series_uid} 无有效几何三要素，无法重建 affine")
+        out_dir = self.tmp_root / "nifti" / series_uid
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / "image.nii.gz"
+        Nifti1Image(arr_vol, expected).to_filename(str(out_path))
+        return out_path
 
 
 def _session_settings(sess: InstitutionSession) -> Any:

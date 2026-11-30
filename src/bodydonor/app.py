@@ -22,6 +22,7 @@ from . import __version__
 from .agent_context import scan_for_phi
 from .config import Settings, load_settings
 from .db import init_db
+from .ingest import IngestError
 from .interaction_metrics import InteractionTracker, load_teacher_eval
 from .license_registry import LicenseRegistry
 from .storage import Job, LocalFsStorage, SqliteJobsQueue
@@ -35,6 +36,27 @@ settings: Settings = load_settings()
 _interaction_trackers: dict[str, InteractionTracker] = {}
 _tracker_lock = threading.Lock()  # 惰性创建 + 恢复的并发守卫（M6-b deep-review W3）
 _teacher_eval_counts: dict[str, int] | None | bool = False  # False=未加载, None=加载失败
+
+# R1 主任务：院内接入会话注册表（进程内按 series_id，单进程 M1 足够，
+# 与 _interaction_trackers 同模式）。会话由接入层（DICOMweb 会话端点/调用方）
+# 注册；submit-nni 会话路径按 series_id 查会话读原影像与基线 mask。
+_institution_sessions: dict[str, Any] = {}
+
+
+def _register_institution_session(series_id: str, session: Any) -> None:
+    """注册 series → 会话（submit-nni 会话路由依据；同 series 覆盖为新会话）。"""
+    _institution_sessions[series_id] = session
+
+
+def _session_for(series_id: str) -> Any:
+    """查该 series 的接入会话；无注册会话 raise IngestError（不静默回落 storage）。"""
+    sess = _institution_sessions.get(series_id)
+    if sess is None:
+        raise IngestError(
+            f"series {series_id} 无注册的院内接入会话（会话来源 series 须先经"
+            "接入层拉取会话注册）"
+        )
+    return sess
 
 
 def _interaction_tracker(series_id: str) -> InteractionTracker:
@@ -1175,12 +1197,20 @@ def review_nninteractive_correct(series_id: str, body: dict[str, Any]) -> JSONRe
     row = _series_row(series_id)
     if row is None:
         raise HTTPException(status_code=404, detail=f"unknown series: {series_id}")
-    if not row.storage_key:
-        raise HTTPException(status_code=422, detail="series 无像素（commit 未落盘）")
     st = _get_storage()
-    image_path = st.root / row.storage_key
-    if not image_path.exists():
-        raise HTTPException(status_code=422, detail=f"原图文件缺失：{row.storage_key}")
+    # R1 主任务：按 series 来源分流。storage 路径行为一字不改；会话来源
+    # （storage_key=None + 注册会话）经会话契约取 NIfTI（会话 DICOM 直构，
+    # 须先过几何校验）。无注册会话的 storage_key=None series 仍 422（不静默）。
+    if row.storage_key:
+        image_path = st.root / row.storage_key
+        if not image_path.exists():
+            raise HTTPException(status_code=422, detail=f"原图文件缺失：{row.storage_key}")
+    else:
+        try:
+            sess = _session_for(series_id)
+            image_path = sess.materialize_series_nifti(series_id)
+        except IngestError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from None
 
     raw_prompts = body.get("prompts")
     if raw_prompts is not None:
@@ -1286,8 +1316,14 @@ def review_nninteractive_correct(series_id: str, body: dict[str, Any]) -> JSONRe
                     status_code=422, detail="negative_point 须含数值 x/y/z"
                 ) from None
 
-    series_dir = "/".join(row.storage_key.split("/")[:2])
-    out_dir = st.root / series_dir / "nninteractive-correction"
+    # R1：会话来源的修正产物落会话临时目录（不落 storage——像素不落库同一
+    # 纪律）；storage 来源行为一字不改（落 st.root/series_dir/）。
+    if row.storage_key:
+        series_dir = "/".join(row.storage_key.split("/")[:2])
+        out_dir = st.root / series_dir / "nninteractive-correction"
+    else:
+        sess = _session_for(series_id)
+        out_dir = sess.tmp_root / "nninteractive-correction" / series_id
     try:
         result = correct_image(
             image_path,
@@ -1540,8 +1576,19 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
     if row is None:
         raise HTTPException(status_code=404, detail=f"unknown series: {series_id}")
     st = _get_storage()
-    if not row.storage_key:
-        raise HTTPException(status_code=422, detail="series 无像素（commit 未落盘）")
+    # R1 主任务：按 series 来源分流。storage 路径行为一字不改；会话来源
+    # （storage_key=None + 注册会话）经会话契约读原影像（read_series_image）
+    # 与基线 mask（read_series_baseline_mask）。会话过期硬报错（422），不降级、
+    # 不静默回落 storage 路径（§1.6 ⑤）。无注册会话仍 422（原报错语义）。
+    if row.storage_key:
+        session_path = None  # storage 来源
+    else:
+        try:
+            session_path = _session_for(series_id)
+        except IngestError as e:
+            raise HTTPException(
+                status_code=422, detail=f"series 无像素（commit 未落盘）且无注册会话：{e}"
+            ) from None
     try:
         target_label = int(body.get("target_label"))
         prompts = body.get("prompts") or []
@@ -1557,9 +1604,11 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
         provenance = build_provenance(session_id, baseline, prompts, accepted)
     except (TypeError, ValueError) as e:
         raise HTTPException(status_code=422, detail=f"提交 payload 非法：{e}") from None
-    if baseline is None:
+    if baseline is None and row.storage_key:
         # M5-e：前端未带基线版本时，后端按 M4 口径查最新 MaskVersion 版本号
         # （修正所基于的显示基线；查不到记 null + 原因，不猜数字）。
+        # 会话来源不查（基线版本由会话侧 provenance 提供；DB 无该 series 的
+        # MaskVersion 记录，storage_key 为 None 也无法从路径推导）。
         from .nninteractive_backend import _lookup_baseline_teacher_version
 
         baseline, baseline_reason = _lookup_baseline_teacher_version(
@@ -1572,8 +1621,14 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
     # M6-a：provenance.interactionMetrics 在下方 mask_key/产物路径解析后构建
     # （finalLocalDice 需要教师基线 mask 与本次修正产物）。
 
-    series_dir = "/".join(row.storage_key.split("/")[:2])
-    corr_dir = st.root / series_dir / "nninteractive-correction"
+    # R1：会话来源的修正产物在会话临时目录（nninteractive-correct 会话路由
+    # 落处）；storage 来源行为一字不改。
+    if row.storage_key:
+        series_dir = "/".join(row.storage_key.split("/")[:2])
+        corr_dir = st.root / series_dir / "nninteractive-correction"
+    else:
+        series_dir = None
+        corr_dir = session_path.tmp_root / "nninteractive-correction" / series_id
     sidecar_path = corr_dir / "correction_source.json"
     corr_mask_path = corr_dir / "correction_mask.nii.gz"
     if not sidecar_path.exists() or not corr_mask_path.exists():
@@ -1600,13 +1655,26 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
             ),
         )
 
-    img_key = row.storage_key
-    try:
-        mask_key = _base_mask_key(series_id, row, st)
-    except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e)) from None
-    if not st.exists(mask_key):
-        raise HTTPException(status_code=422, detail="no mask to correct")
+    # R1：会话来源经契约读原影像与基线 mask（read_series_image /
+    # read_series_baseline_mask——会话过期/缺 mask 硬报错 422，不降级）；
+    # storage 来源行为一字不改（_base_mask_key + st.exists）。
+    if row.storage_key:
+        img_key = row.storage_key
+        try:
+            mask_key = _base_mask_key(series_id, row, st)
+        except ValueError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from None
+        if not st.exists(mask_key):
+            raise HTTPException(status_code=422, detail="no mask to correct")
+    else:
+        try:
+            session_img_paths = session_path.read_series_image(series_id)
+            if not session_img_paths:
+                raise IngestError(f"会话内无 series {series_id} 的影像")
+            session_nifti = session_path.materialize_series_nifti(series_id)
+            session_mask = session_path.read_series_baseline_mask(series_id)
+        except IngestError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from None
     from .nifti_geom import AffineMismatchError, assert_affine_match
 
     # Item 2a：可选 deletionMask（医生删除意图掩码文件路径，独立输入/存储形态，
@@ -1621,9 +1689,15 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
             )
 
     try:
+        if row.storage_key:
+            img_ctx = _nifti_from_bytes(st.load(img_key))
+            mask_ctx = _nifti_from_bytes(st.load(mask_key))
+        else:
+            img_ctx = _nifti_from_bytes(session_nifti.read_bytes())
+            mask_ctx = _nifti_from_bytes(session_mask.read_bytes())
         with (
-            _nifti_from_bytes(st.load(img_key)) as img,
-            _nifti_from_bytes(st.load(mask_key)) as mask,
+            img_ctx as img,
+            mask_ctx as mask,
             _nifti_from_bytes(corr_mask_path.read_bytes()) as corr,
         ):
             assert_affine_match(img, mask, label=f"review_submit_nni {series_id}")
@@ -1660,12 +1734,17 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(e)) from None
 
     provenance["targetLabel"] = target_label
-    provenance["correctionSidecar"] = (
-        f"{series_dir}/nninteractive-correction/correction_source.json"
-    )
+    if series_dir is not None:
+        provenance["correctionSidecar"] = (
+            f"{series_dir}/nninteractive-correction/correction_source.json"
+        )
+    else:
+        provenance["correctionSidecar"] = str(corr_dir / "correction_source.json")
 
     # Item 2a：已审核区域掩码落盘（与 mask 同形 uint8 0/1），key 进 provenance
     # （§3.2 缓存条目 2b 校验用；训练时未审核区域不得当作真值）。
+    # R1：会话来源的已审核掩码落会话临时目录（不落 storage）；storage 来源
+    # 行为一字不改。
     import tempfile
 
     with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
@@ -1675,8 +1754,13 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
         reviewed_payload = _Path(_tmp_reviewed).read_bytes()
     finally:
         _Path(_tmp_reviewed).unlink(missing_ok=True)
-    reviewed_key = f"{series_dir}/nninteractive-correction/reviewed_mask.nii.gz"
-    st.save(reviewed_key, reviewed_payload)
+    if row.storage_key:
+        reviewed_key = f"{series_dir}/nninteractive-correction/reviewed_mask.nii.gz"
+        st.save(reviewed_key, reviewed_payload)
+    else:
+        reviewed_path = corr_dir / "reviewed_mask.nii.gz"
+        reviewed_path.write_bytes(reviewed_payload)
+        reviewed_key = str(reviewed_path)
     provenance["labelContract"]["reviewedMaskKey"] = reviewed_key
 
     from sqlalchemy import select
@@ -1688,12 +1772,14 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
     # 不造假——重启后草稿历史丢失，见 interaction_metrics docstring）。
     # finalLocalDice = 合并产物 vs 教师基线（结果级，带 teacherReliability
     # 标记）；基线 mask 可读时才算，否则 null（不猜数字）。
+    # R1：会话来源的 finalLocalDice 算在会话 mask 上（session_mask）；
+    # storage 来源行为一字不改。
     tracker = _interaction_trackers.get(series_id)
     class_name = accepted[0] if accepted else str(target_label)
     final_local_dice = None
     if tracker is not None and class_name in tracker.drafts:
         try:
-            if st.exists(mask_key):
+            if row.storage_key and st.exists(mask_key):
                 from .interaction_metrics import dice_binary
 
                 with (
@@ -1708,6 +1794,21 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
                     merged = base_arr.copy()
                     merged[corr_arr2] = True
                 # vs 教师基线（结果级 Dice；草稿内容 = 基线 ∪ 本次修正体素）
+                final_local_dice = dice_binary(base_arr, merged)
+            elif not row.storage_key:
+                from .interaction_metrics import dice_binary
+
+                with (
+                    _nifti_from_bytes(session_nifti.read_bytes()) as img,
+                    _nifti_from_bytes(session_mask.read_bytes()) as base_mask,
+                    _nifti_from_bytes(corr_mask_path.read_bytes()) as corr,
+                ):
+                    assert_affine_match(img, base_mask, label="m6a finalLocalDice base")
+                    assert_affine_match(img, corr, label="m6a finalLocalDice corr")
+                    base_arr = np.asarray(base_mask.dataobj) == target_label
+                    corr_arr2 = np.asarray(corr.dataobj) > 0
+                    merged = base_arr.copy()
+                    merged[corr_arr2] = True
                 final_local_dice = dice_binary(base_arr, merged)
         except (OSError, ValueError, KeyError) as e:
             final_local_dice = None
@@ -1750,8 +1851,17 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
                     payload = _Path(tmp_name).read_bytes()
                 finally:
                     _Path(tmp_name).unlink(missing_ok=True)
-                key = (row.storage_key or "").replace("image.nii.gz", f"mask_v{version}.nii.gz")
-                st.save(key, payload)
+                # R1：会话来源的修正 mask 落会话临时目录（不落 storage）；DB 行
+                # 仍建（修正记录落库 = 设计 §1.3 "修正后 mask（MaskVersion）落库
+                # 保留"），storage_key 指向会话内路径（会话结束即失效——该 series
+                # 的像素本来就不落库）。
+                if row.storage_key:
+                    key = row.storage_key.replace("image.nii.gz", f"mask_v{version}.nii.gz")
+                    st.save(key, payload)
+                else:
+                    mask_path = corr_dir / f"mask_v{version}.nii.gz"
+                    mask_path.write_bytes(payload)
+                    key = str(mask_path)
                 s.add(
                     MaskVersion(
                         mask_version_id=f"mv-{uuid.uuid4().hex[:8]}",

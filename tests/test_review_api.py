@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import nibabel as nib
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from hypothesis import HealthCheck
+from hypothesis import given as _hyp_given
+from hypothesis import settings as _hyp_settings
+from hypothesis import strategies as _hyp_st
 from tests.factories import make_nifti
 
 from bodydonor.app import app
@@ -51,6 +57,43 @@ def _write_correction(  # noqa: ANN001
         _json.dumps(sidecar).encode("utf-8"),
     )
     return series_dir
+
+
+def _seed_session_series(isolate_db_url: str, sid: str = "sess-series-1") -> None:
+    """落一个会话 series 行（storage_key=None，S6 口径像素不落库）。
+
+    幂等：hypothesis example 重放复用函数级 fixture 的同一个临时库，
+    重复 seed 同一 sid 不得撞 UNIQUE 约束。
+    """
+    from sqlalchemy import select
+
+    from bodydonor import db
+    from bodydonor.models import Case, Series
+
+    db.init_db(isolate_db_url)
+    engine = db._engine(isolate_db_url)
+    try:
+        with engine.connect() as conn:
+            from sqlalchemy.orm import Session
+
+            s = Session(conn)
+            exists = s.scalars(
+                select(Series).where(Series.series_id == sid)
+            ).first()
+            if exists is None:
+                s.add(Case(case_id=f"{sid}-case", source="import"))
+                s.add(
+                    Series(
+                        series_id=sid,
+                        case_id=f"{sid}-case",
+                        modality="CT",
+                        storage_key=None,  # 会话像素不落库
+                    )
+                )
+                s.commit()
+            s.close()
+    finally:
+        engine.dispose()
 
 
 @pytest.fixture
@@ -108,6 +151,35 @@ def committed_series(tmp_path, settings, monkeypatch, isolate_db_url):  # noqa: 
 
 def client() -> TestClient:
     return TestClient(app)
+
+
+@pytest.fixture
+def chaos_mock() -> Any:
+    """真实 CHAOS DICOM 灌入 mock DICOMweb 服务（R1 全链路测试口径）。
+
+    与 tests/test_institution_session.py 同一桩（标准库 http.server，QIDO/WADO-RS）。
+    """
+    from tests.test_institution_session import _chaos_available, _make_mock_server
+
+    if not _chaos_available():
+        pytest.skip("本机 CHAOS DICOM 不在")
+    import pydicom
+
+    probe = (
+        Path.home()
+        / "data/BodyDonor/downloads/n1/chaos_dicom_probe/Train_Sets/MR/13/T1DUAL/DICOM_anon/InPhase"
+    )
+    files = sorted(probe.glob("*.dcm"))
+    datasets = [pydicom.dcmread(str(f)) for f in files]
+    srv, base = _make_mock_server(datasets)
+    yield {
+        "base": base,
+        "study_uid": str(datasets[0].StudyInstanceUID),
+        "series_uid": str(datasets[0].SeriesInstanceUID),
+        "n": len(datasets),
+        "datasets": datasets,
+    }
+    srv.shutdown()
 
 
 @pytest.fixture(autouse=True)
@@ -1115,3 +1187,261 @@ class TestNninteractiveCorrectPrompts:
         assert len(captured["prompts"]) == 2
         assert captured["prompts"][0]["include"] is True
         assert captured["prompts"][1]["include"] is False
+
+
+class TestSubmitNniSessionRouting:
+    """R1 主任务：submit-nni 按 series 来源分流（storage 路径行为一字不改）。
+
+    - storage 路径：行为不变（现有类覆盖）；
+    - 会话路径（DICOMweb 会话 series 无 storage_key）：经会话契约读原影像与
+      基线 mask（InstitutionSession.read_series_image / read_series_baseline_mask），
+      会话过期硬报错不降级、不静默回落 storage 路径。
+    - verify-loop R1-F1（失败测试先行）：接线前会话 series 调 submit-nni 会
+      422（series 无像素即拒）——本类的 422 断言即失败链记录；接线后
+      test_session_series_submit_nni_full_chain 走通全链路。
+    """
+
+    def _seed_session_series(self, isolate_db_url: str, sid: str = "sess-series-1") -> None:
+        """落一个会话 series 行（storage_key=None，S6 口径像素不落库）。"""
+        _seed_session_series(isolate_db_url, sid)
+
+    def test_session_series_submit_nni_without_session_422(
+        self, tmp_path, isolate_db_url
+    ) -> None:
+        """R1-F1 失败链：会话 series（无注册会话）调 submit-nni → 422（不降级）。
+
+        storage_key=None 且无注册接入会话：现状报"series 无像素"（原语义），
+        接线后不静默回落 storage 路径——仍 422 带无会话原因。
+        """
+        self._seed_session_series(isolate_db_url)
+        with client() as c:
+            r = c.post(
+                "/review/sess-series-1/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {"type": "point", "x": 2, "y": 2, "z": 10, "include": True}
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "sess-inst",
+                },
+            )
+        assert r.status_code == 422
+        assert "无注册的院内接入会话" in r.json()["detail"]
+
+
+class TestSubmitNniSessionEndToEnd:
+    """R1 任务 4：DICOMweb 会话 → 交互修正 → submit-nni 全链路（真实路径）。
+
+    上轮冒烟同一口径：标准库 http.server mock DICOMweb（QIDO/WADO-RS）+
+    真实 CHAOS DICOM（~/data/BodyDonor/downloads/n1/chaos_dicom_probe，
+    Train_Sets/MR/13/T1DUAL/DICOM_anon/InPhase，30 层）。correct_image mock
+    （真实 nnInteractive 推理在 tests/test_nninteractive_backend.py，与本类
+    无关）；其余全走真实路径：会话拉取 + 几何校验 + 会话 NIfTI 物化 +
+    端点路由 + 会话契约读取 + 合并 + MaskVersion 落库。
+    """
+
+    def test_session_correct_submit_full_chain(
+        self, chaos_mock, tmp_path, isolate_db_url, monkeypatch
+    ) -> None:
+        """全链路：fetch → geometry → materialize → correct(mock) → submit-nni 200。"""
+        from bodydonor.app import _register_institution_session
+        from bodydonor.config import OnPremLimits
+        from bodydonor.dicomweb_client import SeriesRef
+        from bodydonor.institution_session import new_institution_session
+
+        m = chaos_mock
+        series_uid = m["series_uid"]
+        sess = new_institution_session(
+            base_url=m["base"],
+            tmp_root=tmp_path / "inst-sess",
+            limits=OnPremLimits(),
+        )
+        ref = SeriesRef(m["base"], m["study_uid"], series_uid)
+        sess.fetch_series(ref)  # 真实拉取（QIDO+WADO 进会话临时目录）
+        geom = sess.run_geometry_checks(series_uid)  # 真实几何校验
+        assert geom is not None and geom["passed"] is True
+
+        # 注册会话 + 落 DB series 行（storage_key=None）
+        _seed_session_series(isolate_db_url, series_uid)
+        _register_institution_session(series_uid, sess)
+
+        # mock correct_image：落真实二值修正 mask 到 out_dir（会话临时目录）
+        import bodydonor.nninteractive_backend as nni_backend
+        from bodydonor.nninteractive_backend import CorrectionResult
+
+        nifti = sess.materialize_series_nifti(series_uid)  # 会话 NIfTI 物化
+        img = nib.load(str(nifti))
+
+        def fake_correct(image_path, out_dir, prompts, **kwargs):
+            # 修正 mask 与会话 NIfTI 同形（16 体素在 (0:4, 0:4, k=10)）
+            arr = np.zeros(img.shape, dtype=np.uint8)
+            arr[0:4, 0:4, 10] = 1
+            out_dir.mkdir(parents=True, exist_ok=True)
+            nib.save(nib.Nifti1Image(arr, img.affine), out_dir / "correction_mask.nii.gz")
+            return CorrectionResult(
+                job_id=kwargs.get("job_id") or "nni-e2e",
+                image_path=str(image_path),
+                mask_path=str(out_dir / "correction_mask.nii.gz"),
+                sidecar_path=str(out_dir / "correction_source.json"),
+                n_target_voxels=16,
+                prompts=prompts,
+            )
+
+        monkeypatch.setattr(nni_backend, "correct_image", fake_correct)
+
+        # 交互修正（会话路由：产物落会话临时目录）
+        with client() as c:
+            r_correct = c.post(
+                f"/review/{series_uid}/nninteractive-correct",
+                json={
+                    "prompts": [
+                        {"type": "point", "x": 2, "y": 2, "z": 10, "include": True}
+                    ],
+                    "target_label": 1,
+                    "device": "cpu",
+                },
+            )
+        assert r_correct.status_code == 200, r_correct.text
+
+        # 侧写 sidecar（correct_image 生产路径写；mock 路径端点不写，手工补——
+        # 与 _write_correction 同模式）
+        corr_dir = sess.tmp_root / "nninteractive-correction" / series_uid
+        (corr_dir / "correction_source.json").write_text(
+            json.dumps(
+                {
+                    "source": "nninteractive_guided",
+                    "target_label": 1,
+                    "provenance": {"sessionId": "e2e", "prompts": []},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        # 会话存基线 mask（上游教师产物；与 NIfTI 同形）
+        mask_arr = np.zeros(img.shape, dtype=np.uint8)
+        mask_arr[5:15, 5:15, 5:15] = 1
+        sess.store_series_baseline_mask(
+            series_uid,
+            Path(
+                nib.save(nib.Nifti1Image(mask_arr, img.affine), str(tmp_path / "b.nii.gz"))
+                or str(tmp_path / "b.nii.gz")
+            ).read_bytes(),
+        )
+
+        # submit-nni（会话路由：经契约读原影像与基线 mask）
+        with client() as c:
+            r = c.post(
+                f"/review/{series_uid}/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {
+                            "type": "point",
+                            "x": 2,
+                            "y": 2,
+                            "z": 10,
+                            "include": True,
+                            "class": "label-1",
+                        }
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "e2e",
+                },
+            )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["source"] == "nninteractive_guided"
+        assert body["n_corrected_voxels"] == 16
+        # 修正记录落库（MaskVersion 行建；storage_key 指向会话内路径）
+        from sqlalchemy import select
+
+        from bodydonor import db
+        from bodydonor.models import MaskVersion
+
+        engine = db._engine(isolate_db_url)
+        try:
+            with engine.connect() as conn:
+                from sqlalchemy.orm import Session
+
+                s = Session(conn)
+                mv = (
+                    s.execute(
+                        select(MaskVersion)
+                        .where(MaskVersion.series_id == series_uid)
+                        .order_by(MaskVersion.version.desc())
+                        .limit(1)
+                    )
+                    .scalars()
+                    .first()
+                )
+                s.close()
+        finally:
+            engine.dispose()
+        assert mv is not None and mv.source == "nninteractive_guided"
+        assert mv.provenance["labelContract"]["deletionIntent"] == "empty"
+        # 会话像素不落 storage（S6 口径全链印证）
+        assert not any(Path("storage").rglob("*.dcm"))
+        sess.end_session()
+
+
+class TestSessionRoutingProperties:
+    """验证框架 4：会话接线路径的 Hypothesis 属性测试（seed 固定）。
+
+    属性：会话过期/未存基线 mask/无注册会话——三条失败路径全部硬报错
+    （422 语义），不降级、不静默回落 storage 路径（§1.6 ⑤）。
+    """
+
+    # isolate_db_url 是 autouse fixture（函数级）：hypothesis 多 example 不重建，
+    # 但每个 example 的 sid_suffix 唯一（DB 行不冲突），固定库是刻意行为。
+    @_hyp_settings(
+        derandomize=True,
+        max_examples=20,
+        deadline=None,
+        suppress_health_check=[HealthCheck.function_scoped_fixture],
+    )
+    @_hyp_given(
+        sid_suffix=_hyp_st.integers(min_value=0, max_value=10**6),
+        fail_kind=_hyp_st.sampled_from(["expired", "no_mask", "no_session"]),
+    )
+    def test_session_failure_paths_hard_error(
+        self, sid_suffix, fail_kind, isolate_db_url
+    ) -> None:
+        """属性：三条会话失败路径（过期/缺 mask/无会话）全部 422 硬报错。"""
+        sid = f"sess-prop-{sid_suffix}"
+        _seed_session_series(isolate_db_url, sid)
+
+        from bodydonor.app import _register_institution_session
+        from bodydonor.config import OnPremLimits
+        from bodydonor.institution_session import new_institution_session
+
+        sess = new_institution_session(
+            base_url="http://mock",  # 不拉取：materialize 依赖几何校验会拒
+            tmp_root=Path(f"/tmp/sess-prop-{sid_suffix}-{fail_kind}"),
+            limits=OnPremLimits(),
+        )
+        if fail_kind != "no_session":
+            _register_institution_session(sid, sess)
+        if fail_kind == "expired":
+            sess.end_session()  # 标记过期（像素已删）
+
+        with client() as c:
+            r = c.post(
+                f"/review/{sid}/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {
+                            "type": "point",
+                            "x": 2,
+                            "y": 2,
+                            "z": 10,
+                            "include": True,
+                            "class": "label-1",
+                        }
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "prop",
+                },
+            )
+        assert r.status_code == 422  # 三条路径全部硬报错，不降级
