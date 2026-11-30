@@ -1023,7 +1023,7 @@ class TestRestoreTrackerFromMetrics:
 class TestConvergenceProperties:
     """Hypothesis 属性测试（v2 口径：1−Dice < τ 连续 consecutive 步收敛）。"""
 
-    @settings(max_examples=200, deadline=None)
+    @settings(derandomize=True, max_examples=200, deadline=None)
     @given(
         seq=st.lists(
             st.floats(min_value=0.0, max_value=1.0, allow_nan=False), min_size=0, max_size=30
@@ -1044,7 +1044,7 @@ class TestConvergenceProperties:
             assert lifted_steps is not None
             assert lifted_steps <= base
 
-    @settings(max_examples=50, deadline=None)
+    @settings(derandomize=True, max_examples=50, deadline=None)
     @given(
         seq=st.lists(
             st.floats(min_value=0.0, max_value=0.99, allow_nan=False), min_size=1, max_size=20
@@ -1055,7 +1055,7 @@ class TestConvergenceProperties:
         """全部 1−Dice ≥ τ（Dice ≤ 1−τ，草稿持续变化）→ 永不收敛。"""
         assert convergence_steps(seq, tau=tau) is None
 
-    @settings(max_examples=20, deadline=None)
+    @settings(derandomize=True, max_examples=20, deadline=None)
     @given(n=st.integers(min_value=1, max_value=10))
     def test_dice_one_always_converges(self, n: int) -> None:
         """Dice=1（草稿不变，1−Dice=0 < τ）连续 n≥2 步 → 收敛；n=1 不触发。"""
@@ -1066,7 +1066,7 @@ class TestConvergenceProperties:
         else:
             assert got is None
 
-    @settings(max_examples=20, deadline=None)
+    @settings(derandomize=True, max_examples=20, deadline=None)
     @given(n=st.integers(min_value=1, max_value=10))
     def test_dice_zero_never_converges(self, n: int) -> None:
         """Dice=0（草稿完全不重叠，最大不稳定）→ 永不收敛（方向回归）。"""
