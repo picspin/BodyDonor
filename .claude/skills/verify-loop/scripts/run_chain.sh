@@ -4,6 +4,7 @@
 #
 # 用法：run_chain.sh [--keep-server] [--skip-cdp]
 #   --keep-server  链路结束后不关 uvicorn（调试用；默认收尾杀掉）
+#   保活时工作目录一并保留（位置见退出提示），停止服务后手动 rm -rf 该目录
 #   --skip-cdp     跳过 Step 6 CDP 渲染确认（仅调试；正式链路不许跳）
 #
 # 临时产物（scratch DB、合成 DICOM、SEG 导出）全在仓外 tmp（DESIGN.md 决定 3）。
@@ -56,12 +57,13 @@ SERVER_PID=$!
 
 cleanup() {
   if [ "$KEEP_SERVER" = "1" ]; then
-    echo "=== keep-server: uvicorn PID $SERVER_PID 仍在（log=$LOG） ==="
+    echo "=== keep-server: uvicorn PID $SERVER_PID 仍在（log=$LOG，工作目录=$TMPD） ==="
+    echo "=== 停止服务：kill $SERVER_PID；随后清理：rm -rf $TMPD ==="
   else
     kill "$SERVER_PID" 2>/dev/null
     wait "$SERVER_PID" 2>/dev/null
+    rm -rf "$TMPD"
   fi
-  rm -rf "$TMPD"
 }
 trap cleanup EXIT
 
