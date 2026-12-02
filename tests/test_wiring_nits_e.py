@@ -213,9 +213,32 @@ class TestColdstartAndDistillRunRecord:
         monkeypatch.setattr(
             dl, "write_teacher_source_json", lambda *a, **k: None
         )
-        monkeypatch.setattr("sys.argv", ["run_distill_teacher_inference"])
+        # P1-4：实测记录输出路径显式注入 tmp_path，不写真实研究摘要路径。
+        monkeypatch.setattr(
+            "sys.argv",
+            [
+                "run_distill_teacher_inference",
+                "--summary-out",
+                str(tmp_path / "distill_teacher_inference.json"),
+            ],
+        )
+        real_out = (
+            Path.home() / "data/BodyDonor/nnUNet_raw/distill_teacher_inference.json"
+        )
+        real_before = real_out.read_bytes() if real_out.exists() else None
         rc = dl.main()
         assert rc == 0
+        summary_path = tmp_path / "distill_teacher_inference.json"
+        assert summary_path.exists()
+        import json
+
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        assert summary["n_cases"] == 1
+        assert summary["results"][0]["case_id"] == "amos_0001"
+        if real_before is None:
+            assert not real_out.exists()
+        else:
+            assert real_out.read_bytes() == real_before
         rows = _run_rows(tmp_db)
         assert len(rows) == 1
         assert rows[0].entry_source == "distill"
