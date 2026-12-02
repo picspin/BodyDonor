@@ -39,6 +39,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--limit", type=int, default=0, help="只跑前 N 个缺 mask 的 case")
     ap.add_argument("--dry-run", action="store_true", help="只列出缺 mask 的 case")
+    ap.add_argument(
+        "--summary-out",
+        type=Path,
+        default=None,
+        help="实测记录 JSON 落处"
+        "（默认 ~/data/BodyDonor/nnUNet_raw/distill_teacher_inference.json）",
+    )
     args = ap.parse_args()
 
     settings = load_settings()
@@ -154,7 +161,9 @@ def main() -> int:
         ),
         "results": results,
     }
-    out = Path.home() / "data/BodyDonor/nnUNet_raw/distill_teacher_inference.json"
+    out = args.summary_out or (
+        Path.home() / "data/BodyDonor/nnUNet_raw/distill_teacher_inference.json"
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "results"},
