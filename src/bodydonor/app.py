@@ -1733,18 +1733,25 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from None
 
+    # P1-2/P2-6：mask_version_id 提前生成，供 reviewed key / sidecar key / 落库复用。
+    mask_version_id = f"mv-{uuid.uuid4().hex[:8]}"
     provenance["targetLabel"] = target_label
     if series_dir is not None:
         provenance["correctionSidecar"] = (
             f"{series_dir}/nninteractive-correction/correction_source.json"
         )
     else:
-        provenance["correctionSidecar"] = str(corr_dir / "correction_source.json")
+        sidecar_key = (
+            f"sessions/{series_id[:60]}/nninteractive-correction/"
+            f"correction_source_{mask_version_id}.json"
+        )
+        st.save(sidecar_key, sidecar_path.read_bytes())
+        provenance["correctionSidecar"] = sidecar_key
 
     # Item 2a：已审核区域掩码落盘（与 mask 同形 uint8 0/1），key 进 provenance
     # （§3.2 缓存条目 2b 校验用；训练时未审核区域不得当作真值）。
-    # R1：会话来源的已审核掩码落会话临时目录（不落 storage）；storage 来源
-    # 行为一字不改。
+    # P1-2/P2-6：已审核掩码落持久 storage，key 按 MaskVersion 版本化（两路都改）。
+    import hashlib as _hashlib
     import tempfile
 
     with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
@@ -1755,13 +1762,19 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
     finally:
         _Path(_tmp_reviewed).unlink(missing_ok=True)
     if row.storage_key:
-        reviewed_key = f"{series_dir}/nninteractive-correction/reviewed_mask.nii.gz"
-        st.save(reviewed_key, reviewed_payload)
+        reviewed_key = (
+            f"{series_dir}/nninteractive-correction/reviewed_mask_{mask_version_id}.nii.gz"
+        )
     else:
-        reviewed_path = corr_dir / "reviewed_mask.nii.gz"
-        reviewed_path.write_bytes(reviewed_payload)
-        reviewed_key = str(reviewed_path)
+        reviewed_key = (
+            f"sessions/{series_id[:60]}/nninteractive-correction/"
+            f"reviewed_mask_{mask_version_id}.nii.gz"
+        )
+    st.save(reviewed_key, reviewed_payload)
     provenance["labelContract"]["reviewedMaskKey"] = reviewed_key
+    provenance["labelContract"]["reviewedMaskSha256"] = _hashlib.sha256(
+        reviewed_payload
+    ).hexdigest()
 
     from sqlalchemy import select
 
@@ -1851,20 +1864,21 @@ def review_submit_nni(series_id: str, body: dict[str, Any]) -> dict[str, Any]:
                     payload = _Path(tmp_name).read_bytes()
                 finally:
                     _Path(tmp_name).unlink(missing_ok=True)
-                # R1：会话来源的修正 mask 落会话临时目录（不落 storage）；DB 行
-                # 仍建（修正记录落库 = 设计 §1.3 "修正后 mask（MaskVersion）落库
-                # 保留"），storage_key 指向会话内路径（会话结束即失效——该 series
-                # 的像素本来就不落库）。
+                # P1-2/P2-6：修正 mask 落持久 storage（两路一致）；DB 行仍建
+                # （修正记录落库 = 设计 §1.3 "修正后 mask（MaskVersion）落库
+                # 保留"），storage_key 指向 storage 内版本化 key。
                 if row.storage_key:
                     key = row.storage_key.replace("image.nii.gz", f"mask_v{version}.nii.gz")
                     st.save(key, payload)
                 else:
-                    mask_path = corr_dir / f"mask_v{version}.nii.gz"
-                    mask_path.write_bytes(payload)
-                    key = str(mask_path)
+                    key = (
+                        f"sessions/{series_id[:60]}/nninteractive-correction/"
+                        f"mask_v{version}.nii.gz"
+                    )
+                    st.save(key, payload)
                 s.add(
                     MaskVersion(
-                        mask_version_id=f"mv-{uuid.uuid4().hex[:8]}",
+                        mask_version_id=mask_version_id,
                         series_id=series_id[:60],
                         version=version,
                         source="nninteractive_guided",
