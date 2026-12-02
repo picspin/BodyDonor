@@ -336,9 +336,10 @@ class InstitutionSession:
         if not files:
             return None
         # source_instances：ingest() 的 dicomweb 分支（allowlist 校验同源）
+        # P2-5：只扫描目标 series 目录，并按 series_uid 精确选择报告条目。
         dref = DicomwebRef(
             base_url=self.base_url, study_uid="", series_uid=series_uid,
-            pixel_dir=self.pixel_dir,
+            pixel_dir=self.pixel_dir / series_uid,
         )
         report = ingest(dref, limits=None)
         if not report.series:
@@ -349,7 +350,16 @@ class InstitutionSession:
                 "reasons": ["ingest 无 series（deid/读取失败）"],
             }
             return self._geometry[series_uid]
-        inst = report.series[0].source_instances
+        entry = next((s for s in report.series if s.series_id == series_uid), None)
+        if entry is None:
+            self._geometry[series_uid] = {
+                "result": None,
+                "passed": False,
+                "trace_recorded": False,
+                "reasons": [f"ingest 报告无 series {series_uid} 的条目"],
+            }
+            return self._geometry[series_uid]
+        inst = entry.source_instances
         if not inst or not (inst.get("instances") or []):
             self._geometry[series_uid] = {
                 "result": None,
@@ -389,7 +399,7 @@ class InstitutionSession:
             series_id=series_uid,
             mask_version_id="pending-commit",
             results=results,
-            modality=report.series[0].modality,
+            modality=entry.modality,
         )
         self._geometry[series_uid] = {
             "result": res_corr if not passed else res_affine,
@@ -458,14 +468,16 @@ class InstitutionSession:
         files = self.read_series_files(series_uid)
         if not files:
             raise IngestError(f"会话内无 series {series_uid} 的影像")
+        # P2-5：只扫描目标 series 目录，并按 series_uid 精确选择报告条目。
         dref = DicomwebRef(
             base_url=self.base_url, study_uid="", series_uid=series_uid,
-            pixel_dir=self.pixel_dir,
+            pixel_dir=self.pixel_dir / series_uid,
         )
         report = ingest(dref, limits=None)
-        if not report.series or not report.series[0].source_instances:
+        entry = next((s for s in report.series if s.series_id == series_uid), None)
+        if entry is None or not entry.source_instances:
             raise IngestError(f"series {series_uid} ingest 无实例（deid/读取失败）")
-        inst = report.series[0].source_instances
+        inst = entry.source_instances
         uid2ds = {str(d.SOPInstanceUID): d for d in (pydicom.dcmread(str(f)) for f in files)}
         # P1-3：逐层应用 modality scaling（RescaleSlope/Intercept），不强制 int16。
         from pydicom.pixels import apply_modality_lut
