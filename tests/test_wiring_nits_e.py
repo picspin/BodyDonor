@@ -262,3 +262,114 @@ class TestDisabledConfigNoRecord:
         )
         eh.ts_teacher_inference(tmp_path / "img.nii.gz", tmp_path / "out", modality="CT")
         assert _run_rows(tmp_db) == []
+
+
+class TestResearchBudgetEnforced:
+    """P2-7：三入口统一预算校验——批次共享 seen，拒绝在推理前，重试不重复计。"""
+
+    def test_eval_budget_rejects_second_input(
+        self, tmp_db, monkeypatch, tmp_path
+    ) -> None:
+        from bodydonor.research_eval import ResearchBudgetError
+
+        _write_cfg(tmp_path, max_cases=1)
+        monkeypatch.setattr(
+            "bodydonor.research_eval.RESEARCH_EVAL_PATH", tmp_path / "research_eval.yaml"
+        )
+        eh = _load_script("evaluate_holdout", EVAL_SCRIPT)
+        _patch_entry_settings(monkeypatch, eh, tmp_db)
+        calls: list = []
+
+        def counting_runner(*a, **k):
+            calls.append(1)
+            return _fake_runner()
+
+        monkeypatch.setattr(
+            "bodydonor.segmentation.run_total", counting_runner, raising=False
+        )
+        monkeypatch.setattr(
+            "bodydonor.gpu_lock.acquire", lambda *a, **k: _fake_lock(), raising=False
+        )
+        seen: set[str] = set()
+        eh.ts_teacher_inference(
+            tmp_path / "img1.nii.gz", tmp_path / "out1", modality="CT", seen=seen
+        )
+        assert len(calls) == 1
+        with pytest.raises(ResearchBudgetError):
+            eh.ts_teacher_inference(
+                tmp_path / "img2.nii.gz", tmp_path / "out2", modality="CT", seen=seen
+            )
+        assert len(calls) == 1  # 拒绝在推理前
+        assert len(_run_rows(tmp_db)) == 1  # 被拒 case 不落审计行
+
+    def test_eval_budget_retry_same_input_not_double_counted(
+        self, tmp_db, monkeypatch, tmp_path
+    ) -> None:
+        from bodydonor.research_eval import ResearchBudgetError
+
+        _write_cfg(tmp_path, max_cases=1)
+        monkeypatch.setattr(
+            "bodydonor.research_eval.RESEARCH_EVAL_PATH", tmp_path / "research_eval.yaml"
+        )
+        eh = _load_script("evaluate_holdout", EVAL_SCRIPT)
+        _patch_entry_settings(monkeypatch, eh, tmp_db)
+        calls: list = []
+
+        def counting_runner(*a, **k):
+            calls.append(1)
+            return _fake_runner()
+
+        monkeypatch.setattr(
+            "bodydonor.segmentation.run_total", counting_runner, raising=False
+        )
+        monkeypatch.setattr(
+            "bodydonor.gpu_lock.acquire", lambda *a, **k: _fake_lock(), raising=False
+        )
+        seen: set[str] = set()
+        eh.ts_teacher_inference(
+            tmp_path / "img.nii.gz", tmp_path / "out", modality="CT", seen=seen
+        )
+        eh.ts_teacher_inference(
+            tmp_path / "img.nii.gz", tmp_path / "out", modality="CT", seen=seen
+        )
+        assert len(calls) == 2  # 同一输入重试不重复计
+        assert len(_run_rows(tmp_db)) == 2
+
+    def test_coldstart_budget_rejects_second_input(
+        self, tmp_db, monkeypatch, tmp_path
+    ) -> None:
+        from bodydonor.research_eval import ResearchBudgetError
+
+        _write_cfg(tmp_path, max_cases=1)
+        monkeypatch.setattr(
+            "bodydonor.research_eval.RESEARCH_EVAL_PATH", tmp_path / "research_eval.yaml"
+        )
+        cs = _load_script("qc_coldstart", COLDSTART_SCRIPT)
+        _patch_entry_settings(monkeypatch, cs, tmp_db)
+        calls: list = []
+
+        def counting_runner(*a, **k):
+            calls.append(1)
+            return _fake_runner()
+
+        monkeypatch.setattr(
+            "bodydonor.segmentation.run_total", counting_runner, raising=False
+        )
+        monkeypatch.setattr(
+            "bodydonor.gpu_lock.acquire", lambda *a, **k: _fake_lock(), raising=False
+        )
+        monkeypatch.setattr(
+            "bodydonor.segmentation.merge_ts_output",
+            lambda out_dir, img: (type("I", (), {"dataobj": b""})(), ["liver"]),
+            raising=False,
+        )
+        seen: set[str] = set()
+        cs.ts_teacher_mask(
+            tmp_path / "img1.nii.gz", tmp_path / "out1", modality="CT", seen=seen
+        )
+        assert len(calls) == 1
+        with pytest.raises(ResearchBudgetError):
+            cs.ts_teacher_mask(
+                tmp_path / "img2.nii.gz", tmp_path / "out2", modality="CT", seen=seen
+            )
+        assert len(calls) == 1
