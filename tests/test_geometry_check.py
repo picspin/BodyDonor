@@ -96,17 +96,21 @@ def _nifti_from_dicom(
     inst = instances["instances"]
     iop = inst[0]["image_orientation_patient"]
     ps = inst[0]["pixel_spacing"]
-    # LPS -> RAS：行余弦/列余弦的 x、y 分量取负（LPS x=R、RAS x=L）
-    row_cos = [-iop[0], -iop[1], -iop[2]]
-    col_cos = [-iop[3], -iop[4], -iop[5]]
+    # LPS -> RAS：diag(-1,-1,1)（x/y 取负、z 不变号——与 _expected_affine 修正后
+    # 同一约定；PR11 P1-1）
+    l2r = np.array([-1.0, -1.0, 1.0])
+    row_cos = np.asarray(iop[0:3], dtype=float) * l2r
+    col_cos = np.asarray(iop[3:6], dtype=float) * l2r
     normal_lps = np.cross(iop[0:3], iop[3:6])
-    normal_ras = [-normal_lps[0], -normal_lps[1], -normal_lps[2]]
+    normal_ras = normal_lps * l2r
     ipp0 = inst[0]["image_position_patient"]
-    origin_ras = [-ipp0[0], -ipp0[1], ipp0[2]]
+    origin_ras = np.asarray(ipp0, dtype=float) * l2r
     aff = np.eye(4)
     aff[0:3, 0] = np.asarray(row_cos) * ps[0]
     aff[0:3, 1] = np.asarray(col_cos) * ps[1]
-    aff[0:3, 2] = np.asarray(normal_ras) * inst[0]["slice_thickness_mm"]
+    # 帧 k 沿 -normal_lps 步进（法向降序）：RAS 增量 = -normal_ras * step
+    # （与 _expected_affine 的中位 IPP 差重建一致）
+    aff[0:3, 2] = -np.asarray(normal_ras) * inst[0]["slice_thickness_mm"]
     aff[0:3, 3] = origin_ras
     if bad_affine_shift is not None:
         aff[0, 3] += bad_affine_shift
@@ -122,6 +126,92 @@ def _nifti_from_dicom(
 def _dicom_pixels_for_nifti(voxels: np.ndarray, instances: dict[str, Any]) -> np.ndarray:
     """构造"与 NIfTI 对应的 DICOM 原始像素序列"（帧序法向降序）。"""
     return voxels.copy()
+
+
+# ---------------------------------------------------------------------------
+# DICOM→RAS 约定（diag(-1,-1,1)）：独立坐标参考回归（PR11 P1-1）
+# ---------------------------------------------------------------------------
+
+
+def _nifti_from_dicom_independent(
+    voxels: np.ndarray,
+    instances: dict[str, Any],
+    *,
+    wrong_z_flip: bool = False,
+) -> nib.Nifti1Image:
+    """独立坐标参考构造 NIfTI（不复用校验器的重建公式）。
+
+    DICOM LPS → NIfTI RAS 用 diag(-1,-1,1)（x/y 取负、z 不变号）逐体素映射：
+    体素 (r, c, k) 的 LPS 世界坐标 = IPP0 + r·ps[0]·row_cos + c·ps[1]·col_cos
+    - k·step·normal（帧 k 沿 -normal 步进，法向降序），RAS = diag(-1,-1,1) @ LPS。
+    wrong_z_flip=True 时对 z 分量也取负（diag(-1,-1,-1)，PR11 P1-1 指控的
+    错误约定形态）——正确校验下必须被拒收。
+    """
+    inst = instances["instances"]
+    iop = inst[0]["image_orientation_patient"]
+    ps = inst[0]["pixel_spacing"]
+    step = inst[0]["slice_thickness_mm"]
+    ipp0 = np.asarray(inst[0]["image_position_patient"], dtype=float)
+    row_cos = np.asarray(iop[0:3], dtype=float)
+    col_cos = np.asarray(iop[3:6], dtype=float)
+    normal = np.cross(row_cos, col_cos)
+    sx, sy, sz = (-1.0, -1.0, -1.0) if wrong_z_flip else (-1.0, -1.0, 1.0)
+    # 列向量与原点按 diag(sx, sy, sz) 逐列变换（体素轴方向 = LPS 方向的 RAS 像）
+    c0 = np.asarray([sx * row_cos[0], sy * row_cos[1], sz * row_cos[2]]) * ps[0]
+    c1 = np.asarray([sx * col_cos[0], sy * col_cos[1], sz * col_cos[2]]) * ps[1]
+    ck = np.asarray([sx * (-normal[0]), sy * (-normal[1]), sz * (-normal[2])]) * step
+    origin = np.asarray([sx * ipp0[0], sy * ipp0[1], sz * ipp0[2]])
+    aff = np.eye(4)
+    aff[0:3, 0], aff[0:3, 1], aff[0:3, 2], aff[0:3, 3] = c0, c1, ck, origin
+    arr = np.transpose(voxels, (1, 2, 0)).copy()  # (row, col, k)
+    return nib.Nifti1Image(arr, aff)
+
+
+class TestDicomToRasConvention:
+    """PR11 P1-1：LPS→RAS 用 diag(-1,-1,1)，独立坐标参考 + 非方形/非等间距/斜向回归。"""
+
+    # 斜向切层（row_cos 含 z 分量）+ 非方形 + 非等间距 + 非整数层距
+    # （0.6/0.8 精确单位向量，0.707 截断误差会引入 ~2.7e-4 affine 残差）
+    IOP_OBLIQUE = [0.6, 0.0, 0.8, 0.0, 1.0, 0.0]
+    PS = [2.0, 3.0]
+    STEP = 2.5
+    SHAPE = (8, 6)
+    N = 5
+
+    def _source(self, iop: list[float]) -> tuple[dict[str, Any], np.ndarray]:
+        return _dicom_source_instances(self.N, ps=1.0, step=self.STEP, iop=iop, shape=self.SHAPE)
+
+    def test_oblique_correct_conversion_passes_all_three(self) -> None:
+        """正确转换（diag(-1,-1,1)，独立坐标参考）→ 三项校验全过。"""
+        src, voxels = self._source(self.IOP_OBLIQUE)
+        for e in src["instances"]:
+            e["pixel_spacing"] = self.PS
+        img = _nifti_from_dicom_independent(voxels, src)
+        res_affine = check_affine_vs_dicom(img, src)
+        res_pixel = check_pixel_sampling(img, src, dicom_pixels=voxels)
+        res_corr = check_geometry_correspondence(img, src)
+        assert res_affine.passed, res_affine.reasons
+        assert res_pixel.passed, res_pixel.reasons
+        assert res_corr.passed, res_corr.reasons
+
+    def test_oblique_wrong_z_convention_rejected(self) -> None:
+        """错误约定（diag(-1,-1,-1)，z 分量也取负）→ 校验拒收（不误放行）。"""
+        src, voxels = self._source(self.IOP_OBLIQUE)
+        for e in src["instances"]:
+            e["pixel_spacing"] = self.PS
+        img = _nifti_from_dicom_independent(voxels, src, wrong_z_flip=True)
+        res_affine = check_affine_vs_dicom(img, src)
+        res_corr = check_geometry_correspondence(img, src)
+        assert not res_affine.passed
+        assert not res_corr.passed
+
+    def test_axial_standard_convention_invariant(self) -> None:
+        """轴向标准 IOP（z 分量全零）下两约定等价：正确构造三项全过（CHAOS 口径不变）。"""
+        src, voxels = self._source([1.0, 0.0, 0.0, 0.0, 1.0, 0.0])
+        img = _nifti_from_dicom_independent(voxels, src)
+        assert check_affine_vs_dicom(img, src).passed
+        assert check_pixel_sampling(img, src, dicom_pixels=voxels).passed
+        assert check_geometry_correspondence(img, src).passed
 
 
 # ---------------------------------------------------------------------------

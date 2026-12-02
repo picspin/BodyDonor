@@ -62,7 +62,7 @@ def _first_valid_instance(instances: list[dict[str, Any]]) -> dict[str, Any] | N
 
 def _expected_affine(instances: dict[str, Any]) -> np.ndarray | None:
     """从 source_instances_json 逐层 IOP/IPP/PixelSpacing/SliceThickness 独立
-    重建期望 RAS affine（DICOM LPS → NIfTI RAS：x/y 列取负）。
+    重建期望 RAS affine（DICOM LPS → NIfTI RAS：diag(-1,-1,1)，x/y 取负、z 不变号）。
 
     IOP/PixelSpacing 逐层独立取值，与多数层不一致的层由 check 层拒收
     （此函数只用多数层的中位数几何，避免单层损坏被静默采信）；层间方向用
@@ -85,11 +85,13 @@ def _expected_affine(instances: dict[str, Any]) -> np.ndarray | None:
     iop = np.median(iops, axis=0)
     ps = np.median(pss, axis=0)
     row_cos, col_cos = iop[0:3], iop[3:6]
-    # LPS → RAS：x/y 分量取负
-    c0_ras = np.asarray([-row_cos[0], -row_cos[1], -row_cos[2]]) * ps[0]
-    c1_ras = np.asarray([-col_cos[0], -col_cos[1], -col_cos[2]]) * ps[1]
+    # LPS → RAS：diag(-1,-1,1)（x/y 取负、z 不变号；与 origin 列同一变换，
+    # PR11 P1-1——此前方向列三全负与 origin 列 (-x,-y,+z) 内部矛盾）
+    lps_to_ras = np.array([-1.0, -1.0, 1.0])
+    c0_ras = row_cos * lps_to_ras * ps[0]
+    c1_ras = col_cos * lps_to_ras * ps[1]
     normal_lps = np.cross(row_cos, col_cos)
-    normal_ras = np.asarray([-normal_lps[0], -normal_lps[1], -normal_lps[2]])
+    normal_ras = normal_lps * lps_to_ras
     if not np.any(normal_ras):
         return None
 
@@ -101,8 +103,12 @@ def _expected_affine(instances: dict[str, Any]) -> np.ndarray | None:
         # 剔除沿法向为 0 的差（同位置多帧），取沿法向非零的中位步长
         perp = [d for d in diffs if abs(float(np.dot(d, normal_lps))) > 1e-6]
         if perp:
+            # d 是 LPS，normal_ras 是 RAS——投影前先把 d 变换到 RAS
             lengths = np.asarray(
-                [float(np.dot(d, normal_ras) / np.linalg.norm(normal_ras)) for d in perp]
+                [
+                    float(np.dot(d * lps_to_ras, normal_ras) / np.linalg.norm(normal_ras))
+                    for d in perp
+                ]
             )
             med = float(np.median(lengths))
             step_vec = normal_ras * med
@@ -116,7 +122,7 @@ def _expected_affine(instances: dict[str, Any]) -> np.ndarray | None:
     # IPP——转换层以帧 0 为体数据原点（帧序法向降序，切片 0 ↔ 帧 0）；逐层
     # IPP 独立取证由层间步进（中位 IPP 差）与像素抽检承担
     ipp0 = ipps[0]
-    origin_ras = np.asarray([-ipp0[0], -ipp0[1], ipp0[2]])
+    origin_ras = ipp0 * lps_to_ras
     aff = np.eye(4)
     aff[0:3, 0] = c0_ras
     aff[0:3, 1] = c1_ras
@@ -132,7 +138,11 @@ def _expected_pixel_axis(
 ) -> int:
     """NIfTI k 轴索引 → DICOM 帧序索引：按世界坐标对齐（切片 k 的法向位置
     取 aff 平移 + k×法向步进，与逐层 IPP 的法向投影最近者对应）。不假设帧序
-    方向（帧 0 法向最大/最小由转换层决定，实测两种都存在）。"""
+    方向（帧 0 法向最大/最小由转换层决定，实测两种都存在）。
+
+    IPP 是 LPS，affine 是 RAS——投影前先把 IPP 变换到 RAS
+    （diag(-1,-1,1)，PR11 P1-1：此前 RAS 步进向量直接投影 LPS IPP，
+    斜向 IOP 下帧定位错位）。"""
     entries = source_instances.get("instances") or []
     iop = np.asarray(entries[0]["image_orientation_patient"], dtype=float)
     normal = np.cross(iop[0:3], iop[3:6])
@@ -143,9 +153,10 @@ def _expected_pixel_axis(
     step = aff[0:3, 2]
     step_len = float(np.linalg.norm(step))
     step_dir = step / step_len if step_len > 1e-12 else unit
+    lps_to_ras = np.array([-1.0, -1.0, 1.0])
     pos_k = float(np.dot(aff[0:3, 3] + step * voxel_k, step_dir))
     projs = [
-        float(np.dot(np.asarray(e["image_position_patient"], dtype=float), step_dir))
+        float(np.dot(np.asarray(e["image_position_patient"], dtype=float) * lps_to_ras, step_dir))
         for e in entries
     ]
     return int(np.argmin([abs(p - pos_k) for p in projs]))
@@ -286,18 +297,19 @@ def check_pixel_sampling(
     picks = picks[: max(PIXEL_SAMPLE_MIN, min(PIXEL_SAMPLE_MAX, n_samples))]
     iop = np.asarray(source_instances["instances"][0]["image_orientation_patient"], dtype=float)
     # 行/列方向对应按逐分量符号比对：转换层（真实 ingest 路径 + 合成构造）
-    # 的不变式是 affine 第 0/1 列 = IOP 行/列余弦的全分量取负（x/y/z 全取，
-    # 实测 12 种轴向/斜向 orientation 均成立）。NIfTI 数组轴方向 = 实际
-    # affine 列；与 -IOP 轴点积 < 0 ⇒ 数组轴与 DICOM 序反向 ⇒ 翻转该轴。
+    # 的不变式是 affine 第 0/1 列 = IOP 行/列余弦经 diag(-1,-1,1) 变换（x/y
+    # 取负、z 不变，PR11 P1-1 修正后的约定）。NIfTI 数组轴方向 = 实际
+    # affine 列；与期望轴点积 < 0 ⇒ 数组轴与 DICOM 序反向 ⇒ 翻转该轴。
     # 对任意轴向/斜向 IOP 完备（逐轴 iop[0]/iop[4] shortcut 对行 x 负与
     # 斜向列负的 orientation 误翻转会拒收正确 series——probe 实测）。
     # 正交轴置换（面内转置）点积=0 不触发 flip，由形状失配分支与 affine
     # 校验承担（CHAOS 个案口径不变）。
     aff = np.asarray(img.affine, dtype=float)
+    lps_to_ras = np.array([-1.0, -1.0, 1.0])
     row_cos = np.asarray(iop[0:3], dtype=float)
     col_cos = np.asarray(iop[3:6], dtype=float)
-    flip_rows = float(np.dot(aff[0:3, 0], -row_cos)) < 0
-    flip_cols = float(np.dot(aff[0:3, 1], -col_cos)) < 0
+    flip_rows = float(np.dot(aff[0:3, 0], row_cos * lps_to_ras)) < 0
+    flip_cols = float(np.dot(aff[0:3, 1], col_cos * lps_to_ras)) < 0
     n_checked = 0
     for zk in picks:
         fk = _expected_pixel_axis(img, source_instances, zk)
@@ -346,14 +358,14 @@ def _axis_perm(
         return None, None
     iop = np.asarray(entries[0]["image_orientation_patient"], dtype=float)
     normal = np.cross(iop[0:3], iop[3:6])
-    normal_ras = -normal
+    lps_to_ras = np.array([-1.0, -1.0, 1.0])
     # 第三列（法向）步长用实际 affine 的法向列长（期望重建的层间步进在
     # _expected_affine 里做；此处只解方向对应，长度检查在外层）
     exp_cols = np.stack(
         [
-            -iop[0:3],  # LPS→RAS：x/y 取负（行方向）
-            -iop[3:6],
-            normal_ras,
+            iop[0:3] * lps_to_ras,  # LPS→RAS：x/y 取负、z 不变（行方向）
+            iop[3:6] * lps_to_ras,
+            normal * lps_to_ras,
         ],
         axis=1,
     )
