@@ -30,7 +30,8 @@ from bodydonor.segmentation import resolve_modality
 
 
 def ts_teacher_mask(
-    image_path: Path, out_dir: Path, task: str = "total", *, modality: str
+    image_path: Path, out_dir: Path, task: str = "total", *, modality: str,
+    seen: set[str] | None = None,
 ) -> tuple[np.ndarray | None, list[str], float]:
     """对原图跑 TS teacher 推理，合并为多类标签图（真卡，GPU 锁全程持锁）。"""
     from sqlalchemy import text  # noqa: F401
@@ -42,6 +43,7 @@ def ts_teacher_mask(
         # 推理（GPU 锁 + JSON 契约 runner，M2-align 3.2/3.3）
         from bodydonor.gpu_lock import acquire
         from bodydonor.research_eval import (
+            check_research_budget,
             load_research_eval,
             log_run_line,
             record_research_run,
@@ -55,6 +57,9 @@ def ts_teacher_mask(
         # nit-e：审计落 DB（ResearchEvalRun）+ 结构化日志行双写（log_run_line 保留）。
         research_cfg = load_research_eval()
         if research_cfg.get("enabled"):
+            if seen is None:
+                seen = set()
+            check_research_budget(research_cfg, seen, str(image_path))
             log_run_line("coldstart", job_id, research_cfg["dataset_name"],
                          research_cfg["operator"], n_cases=1)
             from sqlalchemy.orm import Session
@@ -175,6 +180,7 @@ def main() -> int:
     import nibabel as nib
 
     results = []
+    seen_inputs: set[str] = set()
     t0 = time.monotonic()
     for img_path in images:
         case_id = img_path.stem.removesuffix(".nii")
@@ -185,7 +191,8 @@ def main() -> int:
         teacher_out = data / "ts_out" / case_id
         print(f"[coldstart] {case_id}: teacher inference + qc ...")
         teacher_arr, class_names, _ = ts_teacher_mask(img_path, teacher_out,
-                                                      modality=resolve_modality("ct_lite"))
+                                                      modality=resolve_modality("ct_lite"),
+                                                      seen=seen_inputs)
         if teacher_arr is None:
             print(f"SKIP {case_id}（teacher 输出缺失）")
             continue

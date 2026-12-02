@@ -66,7 +66,7 @@ def _standard_values() -> dict[str, int]:
 
 
 def ts_teacher_inference(
-    image_path: Path, out_dir: Path, *, modality: str
+    image_path: Path, out_dir: Path, *, modality: str, seen: set[str] | None = None
 ) -> tuple[Path, float | None]:
     """对原图跑 TS total（GPU 锁全程持锁，JSON 契约 runner，M2-align 3.2/3.3）。
 
@@ -74,7 +74,12 @@ def ts_teacher_inference(
     （CPU 回退 / 无 CUDA）时为 None（不猜数字）。
     """
     from bodydonor.gpu_lock import acquire
-    from bodydonor.research_eval import load_research_eval, log_run_line, record_research_run
+    from bodydonor.research_eval import (
+        check_research_budget,
+        load_research_eval,
+        log_run_line,
+        record_research_run,
+    )
     from bodydonor.segmentation import run_total
 
     settings = load_settings()
@@ -85,6 +90,9 @@ def ts_teacher_inference(
     # nit-e：审计落 DB（ResearchEvalRun）+ 结构化日志行双写（log_run_line 保留）。
     research_cfg = load_research_eval()
     if research_cfg.get("enabled"):
+        if seen is None:
+            seen = set()
+        check_research_budget(research_cfg, seen, str(image_path))
         log_run_line("eval", job_id, research_cfg["dataset_name"],
                      research_cfg["operator"], n_cases=1)
         from sqlalchemy.orm import Session
@@ -289,6 +297,7 @@ def main() -> int:
     zero_dice_cases: dict[str, list[str]] = {}
     peak_vram_by_case: dict[str, float] = {}
     n_fresh_inference = 0
+    seen_inputs: set[str] = set()
     t0 = time.monotonic()
 
     import nibabel as nib
@@ -320,7 +329,8 @@ def main() -> int:
                 continue
             print(f"[holdout] {case_id}: TS teacher 推理（GPU 锁）...")
             _, peak_vram = ts_teacher_inference(
-                image_path, teacher_dir, modality=resolve_modality(e)
+                image_path, teacher_dir, modality=resolve_modality(e),
+                seen=seen_inputs,
             )
             n_fresh_inference += 1
             if peak_vram is not None:

@@ -305,8 +305,6 @@ class TestResearchBudgetEnforced:
     def test_eval_budget_retry_same_input_not_double_counted(
         self, tmp_db, monkeypatch, tmp_path
     ) -> None:
-        from bodydonor.research_eval import ResearchBudgetError
-
         _write_cfg(tmp_path, max_cases=1)
         monkeypatch.setattr(
             "bodydonor.research_eval.RESEARCH_EVAL_PATH", tmp_path / "research_eval.yaml"
