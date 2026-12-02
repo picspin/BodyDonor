@@ -390,3 +390,63 @@ class TestGeometryWiringInConversion:
             sess.end_session()
         finally:
             srv2.shutdown()
+
+
+class TestSessionIntensityScaling:
+    """P1-3：会话物化须应用逐层 modality scaling 并保留合适数值类型。"""
+
+    def _scaled_materialize(self, chaos_mock, tmp_path, tag, stored, slope, intercept):
+        import copy
+
+        import nibabel as nib
+        import numpy as np
+
+        from bodydonor.institution_session import new_institution_session
+
+        base = chaos_mock["datasets"][:3]
+        datasets = []
+        for ds in base:
+            d = copy.deepcopy(ds)
+            rows, cols = int(d.Rows), int(d.Columns)
+            d.PixelData = np.full((rows, cols), stored, dtype=np.uint16).tobytes()
+            d.BitsAllocated = 16
+            d.BitsStored = 16
+            d.HighBit = 15
+            d.PixelRepresentation = 0
+            d.SamplesPerPixel = 1
+            d.PhotometricInterpretation = "MONOCHROME2"
+            d.RescaleSlope = slope
+            d.RescaleIntercept = intercept
+            datasets.append(d)
+        srv, base_url = _make_mock_server(datasets)
+        try:
+            sess = new_institution_session(
+                base_url=base_url,
+                tmp_root=tmp_path / f"inst-scale-{tag}",
+                limits=OnPremLimits(),
+            )
+            ref = SeriesRef(base_url, chaos_mock["study_uid"], chaos_mock["series_uid"])
+            sess.fetch_series(ref)
+            geom = sess.run_geometry_checks(chaos_mock["series_uid"])
+            assert geom is not None and geom["passed"] is True
+            nifti = sess.materialize_series_nifti(chaos_mock["series_uid"])
+            img = nib.load(str(nifti))
+            return np.asarray(img.dataobj), img.get_data_dtype()
+        finally:
+            srv.shutdown()
+
+    def test_rescale_applied_and_dtype_preserved(self, chaos_mock, tmp_path) -> None:
+        import numpy as np
+
+        # 评审探针：存值 1000、slope 0.5、intercept -1024 → -524（int16）
+        arr, dtype = self._scaled_materialize(chaos_mock, tmp_path, "a", 1000, 0.5, -1024)
+        assert set(np.unique(arr)) == {-524}
+        assert dtype == np.int16
+        # unsigned 超 int16：存值 60000、slope 1 → 60000（int32，不回绕）
+        arr, dtype = self._scaled_materialize(chaos_mock, tmp_path, "b", 60000, 1, 0)
+        assert set(np.unique(arr)) == {60000}
+        assert dtype == np.int32
+        # 小数：存值 1001、slope 0.5、intercept -1024 → -523.5（float32）
+        arr, dtype = self._scaled_materialize(chaos_mock, tmp_path, "c", 1001, 0.5, -1024)
+        assert set(np.unique(arr)) == {-523.5}
+        assert dtype == np.float32
