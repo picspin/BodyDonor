@@ -844,7 +844,23 @@ def review_image(series_id: str) -> Any:
 
     row = _series_row(series_id)
     if row is None or not row.storage_key:
-        raise HTTPException(status_code=404, detail="no image for series")
+        # P1-2 image route：会话来源 series 无 storage_key；会话存活时经会话契约读原影像。
+        try:
+            sess = _session_for(series_id)
+        except IngestError:
+            raise HTTPException(status_code=404, detail="no image for series") from None
+        if sess.ended:
+            raise HTTPException(status_code=404, detail="institution session expired")
+        try:
+            nifti_path = sess.materialize_series_nifti(series_id)
+            data = nifti_path.read_bytes()
+        except IngestError as e:
+            raise HTTPException(status_code=404, detail=str(e)) from None
+        return Response(
+            content=data,
+            media_type="application/gzip",
+            headers={"Content-Disposition": "inline"},
+        )
     st = _get_storage()
     try:
         data = st.load(row.storage_key)
