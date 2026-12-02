@@ -2,6 +2,8 @@
 
 断言规则被违反时测试失败（guard 失守 = 规则可被静默违反）。每条规则对应
 清单里的 D1–D6。
+
+follow-up（P2-8/P2-9）guard：清单 D20–D21 + 影子走查 scratch 隔离。
 """
 
 from __future__ import annotations
@@ -223,3 +225,41 @@ class TestThirdRoundGuards:
             src = (root / fname).read_text(encoding="utf-8")
             for name in names:
                 assert name in src, f"{fname} 缺 guard {name}"
+
+
+class TestShadowWalkthroughScratch:
+    """P2-9：影子走查剧本须显式 scratch 隔离（DB/data_dir/storage/tmp/QC）。"""
+
+    def test_shadow_doc_scratch_isolation(self) -> None:
+        doc = (
+            Path(__file__).resolve().parents[1]
+            / "docs"
+            / "shadow-walkthrough-script.md"
+        ).read_text(encoding="utf-8")
+        assert "BodyDonor-shadow-scratch" in doc
+        assert "sqlite:////home/gogvf/work/BodyDonor-shadow/bodydonor.db" in doc
+        assert "git checkout -- config/settings.yaml config/qc_thresholds.yaml" in doc
+        assert "只读" in doc  # 公开原始输入只读引用
+        assert "数据目录 `~/data/BodyDonor/`" not in doc
+
+
+class TestFollowupGuards:
+    """follow-up（P2-8/P2-9）：清单 D20–D21 + 各 guard 测试存在。"""
+
+    def test_checklist_tracks_followup_rules(self) -> None:
+        src = (
+            Path(__file__).resolve().parents[1]
+            / "docs"
+            / "diff-trigger-checklist.md"
+        ).read_text(encoding="utf-8")
+        assert "### D20." in src
+        assert "### D21." in src
+
+    def test_followup_guard_tests_exist(self) -> None:
+        root = Path(__file__).resolve().parents[1] / "tests"
+        assert "test_keep_server_preserves_tmpd_and_server" in (
+            root / "test_run_chain_keep_server.py"
+        ).read_text(encoding="utf-8")
+        assert "TestShadowWalkthroughScratch" in (
+            root / "test_v3_diff_trigger_guards.py"
+        ).read_text(encoding="utf-8")

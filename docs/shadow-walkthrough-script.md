@@ -11,13 +11,26 @@ submit-nni 的新 MaskVersion）；数据只用合成/公开
 环境前提（走查当天核对）：
 
 - worktree：`~/work/BodyDonor-shadow`，分支 `feat/m7-shadow-walkthrough-prep`。
-- 数据目录 `~/data/BodyDonor/`；DB 用 worktree 根的 `bodydonor.db` 副本
-  （schema 已升级到 alembic head `f8a3b9c2d1e4`；生产库
-  `~/data/BodyDonor/bodydonor.db` 只读不写）。
+- **scratch 设置（P2-9：走查写入与共享数据目录完全隔离）**：走查当天的全部
+  运行时写入（DB、storage、临时目录）只进 scratch，不碰 `~/data/BodyDonor/`。
+  准备步骤（走查当天、启动后端之前）：
+  1. 备份 worktree 的 `config/settings.yaml`（`cp config/settings.yaml /tmp/shadow-settings.yaml.bak`）。
+  2. 改 worktree 的 `config/settings.yaml`（worktree 本地文件，只影响本次走查）：
+     `data_dir: /home/gogvf/data/BodyDonor-shadow-scratch`
+     `database.url: sqlite:////home/gogvf/work/BodyDonor-shadow/bodydonor.db`
+     （worktree 根的 `bodydonor.db` 副本，schema 已升级到 alembic head
+     `f8a3b9c2d1e4`；生产库 `~/data/BodyDonor/bodydonor.db` 只读不写）。
+     storage 根 = `{data_dir}/storage`、临时目录 = `{data_dir}/tmp`，随 data_dir
+     自动进 scratch，无需另设。
+  3. QC 配置：决策回流写 worktree 的 `config/qc_thresholds.yaml`（`QC_THRESHOLDS_PATH`
+     随模块文件走 worktree，不碰主 checkout 的那份）；收尾用
+     `git checkout -- config/settings.yaml config/qc_thresholds.yaml` 一并还原。
+  4. 公开原始输入只读引用：四例源 NIfTI 在 `~/data/BodyDonor/downloads/` 下只读，
+     导入只读它们、像素写进 scratch storage；任何步骤不得写 `downloads/`。
 - 后端启动（先例 M5-BACKLOG-REPORT.md:53）——**必须 cd 进 worktree 并设
   PYTHONPATH**（实测 venv 的 bodydonor 指向主 checkout，DB url 相对 cwd，
   不设则以主 checkout 代码 + 主 checkout DB 启动）：
-  `cd ~/work/BodyDonor-shadow && PYTHONPATH=$PWD/src nohup ~/work/BodyDonor/.venv/bin/python -m uvicorn bodydonor.app:app --host 0.0.0.0 --port 8000 > ~/data/BodyDonor/tmp/walkthrough-uvicorn.log 2>&1 &`，
+  `cd ~/work/BodyDonor-shadow && PYTHONPATH=$PWD/src nohup ~/work/BodyDonor/.venv/bin/python -m uvicorn bodydonor.app:app --host 0.0.0.0 --port 8000 > ~/data/BodyDonor-shadow-scratch/tmp/walkthrough-uvicorn.log 2>&1 &`，
   健康检查 `GET /health`（src/bodydonor/app.py:131），并核对
   `python -c "import bodydonor; print(bodydonor.__file__)"` 输出本 worktree 路径。
 - 测试命令用 venv：`~/work/BodyDonor/.venv/bin/python`，PYTHONPATH 指本
@@ -49,7 +62,7 @@ case 存在性核实方法（走查当天复核一遍即可）：
 ### 第 0 步：准备（一次性）
 
 1. 启动后端（命令见上），`curl http://127.0.0.1:8000/health` 返回 ok。
-2. `bodydonor status` 确认 deployment_mode=on_prem、data_dir、storage backend。
+2. `bodydonor status` 确认 deployment_mode=on_prem、data_dir、storage backend——data_dir 须是 scratch（`~/data/BodyDonor-shadow-scratch`，不是 `~/data/BodyDonor`），DB 须是 worktree 副本。
 3. 开录屏（方案见 docs/shadow-walkthrough-recording.md）。
 
 ### 第 1 步：导入（ingest）
@@ -117,6 +130,8 @@ case 存在性核实方法（走查当天复核一遍即可）：
 
 - 跑 docs/shadow-walkthrough-checklist.md 全部打勾项。
 - 停录屏；归档录屏与会话索引（recording.md 命名规则）。
+- 还原 worktree 本地配置：`git checkout -- config/settings.yaml config/qc_thresholds.yaml`（走查改动不进版本库）。
+- 报告归档后删除 scratch 目录：`rm -rf ~/data/BodyDonor-shadow-scratch`。
 
 ## 待用户定（与终报未决清单一致）
 

@@ -183,3 +183,17 @@ ruff 可覆盖的静态模式进 `pyproject.toml [tool.ruff.lint]`（select 规�
 本轮 diff 教训中可静态匹配的：
 - D1 类方向错误、D4 几何构造、D5 区域语义均需领域判断，不进 ruff；
 - 静态可守的边界（未用变量/可疑比较）已由 `F`/`B` 覆盖，无新增项。
+
+## follow-up 新增（2026-12-02，PR #12，评审修复 follow-up，P2-8/P2-9）
+
+D1–D19 已随 PR #11 合入 main；D20/D21 为本 PR 新增。
+
+### D20. --keep-server 不得删服务数据（P2-8）
+- **diff 教训**：`run_chain.sh` 的 `cleanup()` 在 `KEEP_SERVER=1` 时不杀 uvicorn，但无条件 `rm -rf "$TMPD"`——服务还活着，临时 DB 和数据已被删。
+- **规则**：保活路径不得删工作目录；退出时输出工作目录位置与停止/清理指令；清理只发生在显式停止服务后（非保活分支）。
+- **guard**：`tests/test_run_chain_keep_server.py`。
+
+### D21. 走查文档须显式 scratch 隔离（P2-9）
+- **diff 教训**：影子走查剧本只隔离 DB（worktree 副本），仍指向共享 data 目录；默认 storage 在该目录下，导入/分割/修正都写进去。
+- **规则**：涉写的操作文档须显式 scratch 设置，同时隔离 DB、data_dir、storage、临时目录和 QC 配置；公开原始输入只读引用；收尾还原本地配置并删除 scratch。
+- **guard**：`tests/test_v3_diff_trigger_guards.py::TestShadowWalkthroughScratch`。
