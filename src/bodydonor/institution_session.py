@@ -467,10 +467,25 @@ class InstitutionSession:
             raise IngestError(f"series {series_uid} ingest 无实例（deid/读取失败）")
         inst = report.series[0].source_instances
         uid2ds = {str(d.SOPInstanceUID): d for d in (pydicom.dcmread(str(f)) for f in files)}
+        # P1-3：逐层应用 modality scaling（RescaleSlope/Intercept），不强制 int16。
+        from pydicom.pixels import apply_modality_lut
+
         slices = [
-            uid2ds[e["sop_instance_uid"]].pixel_array for e in inst["instances"]
+            apply_modality_lut(
+                uid2ds[e["sop_instance_uid"]].pixel_array,
+                uid2ds[e["sop_instance_uid"]],
+            )
+            for e in inst["instances"]
         ]
-        arr = np.stack(slices).astype(np.int16)
+        arr = np.stack([np.asarray(s, dtype=np.float64) for s in slices])
+        if np.all(arr == np.round(arr)):
+            arr_i = arr.astype(np.int64)
+            if arr_i.min() >= -32768 and arr_i.max() <= 32767:
+                arr = arr_i.astype(np.int16)
+            else:
+                arr = arr_i.astype(np.int32)
+        else:
+            arr = arr.astype(np.float32)
         arr_vol = np.transpose(arr, (1, 2, 0))  # (row, col, k) 体素布局
         expected = _expected_affine(inst)
         if expected is None:
