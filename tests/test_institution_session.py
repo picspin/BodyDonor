@@ -450,3 +450,49 @@ class TestSessionIntensityScaling:
         arr, dtype = self._scaled_materialize(chaos_mock, tmp_path, "c", 1001, 0.5, -1024)
         assert set(np.unique(arr)) == {-523.5}
         assert dtype == np.float32
+
+
+class TestSessionMultiSeries:
+    """P2-5：同一会话第二个序列不得用第一个序列的元数据。"""
+
+    def _two_series_session(self, chaos_mock, tmp_path):
+        import copy
+
+        from bodydonor.institution_session import new_institution_session
+
+        base = chaos_mock["datasets"]
+        ds_a = []
+        for ds in base[:3]:
+            d = copy.deepcopy(ds)
+            d.SeriesInstanceUID = "1.2.3.10"
+            ds_a.append(d)
+        ds_b = []
+        for ds in base[3:6]:
+            d = copy.deepcopy(ds)
+            d.SeriesInstanceUID = "1.2.3.20"
+            ds_b.append(d)
+        srv_a, base_a = _make_mock_server(ds_a)
+        srv_b, base_b = _make_mock_server(ds_b)
+        try:
+            sess = new_institution_session(
+                base_url=base_a, tmp_root=tmp_path / "inst-multi", limits=OnPremLimits()
+            )
+            ref_a = SeriesRef(base_a, chaos_mock["study_uid"], "1.2.3.10")
+            ref_b = SeriesRef(base_b, chaos_mock["study_uid"], "1.2.3.20")
+            sess.fetch_series(ref_a)
+            sess.fetch_series(ref_b)
+            return sess
+        finally:
+            srv_a.shutdown()
+            srv_b.shutdown()
+
+    def test_second_series_uses_own_metadata(self, chaos_mock, tmp_path) -> None:
+        import nibabel as nib
+
+        sess = self._two_series_session(chaos_mock, tmp_path)
+        for uid in ("1.2.3.10", "1.2.3.20"):
+            geom = sess.run_geometry_checks(uid)
+            assert geom is not None and geom["passed"] is True
+            nifti = sess.materialize_series_nifti(uid)
+            img = nib.load(str(nifti))
+            assert img.shape[2] == 3  # 各 3 层，不串层
