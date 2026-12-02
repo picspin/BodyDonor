@@ -983,6 +983,61 @@ class TestSubmitNniLabelContract:
         assert r.status_code == 422
         assert "deletion" in r.json()["detail"].lower()
 
+    def test_storage_path_unchanged_except_reviewed_key(
+        self, committed_series
+    ) -> None:
+        """P2-6 差分：storage 路径除 reviewed key 版本化 + 新增 sha256 外，其余行为一字不改。"""
+        import hashlib
+        import re
+
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img)  # 16 体素 (0:4,0:4,z=10)
+        with client() as c:
+            r = c.post(
+                f"/review/{sid}/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {
+                            "type": "point",
+                            "x": 2,
+                            "y": 2,
+                            "z": 10,
+                            "include": True,
+                            "class": "label-1",
+                        }
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "sess-diff",
+                    "baselineTeacherVersion": None,
+                },
+            )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        # 合并 mask 与版本号：与修复前一致
+        assert body["source"] == "nninteractive_guided"
+        assert body["n_corrected_voxels"] == 16
+        assert body["version"] == 1
+        assert body["key"].endswith("mask_v1.nii.gz")
+        lc = body["provenance"]["labelContract"]
+        assert lc["domain"] == "baseline_fg ∪ correction_fg"
+        assert lc["deletionIntent"] == "empty"
+        assert lc["counts"]["replace"] == 16
+        # 已审核掩码内容：与修复前一致
+        reviewed = nib.load(str(storage.root / lc["reviewedMaskKey"]))
+        arr = np.asarray(reviewed.dataobj)
+        assert set(np.unique(arr)) == {0, 1}
+        assert int((arr[0:4, 0:4, 10] == 1).sum()) == 16
+        assert int((arr[5:15, 5:15, 5:15] == 1).sum()) == 0
+        # 唯一允许的差分：key 版本化 + 新增 sha256
+        assert re.search(r"reviewed_mask_mv-[0-9a-f]{8}\.nii\.gz$", lc["reviewedMaskKey"])
+        sha = lc.get("reviewedMaskSha256")
+        assert sha is not None
+        assert sha == hashlib.sha256(
+            (storage.root / lc["reviewedMaskKey"]).read_bytes()
+        ).hexdigest()
+
 
 class TestSubmitNniMergeDiff:
     """Item 2b：差分测试——同一输入走旧 merge 与新 merge，输出逐体素一致。
