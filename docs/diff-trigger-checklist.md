@@ -135,6 +135,48 @@ ruff 可覆盖的静态模式进 `pyproject.toml [tool.ruff.lint]`（select 规�
 - **guard**：`tests/test_wiring_nits_e.py` 三入口 DB 行断言（经新连接
   回读；事务模式错了即 0 行红）。
 
+## 第三轮新增（2026-12-02，PR #11 评审修复轮）
+
+### D12. 几何约定自洽假阳性（P1-1）
+- **diff 教训**：`geometry_check._expected_affine` 方向列三全负（`diag(-1,-1,-1)`）而 origin 列是 (-x,-y,+z)（`diag(-1,-1,1)` 形态），自相矛盾；正确转换在斜向 IOP 下被三项校验全部拒收，错误约定直构的产物反而全过（自洽假阳性）。另两处：`_expected_pixel_axis` 用 RAS 步进向量直接投影 LPS IPP；层间步进 `dot(d, normal_ras)` 用 LPS d 与 RAS normal 混点积。
+- **规则**：几何转换与校验不得同源自证；新几何约定须用独立坐标参考交叉验证（非方形/非等间距/斜向样本），且须有"错误约定被拒收"的阴性对照。
+- **guard**：`tests/test_geometry_check.py::TestDicomToRasConvention`。
+
+### D13. 会话临时目录不得承载已提交产物（P1-2）
+- **diff 教训**：submit-nni 把 MaskVersion 文件写在会话临时目录，`end_session` 整树删除；DB 仍有 2 个 MaskVersion，文件均不存在；`review_mask` 因绝对 key 报 ValueError。
+- **规则**：已提交的修正结果（合并 mask、审核区域、sidecar）须落持久存储、写有效相对 key；`end_session` 只删原影像、转换影像及临时草稿；DB 行不得悬空。
+- **guard**：`tests/test_review_api.py::TestSessionSubmitPersistence`。
+
+### D14. 强度缩放不得丢弃（P1-3）
+- **diff 教训**：会话物化直接 `.astype(np.int16)`，忽略 RescaleSlope/Intercept（存值 1000、slope 0.5、intercept -1024 应得 -524，实得 1000），unsigned 超 int16 值回绕。
+- **规则**：DICOM→NIfTI 须逐层应用 modality scaling，数值类型按缩放后取值选（整数 int16/int32、小数 float32）；校验须读缩放后的实际物化产物。
+- **guard**：`tests/test_institution_session.py::TestSessionIntensityScaling`。
+
+### D15. 测试不得写真实路径（P1-4）
+- **diff 教训**：distill 测试调 `main()`，实测记录写到真实路径 `~/data/BodyDonor/nnUNet_raw/distill_teacher_inference.json`（每次跑都覆盖）。
+- **规则**：脚本/入口的输出路径须可注入（CLI 参数或显式参数）；测试断言全部写入在 tmp 内，且真实路径字节不变；不通过改 HOME 隐藏问题。
+- **guard**：`tests/test_wiring_nits_e.py::test_distill_main_loop_persists_run_record`。
+
+### D16. 多序列须按 series 精确选择（P2-5）
+- **diff 教训**：`run_geometry_checks` / `materialize_series_nifti` 用 `pixel_dir`=整个像素目录 + `report.series[0]`；第二序列查第一序列的 SOP UID → KeyError。
+- **规则**：扫描须限定目标 series 目录，报告条目须按 series_uid 精确选择；不得用 `report.series[0]` 默认首条。
+- **guard**：`tests/test_institution_session.py::TestSessionMultiSeries`。
+
+### D17. 审核产物须按版本唯一键持久化（P2-6）
+- **diff 教训**：不同 MaskVersion 共享 `reviewed_mask.nii.gz` 固定路径，第二次提交覆盖旧版本引用的文件字节。
+- **规则**：审核区域及删除意图按 MaskVersion 唯一键持久化并保留哈希，历史版本不可覆盖；版本化 key 变更须有差分测试（除 key/哈希外其余行为一致）。
+- **guard**：`tests/test_review_api.py::TestSessionSubmitPersistence::test_reviewed_mask_versioned_keys` + `TestSubmitNniLabelContract::test_storage_path_unchanged_except_reviewed_key`。
+
+### D18. 研究预算须三入口统一（P2-7）
+- **diff 教训**：eval 与 coldstart 只加载配置和写审计，未调用 `check_research_budget`；max_cases=1 的探针仍执行两个独立输入。
+- **规则**：新增直调推理入口须接 `check_research_budget`；批次共享一个 seen 集；拒绝在推理前（check 在 log/DB/推理之前）；重试同一输入不重复计。
+- **guard**：`tests/test_wiring_nits_e.py::TestResearchBudgetEnforced`。
+
+### D19. 影像读路径须与写路径同分流（P1-2 image route）
+- **diff 教训**：`review_image` 对 `storage_key` 为空的会话 series 直接 404，会话存活也读不到原影像。
+- **规则**：读原影像的路径须与 submit-nni 同款会话分流（会话存活经会话契约读，过期/不存在才 404 且报错明确）；不得只判 `storage_key` 为空就 404。
+- **guard**：`tests/test_review_api.py::TestSessionSubmitPersistence::test_session_image_route_alive`。
+
 ## ruff 层（静态可覆盖）
 
 `pyproject.toml [tool.ruff.lint]` select 已含 `B`（bugbear）与 `SIM`；

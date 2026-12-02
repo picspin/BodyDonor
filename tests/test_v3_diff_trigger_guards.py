@@ -187,3 +187,39 @@ class TestSecondRoundGuards:
         assert "test_ts_teacher_inference_persists_run_record" in src
         assert "test_ts_teacher_mask_persists_run_record" in src
         assert "test_distill_main_loop_persists_run_record" in src
+
+
+class TestThirdRoundGuards:
+    """第三轮（PR #11 评审修复轮）：清单 D12–D19 + 各 guard 测试存在。"""
+
+    def test_checklist_tracks_third_round_rules(self) -> None:
+        src = CHECKLIST.read_text(
+            encoding="utf-8"
+        )
+        for n in range(12, 20):
+            assert f"### D{n}." in src, f"清单缺 D{n}"
+        assert "第三轮新增" in src
+
+    def test_third_round_guard_tests_exist(self) -> None:
+        root = Path(__file__).resolve().parents[1] / "tests"
+        checks = {
+            "test_geometry_check.py": ["TestDicomToRasConvention"],
+            "test_review_api.py": [
+                "TestSessionSubmitPersistence",
+                "test_reviewed_mask_versioned_keys",
+                "test_storage_path_unchanged_except_reviewed_key",
+                "test_session_image_route_alive",
+            ],
+            "test_institution_session.py": [
+                "TestSessionIntensityScaling",
+                "TestSessionMultiSeries",
+            ],
+            "test_wiring_nits_e.py": [
+                "test_distill_main_loop_persists_run_record",
+                "TestResearchBudgetEnforced",
+            ],
+        }
+        for fname, names in checks.items():
+            src = (root / fname).read_text(encoding="utf-8")
+            for name in names:
+                assert name in src, f"{fname} 缺 guard {name}"
