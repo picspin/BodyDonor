@@ -1809,3 +1809,27 @@ class TestSessionSubmitPersistence:
         sha2 = body2["provenance"]["labelContract"].get("reviewedMaskSha256")
         assert sha2 is not None
         assert sha2 == hashlib.sha256(st.load(key2)).hexdigest()
+
+    def test_session_image_route_alive(
+        self, chaos_mock, tmp_path, isolate_db_url, monkeypatch
+    ) -> None:
+        """P1-2 image route：会话存活时影像路由返回原影像，会话结束后 404 且报错明确。"""
+        series_uid, sess, img, _corr_dir, _body = _session_submit_once(
+            chaos_mock, tmp_path, isolate_db_url, monkeypatch
+        )
+        with client() as c:
+            r = c.get(f"/review/{series_uid}/image.nii.gz")
+        assert r.status_code == 200, r.text
+        assert len(r.content) > 0
+        img_path = tmp_path / "got.nii.gz"
+        img_path.write_bytes(r.content)
+        got = nib.load(str(img_path))
+        assert got.shape == img.shape
+        assert np.allclose(np.asarray(got.dataobj), np.asarray(img.dataobj))
+        assert np.allclose(got.affine, img.affine)
+
+        sess.end_session()
+        with client() as c:
+            r2 = c.get(f"/review/{series_uid}/image.nii.gz")
+        assert r2.status_code == 404
+        assert "expired" in r2.json()["detail"]
