@@ -8,7 +8,9 @@
 | DICOM 文件夹或 zip | 自动按 SeriesInstanceUID 拆分为多个 Series |
 | 多序列批量（文件夹树或 zip） | 递归扫描，每个 Series 独立成一条记录 |
 
-不做（v1.1 Ingest 插件）：文件夹监听、Orthanc DICOMweb、PACS C-FIND。
+不做（v1.1 Ingest 插件）：文件夹监听、PACS C-FIND；Orthanc DICOMweb 已于 M7
+Item 3a/3b 经 DICOMweb 拉取客户端支持（DicomwebRef 第四种输入，
+session_pixels/institution_session 会话层，设计稿 §1.2/§1.6）。
 
 流程（proposal §6 第 1–2 阶段）：
 De-ID 与像素烧录检测（第一步）→ 读取（文件夹/zip/NIfTI 分派）→ 按 SeriesInstanceUID
@@ -39,6 +41,25 @@ NIFTI_SUFFIXES = {".nii", ".gz"}  # .nii 与 .nii.gz（.gz 仅在 .nii.gz 时由
 NIFTI_NAME_SUFFIXES = (".nii", ".nii.gz")
 DICOM_SUFFIXES = {".dcm", ".dicom", ""}
 ZIP_SUFFIXES = {".zip"}
+
+
+@dataclass(frozen=True)
+class DicomwebRef:
+    """DICOMweb 拉取引用（M7 Item 3a，设计稿 §1.2）：ingest() 的第四种输入。
+
+    拉取 → 会话临时目录 → 调现有 ingest()（下游全部复用）。持有者负责
+    临时目录生命周期（session_pixels.DicomwebSession）。
+    """
+
+    base_url: str
+    study_uid: str
+    series_uid: str
+    pixel_dir: Path | None = None  # 会话临时目录（显式参数，nit c：注入路径退役）
+
+
+def _is_dicomweb_ref(x: Any) -> bool:
+    """input_kind='dicomweb' 分支判定。"""
+    return isinstance(x, DicomwebRef)
 
 # zip 流式解压临时目录（M1-fix：原生盘，不落 /tmp 内存盘；可 env 覆盖）
 ZIP_TMP_DIR_ENV = "BODYDONOR_ZIP_TMP_DIR"
@@ -166,22 +187,57 @@ def _looks_like_dicom(path: Path) -> bool:
         return False
 
 
+def _deployed_settings():  # noqa: ANN201 — Settings（避免循环 import）
+    """部署方配置（load_settings 默认路径；测试可 monkeypatch）。
+
+    dicomweb 分支的 allowlist 校验读这里——直接调 ingest(DicomwebRef) 受
+    部署方 config/settings.yaml 清单约束（nit-b：不回退硬编码默认清单）。
+    """
+    from .config import load_settings
+
+    return load_settings()
+
+
 def ingest(
-    path_or_stream: Path | BinaryIO | bytes,
+    path_or_stream: Path | BinaryIO | bytes | DicomwebRef,
     limits: ExtractLimits | None = None,
     source_name: str = "",
     recursive: bool = True,
     modality: str | None = None,
 ) -> ImportReport:
-    """Import Bundle 单一入口：三种输入 -> ImportReport（含 [SeriesRecord]）。
+    """Import Bundle 单一入口：四种输入 -> ImportReport（含 [SeriesRecord]）。
 
     - Path 指向 NIfTI 文件 / DICOM 文件夹 / zip（自动分派）
     - BinaryIO/bytes 视为 zip 流（API 上传通道）
+    - DicomwebRef：DICOMweb 拉取引用（会话临时目录内 DICOM 已落盘；M7 Item 3a）
     - recursive：文件夹树递归扫描（多序列批量）
     - modality：NIfTI 输入必填（NIfTI 头无模态信息，不默认按 CT——S3F）；
       DICOM 路径以头内 Modality 为准，忽略本参数
     """
     limits = limits or ExtractLimits()
+    if _is_dicomweb_ref(path_or_stream):
+        ref = path_or_stream
+        # 3b 生产接线：dicomweb 分支接 on_prem.ingest allowlist（清单外值在
+        # 生产路径上被拒绝，非仅裸函数校验）。nit-b：直接调用（limits=None 或
+        # 普通 ExtractLimits）也按部署方 config/settings.yaml 清单校验——
+        # 不回退硬编码默认清单（部署方 restrictive 清单须在直接路径上强制，
+        # 与会话路径同一强制口径）。
+        from .config import OnPremLimits
+        from .session_pixels import check_ingest_allowed
+
+        on_prem = limits if isinstance(limits, OnPremLimits) else None
+        if on_prem is None:
+            on_prem = _deployed_settings().limits.on_prem
+        check_ingest_allowed("dicomweb", on_prem)
+        pixel_root = ref.pixel_dir
+        if pixel_root is None:
+            raise IngestError(
+                f"DicomwebRef {ref.series_uid} 无会话临时目录"
+                "（须经 session_pixels.DicomwebSession 拉取后再 ingest）"
+            )
+        report = _ingest_folder(Path(pixel_root), limits, recursive=True)
+        report.input_kind = "dicomweb"
+        return report
     if isinstance(path_or_stream, (str, bytes)) and not isinstance(path_or_stream, Path):
         data = path_or_stream if isinstance(path_or_stream, bytes) else path_or_stream.read()
         return _ingest_zip_stream(
@@ -335,6 +391,48 @@ def _ingest_folder(
     return report
 
 
+def _geometry_sorted_items(items: list[tuple[Path, Any]]) -> list[tuple[Path, Any]]:
+    """预览切片选取用的几何排序（法向投影降序，与 _sort_by_normal_descending
+    同一 DICOM 帧序惯例）。
+
+    现状预览取 items[0] = 文件名排序首个；文件夹导入与 dicomweb 导入落盘
+    文件名不同（sliceNNNN.dcm vs SOP-UID.dcm），两路预览切片会取到不同层
+    （nit f：实测同一 series 两路 hu_range 失配）。缺 IPP/IOP 异常保持原序
+    （尽力排序，不拒收）。
+    """
+    import numpy as _np
+
+    def ipp(pair: tuple[Path, Any]) -> list[float] | None:
+        v = getattr(pair[1], "ImagePositionPatient", None)
+        iop = getattr(pair[1], "ImageOrientationPatient", None)
+        if v is None or iop is None or len(v) != 3 or len(iop) != 6:
+            return None
+        return [float(x) for x in v], [float(x) for x in iop]
+
+    pairs = [ipp(it) for it in items]
+    if not all(p is not None for p in pairs):
+        return items
+    iop0 = _np.asarray(pairs[0][1], dtype=float)  # type: ignore[index]
+    normal = _np.cross(iop0[0:3], iop0[3:6])
+    if not _np.any(normal):
+        return items
+    try:
+        return sorted(
+            items,
+            key=lambda it: float(
+                _np.dot(
+                    _np.asarray(
+                        [float(x) for x in it[1].ImagePositionPatient], dtype=float
+                    ),
+                    normal,
+                )
+            ),
+            reverse=True,
+        )
+    except TypeError:
+        return items
+
+
 def _build_dicom_series(
     uid: str,
     items: list[tuple[Path, Any]],
@@ -392,10 +490,11 @@ def _build_dicom_series(
             else:
                 orientation = "oblique"
 
-    # HU 范围：读首个含像素的文件
+    # HU 范围 + 单切片预览：几何排序首个（nit f——与 dicomweb 路径同一层，
+    # 不按文件名排序：两路落盘文件名不同会取到不同层）
     hu_range = None
     pixel_img = None
-    for _, ds in items:
+    for _, ds in _geometry_sorted_items(items):
         if getattr(ds, "pixel_array", None) is None:
             continue
         try:
@@ -752,6 +851,7 @@ __all__ = [
     "ImportReport",
     "IngestError",
     "SeriesRecord",
+    "DicomwebRef",
     "ingest",
     "apply_series_rules",
     "candidate_by_id",

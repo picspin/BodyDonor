@@ -35,11 +35,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from .interaction_metrics import consumable_convergence_steps
+
 # 规则名（config/qc_thresholds.yaml rules.* 同名）
 RULE_INTERACTION_CONVERGENCE = "interaction_convergence"
 RULE_INTERACTION_ABANDONMENT = "interaction_abandonment"
 
-# provenance.interactionMetrics 条目的字段（M6-a JSON 结构，只读这些）
+# provenance.interactionMetrics 条目的字段（M6-a JSON 结构，只读这些；
+# metricsVersion 是 M7-INSTITUTION §4.1.1 新增的口径版本标记）
 METRIC_FIELDS = (
     "numPrompts",
     "convergenceSteps",
@@ -47,6 +50,7 @@ METRIC_FIELDS = (
     "finalLocalDice",
     "teacherReliability",
     "abandonedAttempts",
+    "metricsVersion",
 )
 
 
@@ -98,6 +102,11 @@ def rule_interaction_convergence(
       无独立校准依据（教师伪真值不可靠），不看；abandonedAttempts 维度归
       interaction_abandonment 规则（全类同判据），本规则不重复查。
     - finalLocalDice 不进判据，只进 detail（辅助信息）。
+
+    收敛步数经 consumable_convergence_steps 消费（M7-INSTITUTION §4.1.1）：
+    仅 metricsVersion==2（1−Dice 口径）的条目可信；历史 v1 落库条目（无
+    metricsVersion 键，收敛判定方向反）的 convergenceSteps 按缺失处理（0），
+    不被 v2 判定直接消费。
     """
     n_max = int(cfg.get("n_max_prompts", 15))
     k_max = int(cfg.get("k_max_steps", 6))
@@ -109,9 +118,7 @@ def rule_interaction_convergence(
         if not isinstance(entry, dict):
             continue
         num_prompts = _int_field(entry, "numPrompts")
-        conv_steps = entry.get("convergenceSteps")
-        is_int = isinstance(conv_steps, int) and not isinstance(conv_steps, bool)
-        steps = conv_steps if is_int else 0
+        steps = consumable_convergence_steps(entry) or 0
         high_risk = is_high_risk(cls, entry, high_risk_classes)
         hit = num_prompts > n_max or (not high_risk and steps > k_max)
         if hit:

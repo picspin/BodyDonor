@@ -286,6 +286,37 @@ def license_usage() -> None:
         )
     console.print(table)
 
+    # M7 §12：research_eval 节（与 GET /license/usage 对齐）——只读，不拦
+    from .research_eval import RESEARCH_EVAL_PATH, load_research_eval
+
+    try:
+        research_cfg = load_research_eval(RESEARCH_EVAL_PATH)
+    except Exception:  # noqa: BLE001 — 配置缺失/损坏时显示 disabled
+        research_cfg = {"enabled": False}
+    if research_cfg.get("enabled"):
+        from sqlalchemy import select as _select
+
+        from .models import ResearchEvalRun
+
+        engine2 = db._engine(settings.database.url)
+        try:
+            with engine2.connect() as conn2:
+                s2 = Session(conn2)
+                n_runs = len(
+                    s2.execute(_select(ResearchEvalRun.research_run_id)).all()
+                )
+                s2.close()
+        finally:
+            engine2.dispose()
+        console.print(
+            f"research_eval：enabled（dataset={research_cfg['dataset_name']}，"
+            f"operator={research_cfg['operator']}，budget_mode="
+            f"{research_cfg['budget_mode']}，max_cases={research_cfg['max_cases']}，"
+            f"expires_at={research_cfg['expires_at']}，runs_recorded={n_runs}）"
+        )
+    else:
+        console.print("research_eval：disabled（默认关；见 config/research_eval.yaml）")
+
 
 # ---------------------------------------------------------------------------
 # bodydonor ontology

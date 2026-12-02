@@ -39,6 +39,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--limit", type=int, default=0, help="只跑前 N 个缺 mask 的 case")
     ap.add_argument("--dry-run", action="store_true", help="只列出缺 mask 的 case")
+    ap.add_argument(
+        "--summary-out",
+        type=Path,
+        default=None,
+        help="实测记录 JSON 落处"
+        "（默认 ~/data/BodyDonor/nnUNet_raw/distill_teacher_inference.json）",
+    )
     args = ap.parse_args()
 
     settings = load_settings()
@@ -59,7 +66,17 @@ def main() -> int:
         return 0
 
     from bodydonor.gpu_lock import acquire
+    from bodydonor.research_eval import (
+        load_research_eval,
+        log_run_line,
+        record_research_run,
+    )
     from bodydonor.segmentation import resolve_modality, run_total
+
+    # M7 §12：研究入口运行配置校验 + 预算预检（独立输入数口径；默认关时行为不变）。
+    # nit-e：审计落 DB（ResearchEvalRun）+ 结构化日志行双写（log_run_line 保留）。
+    research_cfg = load_research_eval()
+    seen_inputs: set[str] = set()
 
     results = []
     failures: list[dict] = []
@@ -67,6 +84,28 @@ def main() -> int:
     for i, c in enumerate(missing, start=1):
         c.teacher_out.mkdir(parents=True, exist_ok=True)
         job_id = f"distill-teacher-{c.case_id[:20]}"
+        if research_cfg.get("enabled"):
+            from bodydonor.research_eval import check_research_budget
+
+            check_research_budget(research_cfg, seen_inputs, str(c.image_path))
+            log_run_line("distill", job_id, research_cfg["dataset_name"],
+                         research_cfg["operator"], n_cases=len(missing))
+            from sqlalchemy.orm import Session
+
+            from bodydonor import db
+
+            engine = db._engine(settings.database.url)
+            try:
+                with engine.connect() as conn:
+                    sess = Session(conn)
+                    try:
+                        record_research_run(sess, research_cfg, entry_source="distill",
+                                            run_id=job_id, input_key=str(c.image_path))
+                        sess.commit()
+                    finally:
+                        sess.close()
+            finally:
+                engine.dispose()
         lock = acquire(
             settings.resolved_data_dir / ".gpu.lock",
             reason="batch", task="total", job_id=job_id, wait=3600,
@@ -122,7 +161,9 @@ def main() -> int:
         ),
         "results": results,
     }
-    out = Path.home() / "data/BodyDonor/nnUNet_raw/distill_teacher_inference.json"
+    out = args.summary_out or (
+        Path.home() / "data/BodyDonor/nnUNet_raw/distill_teacher_inference.json"
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "results"},

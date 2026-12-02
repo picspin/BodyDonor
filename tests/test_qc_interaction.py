@@ -29,7 +29,12 @@ def _entry(
     reliability: str = "high",
     abandoned: int = 0,
 ) -> dict:
-    """合成 interactionMetrics 条目（M6-a JSON 结构）。"""
+    """合成 interactionMetrics 条目（M6-a JSON 结构 + metricsVersion=2 当前口径）。
+
+    metricsVersion=2（M7-INSTITUTION §4.1.1）：规则只消费 v2 口径
+    （1−Dice 收敛判定）的收敛步数；历史 v1 落库条目（无版本键）的步数按
+    缺失处理——v1 形态用例见 test_old_data_* 系列。
+    """
     return {
         "numPrompts": num_prompts,
         "convergenceSteps": convergence_steps,
@@ -37,6 +42,7 @@ def _entry(
         "finalLocalDice": final_local_dice,
         "teacherReliability": reliability,
         "abandonedAttempts": abandoned,
+        "metricsVersion": 2,
     }
 
 
@@ -132,15 +138,21 @@ class TestRuleInteractionConvergence:
         assert detail["flagged_classes"] == ["kidney_left"]
 
     def test_old_data_missing_reliability_falls_back_to_normal(self) -> None:
-        """旧数据无 teacherReliability：按普通类判（不猜风险）。"""
-        entry = _entry(num_prompts=1, convergence_steps=99)
+        """旧数据无 teacherReliability：按普通类判（不猜风险）。
+
+        v1 历史形态（无 metricsVersion 键）+ numPrompts=16 越界触发 flag
+        （convergenceSteps 经守卫按缺失处理，不再作判据——
+        M7-INSTITUTION §4.1.1）。"""
+        entry = _entry(num_prompts=16, convergence_steps=99)
         entry.pop("teacherReliability")
         flagged, _score, _detail = rule_interaction_convergence({"liver": entry}, _cfg())
-        assert flagged  # 普通类：convergenceSteps 越界 flag
+        assert flagged  # 普通类：numPrompts 越界 flag
 
     def test_old_data_prostate_key_falls_back_to_high_risk(self) -> None:
         """旧数据无 teacherReliability + 显式名单：prostate 兜底高风险
-        （不看 convergenceSteps——deep-review W1 修复的可达路径）。"""
+        （不看 convergenceSteps——deep-review W1 修复的可达路径）。
+        v1 历史形态（无 metricsVersion 键）：步数经守卫按缺失处理，
+        numPrompts 在界内 → 不 flag。"""
         entry = _entry(num_prompts=1, convergence_steps=99)
         entry.pop("teacherReliability")
         flagged, _score, detail = rule_interaction_convergence(

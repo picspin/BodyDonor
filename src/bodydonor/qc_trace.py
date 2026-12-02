@@ -231,6 +231,52 @@ def record_gate_trace(
     )
 
 
+def record_geometry_trace(
+    *,
+    series_id: str,
+    mask_version_id: str,
+    results: dict[str, Any],
+    modality: str | None = None,
+    case_id: str | None = None,
+) -> DecisionTrace:
+    """构造 geometry_check 阶段 trace（M7 §1.4 第 4 条：几何校验写入 DecisionTrace）。
+
+    results：{校验名: GeomCheckResult}（geometry_check 三项校验的结果）。
+    - rules_triggered：通过的校验名（通过即触发放行）；
+    - skip_reason：拒收项 "校验名: 首条拒收原因" "; " 拼接（§1.4：拒收进
+      skip_reason）；全部通过 → None；
+    - process_signals：逐项 passed/reasons 明细 + determinant（对应校验有值时）。
+    与 qc_scoring/gate_decision 两阶段并列的独立 pipeline_stage 取值；gate_decision/
+    human_outcome 尚未发生 → null（不造假）。
+    """
+    passed_names = [name for name, r in results.items() if r.passed]
+    skips: list[str] = []
+    details: dict[str, Any] = {}
+    for name, r in results.items():
+        entry: dict[str, Any] = {"passed": r.passed, "reasons": list(r.reasons)}
+        det = r.details.get("determinant")
+        if det is not None:
+            entry["determinant"] = det
+        details[name] = entry
+        if not r.passed:
+            reason = str(r.reasons[0]) if r.reasons else "拒收（无原因明细）"
+            skips.append(f"{name}: {reason}")
+    return DecisionTrace(
+        case_id=case_id,
+        series_id=series_id,
+        mask_version_id=mask_version_id,
+        pipeline_stage="geometry_check",
+        input_refs={"mask_version_id": mask_version_id},
+        process_signals={"checks": details},
+        rules_triggered=passed_names,
+        gate_decision=None,
+        human_outcome=None,
+        calibration=None,
+        modality=modality,
+        skip_reason="; ".join(skips) or None,
+    )
+
+
 def update_human_outcome(
     trace: DecisionTrace,
     decision: str,
@@ -258,6 +304,7 @@ def update_human_outcome(
 
 __all__ = [
     "record_gate_trace",
+    "record_geometry_trace",
     "record_qc_trace",
     "snapshot_calibration",
     "update_human_outcome",

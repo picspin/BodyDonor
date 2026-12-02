@@ -335,3 +335,27 @@ class UsageLedger(Base):
     period: Mapped[str] = mapped_column(String(7), nullable=False)  # '2026' 或 '2026-11'
     case_id: Mapped[str] = mapped_column(String(64), nullable=False)
     processed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class ResearchEvalRun(Base):
+    """研究评估运行审计（M7 §12，run 维度，独立于 UsageLedger）。
+
+    run 粒度 append-only：一次直调 run_total 的入口（ingest/eval/coldstart/distill）
+    一条记录；重试、多序列、多轮评估各记一条，不去重、不按月/年滚动统计。
+    不写 UsageLedger、不消耗导入额度（budget_mode=independent）。
+    """
+
+    __tablename__ = "research_eval_runs"
+    __table_args__ = (
+        Index("ix_research_eval_runs_run_id", "run_id"),
+        Index("ix_research_eval_runs_entry_source", "entry_source"),
+    )
+
+    research_run_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    entry_source: Mapped[str] = mapped_column(String(16), nullable=False)
+    run_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    purpose: Mapped[str] = mapped_column(String(255), nullable=False)
+    dataset_name: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    operator: Mapped[str] = mapped_column(String(128), nullable=False)
+    input_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

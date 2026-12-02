@@ -25,7 +25,9 @@ class CloudDemoLimits(BaseModel):
 
 class OnPremLimits(BaseModel):
     max_upload_mb: int | None = None
-    ingest: list[str] = Field(default_factory=lambda: ["upload", "folder_import"])
+    ingest: list[str] = Field(
+        default_factory=lambda: ["upload", "folder_import", "dicomweb", "orthanc"]
+    )
 
 
 class Limits(BaseModel):

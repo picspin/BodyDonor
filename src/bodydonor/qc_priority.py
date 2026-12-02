@@ -15,7 +15,10 @@ batch_size 名建 ReviewTask：
   （teacherReliability=low，prostate + 39 低频名单）只用 numPrompts 一项
   （convergenceSteps 对高风险类无独立校准依据，M6-b 同口径）。case 级取
   各类最大值。N_max/K_max 读 M6-b config 的 interaction_convergence 阈值
-  （n_max_prompts / k_max_steps），不硬编码。
+  （n_max_prompts / k_max_steps），不硬编码。收敛步数只消费
+  metricsVersion==2（1−Dice 口径，M7-INSTITUTION §4.1.1）的条目；历史 v1
+  落库条目（无 metricsVersion 键，判定方向反）的步数按缺失处理（0），
+  跨版本比较须声明版本差。
 - w2 abandonment（源自 interactionMetrics）：任一类 abandonedAttempts>=1
   则 1，否则 0——与 M6-b interaction_abandonment 判据一致（高 flag：放弃
   一次即记信号）。不用"总放弃次数/min_abandonments"变体：min_abandonments=1
@@ -71,7 +74,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .interaction_metrics import MIN_PER_CLASS, load_teacher_eval
+from .interaction_metrics import MIN_PER_CLASS, consumable_convergence_steps, load_teacher_eval
 from .qc import SamplingPlan
 
 # QCReport.rule_scores 里的规则名（qc.py 同名常量；字符串复制避免循环导入）
@@ -143,6 +146,11 @@ def component_convergence(
     高风险类（teacherReliability=low）只用 numPrompts 一项（M6-b 同口径：
     convergenceSteps 对高风险类无独立校准依据）。case 级 = 各类最大值。
     N_max=n_max_prompts、K_max=k_max_steps 读 M6-b config。
+
+    收敛步数经 consumable_convergence_steps 消费（M7-INSTITUTION §4.1.1）：
+    仅 metricsVersion==2（1−Dice 口径）的条目可信；历史 v1 落库条目（无
+    metricsVersion 键，收敛判定方向反）的步数按缺失处理（0），不与 v2 口径
+    混算（跨版本比较须声明版本差）。
     """
     if not interaction_metrics:
         return None
@@ -158,8 +166,7 @@ def component_convergence(
         if entry.get("teacherReliability") == "low":
             per_class = min(num_prompts / n_max, 1.0) if n_max > 0 else 1.0
         else:
-            steps = entry.get("convergenceSteps")
-            steps = steps if isinstance(steps, int) and not isinstance(steps, bool) else 0
+            steps = consumable_convergence_steps(entry) or 0
             # n_max/k_max <=0（config 异常）→ 该项饱和到 1.0（不抛 ZeroDivisionError）
             prompts_term = min(num_prompts / n_max, 1.0) if n_max > 0 else 1.0
             steps_term = min(steps / k_max, 1.0) if k_max > 0 else 1.0

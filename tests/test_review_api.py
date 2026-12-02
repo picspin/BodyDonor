@@ -2,18 +2,98 @@
 
 from __future__ import annotations
 
+import json
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import nibabel as nib
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from hypothesis import HealthCheck
+from hypothesis import given as _hyp_given
+from hypothesis import settings as _hyp_settings
+from hypothesis import strategies as _hyp_st
 from tests.factories import make_nifti
 
 from bodydonor.app import app
 from bodydonor.pipeline import commit, scan
 from bodydonor.storage import LocalFsStorage
+
+
+def _write_correction(  # noqa: ANN001
+    storage, key, img, target_label=1, voxels=((0, 4, 0, 4, 10),)
+) -> str:
+    """在 storage 写 nninteractive-correction/ 产物（二值修正 mask + sidecar）。"""
+    import json as _json
+
+    series_dir = "/".join(key.split("/")[:2])
+    corr_arr = np.zeros(img.shape, dtype=np.uint8)
+    for x0, x1, y0, y1, z in voxels:
+        corr_arr[x0:x1, y0:y1, z] = 1
+    corr = nib.Nifti1Image(corr_arr, img.affine)
+    with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
+        tmp_name = tf.name
+    try:
+        nib.save(corr, tmp_name)
+        payload = Path(tmp_name).read_bytes()
+    finally:
+        Path(tmp_name).unlink(missing_ok=True)
+    storage.save(f"{series_dir}/nninteractive-correction/correction_mask.nii.gz", payload)
+    sidecar = {
+        "source": "nninteractive_guided",
+        "license": "CC BY-NC-SA 4.0",
+        "target_label": target_label,
+        "provenance": {
+            "sessionId": "sess-1",
+            "baselineTeacherVersion": None,
+            "prompts": [],
+            "acceptedClasses": [],
+        },
+    }
+    storage.save(
+        f"{series_dir}/nninteractive-correction/correction_source.json",
+        _json.dumps(sidecar).encode("utf-8"),
+    )
+    return series_dir
+
+
+def _seed_session_series(isolate_db_url: str, sid: str = "sess-series-1") -> None:
+    """落一个会话 series 行（storage_key=None，S6 口径像素不落库）。
+
+    幂等：hypothesis example 重放复用函数级 fixture 的同一个临时库，
+    重复 seed 同一 sid 不得撞 UNIQUE 约束。
+    """
+    from sqlalchemy import select
+
+    from bodydonor import db
+    from bodydonor.models import Case, Series
+
+    db.init_db(isolate_db_url)
+    engine = db._engine(isolate_db_url)
+    try:
+        with engine.connect() as conn:
+            from sqlalchemy.orm import Session
+
+            s = Session(conn)
+            exists = s.scalars(
+                select(Series).where(Series.series_id == sid)
+            ).first()
+            if exists is None:
+                s.add(Case(case_id=f"{sid}-case", source="import"))
+                s.add(
+                    Series(
+                        series_id=sid,
+                        case_id=f"{sid}-case",
+                        modality="CT",
+                        storage_key=None,  # 会话像素不落库
+                    )
+                )
+                s.commit()
+            s.close()
+    finally:
+        engine.dispose()
 
 
 @pytest.fixture
@@ -71,6 +151,35 @@ def committed_series(tmp_path, settings, monkeypatch, isolate_db_url):  # noqa: 
 
 def client() -> TestClient:
     return TestClient(app)
+
+
+@pytest.fixture
+def chaos_mock() -> Any:
+    """真实 CHAOS DICOM 灌入 mock DICOMweb 服务（R1 全链路测试口径）。
+
+    与 tests/test_institution_session.py 同一桩（标准库 http.server，QIDO/WADO-RS）。
+    """
+    from tests.test_institution_session import _chaos_available, _make_mock_server
+
+    if not _chaos_available():
+        pytest.skip("本机 CHAOS DICOM 不在")
+    import pydicom
+
+    probe = (
+        Path.home()
+        / "data/BodyDonor/downloads/n1/chaos_dicom_probe/Train_Sets/MR/13/T1DUAL/DICOM_anon/InPhase"
+    )
+    files = sorted(probe.glob("*.dcm"))
+    datasets = [pydicom.dcmread(str(f)) for f in files]
+    srv, base = _make_mock_server(datasets)
+    yield {
+        "base": base,
+        "study_uid": str(datasets[0].StudyInstanceUID),
+        "series_uid": str(datasets[0].SeriesInstanceUID),
+        "n": len(datasets),
+        "datasets": datasets,
+    }
+    srv.shutdown()
 
 
 @pytest.fixture(autouse=True)
@@ -529,48 +638,15 @@ class TestReviewPageM5:
         assert "negative_point" not in r.text  # 旧字段已不再发送
         # 旧"仅支持点提示" toast 已改（接通后不再提示）
         assert "当前后端仅支持点提示" not in r.text
+
+
+class TestReviewSubmitNni:
     """M5-e 提交端点：修正 mask 合并进基线 → MaskVersion(source=nninteractive_guided)。"""
-
-    def _write_correction(  # noqa: ANN001
-        self, storage, key, img, target_label=1, voxels=((0, 4, 0, 4, 10),)
-    ) -> str:
-        """在 storage 写 nninteractive-correction/ 产物（二值修正 mask + sidecar）。"""
-        import json as _json
-
-        series_dir = "/".join(key.split("/")[:2])
-        corr_arr = np.zeros(img.shape, dtype=np.uint8)
-        for x0, x1, y0, y1, z in voxels:
-            corr_arr[x0:x1, y0:y1, z] = 1
-        corr = nib.Nifti1Image(corr_arr, img.affine)
-        with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
-            tmp_name = tf.name
-        try:
-            nib.save(corr, tmp_name)
-            payload = Path(tmp_name).read_bytes()
-        finally:
-            Path(tmp_name).unlink(missing_ok=True)
-        storage.save(f"{series_dir}/nninteractive-correction/correction_mask.nii.gz", payload)
-        sidecar = {
-            "source": "nninteractive_guided",
-            "license": "CC BY-NC-SA 4.0",
-            "target_label": target_label,
-            "provenance": {
-                "sessionId": "sess-1",
-                "baselineTeacherVersion": None,
-                "prompts": [],
-                "acceptedClasses": [],
-            },
-        }
-        storage.save(
-            f"{series_dir}/nninteractive-correction/correction_source.json",
-            _json.dumps(sidecar).encode("utf-8"),
-        )
-        return series_dir
 
     def test_submit_nni_creates_guided_version(self, committed_series) -> None:  # noqa: ANN001
         sid, storage, key, mask_key, settings = committed_series
         img = nib.load(str(storage.root / key))
-        self._write_correction(storage, key, img)  # 16 体素在 (0:4, 0:4, z=10)
+        _write_correction(storage, key, img)  # 16 体素在 (0:4, 0:4, z=10)
         with client() as c:
             r = c.post(
                 f"/review/{sid}/submit-nni",
@@ -660,7 +736,7 @@ class TestReviewPageM5:
         """
         sid, storage, key, mask_key, settings = committed_series
         img = nib.load(str(storage.root / key))
-        self._write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
+        _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
         with client() as c:
             r1 = c.post(
                 f"/review/{sid}/submit-nni",
@@ -685,7 +761,7 @@ class TestReviewPageM5:
             assert v1 == 1
 
             # 第二次修正产物：不同位置（z=11）
-            self._write_correction(storage, key, img, voxels=((0, 4, 0, 4, 11),))
+            _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 11),))
             r2 = c.post(
                 f"/review/{sid}/submit-nni",
                 json={
@@ -717,7 +793,7 @@ class TestReviewPageM5:
     def test_submit_nni_target_mismatch_422(self, committed_series) -> None:  # noqa: ANN001
         sid, storage, key, mask_key, settings = committed_series
         img = nib.load(str(storage.root / key))
-        self._write_correction(storage, key, img, target_label=2)
+        _write_correction(storage, key, img, target_label=2)
         with client() as c:
             r = c.post(
                 f"/review/{sid}/submit-nni",
@@ -775,7 +851,7 @@ class TestReviewPageM5:
         """未带 baselineTeacherVersion 时，后端查最新 MaskVersion 版本号补上。"""
         sid, storage, key, mask_key, settings = committed_series
         img = nib.load(str(storage.root / key))
-        self._write_correction(storage, key, img)
+        _write_correction(storage, key, img)
         with client() as c:
             # 先 save 一次，建 v1（manual）作为修正所基于的显示基线
             r0 = c.post(
@@ -804,6 +880,262 @@ class TestReviewPageM5:
             )
         assert r.status_code == 200
         assert r.json()["provenance"]["baselineTeacherVersion"] == 1
+
+
+class TestSubmitNniLabelContract:
+    """Item 2a：submit-nni 产物附带三区记录（provenance.labelContract）。
+
+    三区定义域 = 基线 mask 前景 ∪ 修正前景；删除意图 = 请求可选
+    deletion_mask 路径（负修正记录），无删除意图时显式记 empty（非缺记录）。
+    """
+
+    def _submit(self, sid, deletion_mask=None) -> dict:
+        with client() as c:
+            payload = {
+                "target_label": 1,
+                "prompts": [
+                    {
+                        "type": "point",
+                        "x": 2,
+                        "y": 2,
+                        "z": 10,
+                        "include": True,
+                        "class": "label-1",
+                    }
+                ],
+                "acceptedClasses": ["label-1"],
+                "sessionId": "sess-2a",
+                "baselineTeacherVersion": None,
+            }
+            if deletion_mask is not None:
+                payload["deletionMask"] = deletion_mask
+            return c.post(f"/review/{sid}/submit-nni", json=payload).json()
+
+    def test_provenance_has_three_region_record(self, committed_series) -> None:  # noqa: ANN001
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img)  # 16 体素 (0:4,0:4,z=10)
+        body = self._submit(sid)
+        lc = body["provenance"]["labelContract"]
+        assert lc["domain"] == "baseline_fg ∪ correction_fg"
+        assert lc["deletionIntent"] == "empty"  # 无删除意图 ≠ 缺记录
+        assert lc["deletionSource"] is None
+        assert set(lc["counts"]) == {"domain", "replace", "deletable", "unreviewed"}
+        assert lc["counts"]["replace"] == 16
+        # 已审核掩码落盘（与 mask 同形 0/1）
+        reviewed = nib.load(str(storage.root / lc["reviewedMaskKey"]))
+        arr = np.asarray(reviewed.dataobj)
+        assert set(np.unique(arr)) == {0, 1}
+        assert int((arr[0:4, 0:4, 10] == 1).sum()) == 16  # 替换区 = 1
+        assert int((arr[5:15, 5:15, 5:15] == 1).sum()) == 0  # 未审核区 = 0
+        assert int((arr[20:28, 20:28, 20:28] == 1).sum()) == 0
+
+    def test_deletion_mask_recorded(self, committed_series) -> None:  # noqa: ANN001
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img)
+        # 删除意图掩码：基线 label-1 前景内一块假阳性 (5:7,5:7,5:7) = 8 体素
+        dele_arr = np.zeros(img.shape, dtype=np.uint8)
+        dele_arr[5:7, 5:7, 5:7] = 1
+        dele = nib.Nifti1Image(dele_arr, img.affine)
+        with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
+            dele_path = tf.name
+            nib.save(dele, dele_path)
+        try:
+            body = self._submit(sid, deletion_mask=dele_path)
+        finally:
+            Path(dele_path).unlink(missing_ok=True)
+        lc = body["provenance"]["labelContract"]
+        assert lc["deletionIntent"] == "recorded"
+        assert lc["counts"]["deletable"] == 8
+        assert lc["counts"]["unreviewed"] == 992  # (1000+16)(定义域) - 16(替换) - 8(删除)
+        reviewed = nib.load(str(storage.root / lc["reviewedMaskKey"]))
+        arr = np.asarray(reviewed.dataobj)
+        assert int((arr[5:7, 5:7, 5:7] == 1).sum()) == 8  # 可删除区 = 1
+
+    def test_deletion_mask_affine_mismatch_422(self, committed_series) -> None:  # noqa: ANN001
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img)
+        dele_arr = np.zeros(img.shape, dtype=np.uint8)
+        dele_arr[5:7, 5:7, 5:7] = 1
+        bad_affine = img.affine.copy()
+        bad_affine[0, 3] += 1.0
+        dele = nib.Nifti1Image(dele_arr, bad_affine)
+        with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
+            dele_path = tf.name
+            nib.save(dele, dele_path)
+        try:
+            with client() as c:
+                r = c.post(
+                    f"/review/{sid}/submit-nni",
+                    json={
+                        "target_label": 1,
+                        "prompts": [],
+                        "acceptedClasses": ["label-1"],
+                        "sessionId": "sess-2a",
+                        "baselineTeacherVersion": None,
+                        "deletionMask": dele_path,
+                    },
+                )
+        finally:
+            Path(dele_path).unlink(missing_ok=True)
+        assert r.status_code == 422
+        assert "deletion" in r.json()["detail"].lower()
+
+    def test_storage_path_unchanged_except_reviewed_key(
+        self, committed_series
+    ) -> None:
+        """P2-6 差分：storage 路径除 reviewed key 版本化 + 新增 sha256 外，其余行为一字不改。"""
+        import hashlib
+        import re
+
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img)  # 16 体素 (0:4,0:4,z=10)
+        with client() as c:
+            r = c.post(
+                f"/review/{sid}/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {
+                            "type": "point",
+                            "x": 2,
+                            "y": 2,
+                            "z": 10,
+                            "include": True,
+                            "class": "label-1",
+                        }
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "sess-diff",
+                    "baselineTeacherVersion": None,
+                },
+            )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        # 合并 mask 与版本号：与修复前一致
+        assert body["source"] == "nninteractive_guided"
+        assert body["n_corrected_voxels"] == 16
+        assert body["version"] == 1
+        assert body["key"].endswith("mask_v1.nii.gz")
+        lc = body["provenance"]["labelContract"]
+        assert lc["domain"] == "baseline_fg ∪ correction_fg"
+        assert lc["deletionIntent"] == "empty"
+        assert lc["counts"]["replace"] == 16
+        # 已审核掩码内容：与修复前一致
+        reviewed = nib.load(str(storage.root / lc["reviewedMaskKey"]))
+        arr = np.asarray(reviewed.dataobj)
+        assert set(np.unique(arr)) == {0, 1}
+        assert int((arr[0:4, 0:4, 10] == 1).sum()) == 16
+        assert int((arr[5:15, 5:15, 5:15] == 1).sum()) == 0
+        # 唯一允许的差分：key 版本化 + 新增 sha256
+        assert re.search(r"reviewed_mask_mv-[0-9a-f]{8}\.nii\.gz$", lc["reviewedMaskKey"])
+        sha = lc.get("reviewedMaskSha256")
+        assert sha is not None
+        assert sha == hashlib.sha256(
+            (storage.root / lc["reviewedMaskKey"]).read_bytes()
+        ).hexdigest()
+
+
+class TestSubmitNniMergeDiff:
+    """Item 2b：差分测试——同一输入走旧 merge 与新 merge，输出逐体素一致。
+
+    2a 合并逻辑未改（`arr[corr_arr > 0] = target_label`，app.py 同行）；
+    三区记录/已审核掩码只作旁路记录，不改变合并产物。差分 = 旧 merge
+    重算 vs 端点保存的 vN mask，逐体素比较。
+    """
+
+    _PAYLOAD = {
+        "target_label": 1,
+        "prompts": [
+            {
+                "type": "point",
+                "x": 2,
+                "y": 2,
+                "z": 10,
+                "include": True,
+                "class": "label-1",
+            }
+        ],
+        "acceptedClasses": ["label-1"],
+        "sessionId": "sess-diff",
+        "baselineTeacherVersion": None,
+    }
+
+    def _old_merge(self, base_arr, corr_arr, target_label):
+        """旧 merge（main HEAD 66a660e 口径）：只覆盖正区域，无删除语义。"""
+        out = np.asarray(base_arr).astype(np.int32).copy()
+        out[corr_arr > 0] = target_label
+        return out
+
+    def test_merge_diff_zero(self, committed_series) -> None:  # noqa: ANN001
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
+        with client() as c:
+            r = c.post(f"/review/{sid}/submit-nni", json=self._PAYLOAD)
+        assert r.status_code == 200
+        saved = np.asarray(nib.load(str(storage.root / r.json()["key"])).dataobj)
+        base = np.asarray(nib.load(str(storage.root / mask_key)).dataobj)
+        corr_key = "/".join(key.split("/")[:2]) + "/nninteractive-correction/correction_mask.nii.gz"
+        corr = np.asarray(nib.load(str(storage.root / corr_key)).dataobj)
+        old = self._old_merge(base, corr, 1)
+        assert np.array_equal(saved, old)  # 差分 = 0（逐体素）
+
+    def test_merge_diff_zero_with_deletion_mask(self, committed_series) -> None:  # noqa: ANN001
+        # 删除意图只作记录（2a 契约），不改变合并产物——带 deletionMask 差分仍 = 0
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
+        dele_arr = np.zeros(img.shape, dtype=np.uint8)
+        dele_arr[5:7, 5:7, 5:7] = 1
+        dele = nib.Nifti1Image(dele_arr, img.affine)
+        with tempfile.NamedTemporaryFile(suffix=".nii.gz", delete=False) as tf:
+            dele_path = tf.name
+            nib.save(dele, dele_path)
+        try:
+            payload = dict(self._PAYLOAD, deletionMask=dele_path)
+            with client() as c:
+                r = c.post(f"/review/{sid}/submit-nni", json=payload)
+        finally:
+            Path(dele_path).unlink(missing_ok=True)
+        assert r.status_code == 200
+        saved = np.asarray(nib.load(str(storage.root / r.json()["key"])).dataobj)
+        base = np.asarray(nib.load(str(storage.root / mask_key)).dataobj)
+        corr_key = "/".join(key.split("/")[:2]) + "/nninteractive-correction/correction_mask.nii.gz"
+        corr = np.asarray(nib.load(str(storage.root / corr_key)).dataobj)
+        old = self._old_merge(base, corr, 1)
+        assert np.array_equal(saved, old)  # 差分 = 0（删除意图不改变合并产物）
+
+    def test_old_submit_without_record_rejected_by_validation(
+        self, committed_series
+    ) -> None:  # noqa: ANN001
+        """三区记录"有 vs 无"对照：旧提交产物无三区记录 → 新校验拒绝并带原因。"""
+        from bodydonor.label_contract import validate_cache_entry
+
+        sid, storage, key, mask_key, settings = committed_series
+        img = nib.load(str(storage.root / key))
+        _write_correction(storage, key, img, voxels=((0, 4, 0, 4, 10),))
+        with client() as c:
+            r = c.post(f"/review/{sid}/submit-nni", json=self._PAYLOAD)
+        assert r.status_code == 200
+        prov = r.json()["provenance"]
+
+        # 有三区记录：新提交产物 → 校验通过
+        assert validate_cache_entry({"provenance": prov, "input_refs": {"k": "v"}}) is True
+
+        # 无三区记录：模拟旧提交产物（剥掉 2a 新增字段）→ 拒绝并带原因
+        old_prov = {
+            k: v for k, v in prov.items() if k not in ("labelContract",)
+        }
+        import pytest as _pytest
+
+        from bodydonor.label_contract import CacheEntryError
+
+        with _pytest.raises(CacheEntryError, match="labelContract"):
+            validate_cache_entry({"provenance": old_prov, "input_refs": {"k": "v"}})
 
 
 class TestNninteractiveCorrectPrompts:
@@ -910,3 +1242,594 @@ class TestNninteractiveCorrectPrompts:
         assert len(captured["prompts"]) == 2
         assert captured["prompts"][0]["include"] is True
         assert captured["prompts"][1]["include"] is False
+
+
+class TestSubmitNniSessionRouting:
+    """R1 主任务：submit-nni 按 series 来源分流（storage 路径行为一字不改）。
+
+    - storage 路径：行为不变（现有类覆盖）；
+    - 会话路径（DICOMweb 会话 series 无 storage_key）：经会话契约读原影像与
+      基线 mask（InstitutionSession.read_series_image / read_series_baseline_mask），
+      会话过期硬报错不降级、不静默回落 storage 路径。
+    - verify-loop R1-F1（失败测试先行）：接线前会话 series 调 submit-nni 会
+      422（series 无像素即拒）——本类的 422 断言即失败链记录；接线后
+      test_session_series_submit_nni_full_chain 走通全链路。
+    """
+
+    def _seed_session_series(self, isolate_db_url: str, sid: str = "sess-series-1") -> None:
+        """落一个会话 series 行（storage_key=None，S6 口径像素不落库）。"""
+        _seed_session_series(isolate_db_url, sid)
+
+    def test_session_series_submit_nni_without_session_422(
+        self, tmp_path, isolate_db_url
+    ) -> None:
+        """R1-F1 失败链：会话 series（无注册会话）调 submit-nni → 422（不降级）。
+
+        storage_key=None 且无注册接入会话：现状报"series 无像素"（原语义），
+        接线后不静默回落 storage 路径——仍 422 带无会话原因。
+        """
+        self._seed_session_series(isolate_db_url)
+        with client() as c:
+            r = c.post(
+                "/review/sess-series-1/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {"type": "point", "x": 2, "y": 2, "z": 10, "include": True}
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "sess-inst",
+                },
+            )
+        assert r.status_code == 422
+        assert "无注册的院内接入会话" in r.json()["detail"]
+
+
+class TestSubmitNniSessionEndToEnd:
+    """R1 任务 4：DICOMweb 会话 → 交互修正 → submit-nni 全链路（真实路径）。
+
+    上轮冒烟同一口径：标准库 http.server mock DICOMweb（QIDO/WADO-RS）+
+    真实 CHAOS DICOM（~/data/BodyDonor/downloads/n1/chaos_dicom_probe，
+    Train_Sets/MR/13/T1DUAL/DICOM_anon/InPhase，30 层）。correct_image mock
+    （真实 nnInteractive 推理在 tests/test_nninteractive_backend.py，与本类
+    无关）；其余全走真实路径：会话拉取 + 几何校验 + 会话 NIfTI 物化 +
+    端点路由 + 会话契约读取 + 合并 + MaskVersion 落库。
+    """
+
+    def test_session_correct_submit_full_chain(
+        self, chaos_mock, tmp_path, isolate_db_url, monkeypatch
+    ) -> None:
+        """全链路：fetch → geometry → materialize → correct(mock) → submit-nni 200。"""
+        from bodydonor.app import _register_institution_session
+        from bodydonor.config import OnPremLimits
+        from bodydonor.dicomweb_client import SeriesRef
+        from bodydonor.institution_session import new_institution_session
+
+        m = chaos_mock
+        series_uid = m["series_uid"]
+        sess = new_institution_session(
+            base_url=m["base"],
+            tmp_root=tmp_path / "inst-sess",
+            limits=OnPremLimits(),
+        )
+        ref = SeriesRef(m["base"], m["study_uid"], series_uid)
+        sess.fetch_series(ref)  # 真实拉取（QIDO+WADO 进会话临时目录）
+        geom = sess.run_geometry_checks(series_uid)  # 真实几何校验
+        assert geom is not None and geom["passed"] is True
+
+        # 注册会话 + 落 DB series 行（storage_key=None）
+        _seed_session_series(isolate_db_url, series_uid)
+        _register_institution_session(series_uid, sess)
+
+        # mock correct_image：落真实二值修正 mask 到 out_dir（会话临时目录）
+        import bodydonor.nninteractive_backend as nni_backend
+        from bodydonor.nninteractive_backend import CorrectionResult
+
+        nifti = sess.materialize_series_nifti(series_uid)  # 会话 NIfTI 物化
+        img = nib.load(str(nifti))
+
+        def fake_correct(image_path, out_dir, prompts, **kwargs):
+            # 修正 mask 与会话 NIfTI 同形（16 体素在 (0:4, 0:4, k=10)）
+            arr = np.zeros(img.shape, dtype=np.uint8)
+            arr[0:4, 0:4, 10] = 1
+            out_dir.mkdir(parents=True, exist_ok=True)
+            nib.save(nib.Nifti1Image(arr, img.affine), out_dir / "correction_mask.nii.gz")
+            return CorrectionResult(
+                job_id=kwargs.get("job_id") or "nni-e2e",
+                image_path=str(image_path),
+                mask_path=str(out_dir / "correction_mask.nii.gz"),
+                sidecar_path=str(out_dir / "correction_source.json"),
+                n_target_voxels=16,
+                prompts=prompts,
+            )
+
+        monkeypatch.setattr(nni_backend, "correct_image", fake_correct)
+
+        # 交互修正（会话路由：产物落会话临时目录）
+        with client() as c:
+            r_correct = c.post(
+                f"/review/{series_uid}/nninteractive-correct",
+                json={
+                    "prompts": [
+                        {"type": "point", "x": 2, "y": 2, "z": 10, "include": True}
+                    ],
+                    "target_label": 1,
+                    "device": "cpu",
+                },
+            )
+        assert r_correct.status_code == 200, r_correct.text
+
+        # 侧写 sidecar（correct_image 生产路径写；mock 路径端点不写，手工补——
+        # 与 _write_correction 同模式）
+        corr_dir = sess.tmp_root / "nninteractive-correction" / series_uid
+        (corr_dir / "correction_source.json").write_text(
+            json.dumps(
+                {
+                    "source": "nninteractive_guided",
+                    "target_label": 1,
+                    "provenance": {"sessionId": "e2e", "prompts": []},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        # 会话存基线 mask（上游教师产物；与 NIfTI 同形）
+        mask_arr = np.zeros(img.shape, dtype=np.uint8)
+        mask_arr[5:15, 5:15, 5:15] = 1
+        sess.store_series_baseline_mask(
+            series_uid,
+            Path(
+                nib.save(nib.Nifti1Image(mask_arr, img.affine), str(tmp_path / "b.nii.gz"))
+                or str(tmp_path / "b.nii.gz")
+            ).read_bytes(),
+        )
+
+        # submit-nni（会话路由：经契约读原影像与基线 mask）
+        with client() as c:
+            r = c.post(
+                f"/review/{series_uid}/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {
+                            "type": "point",
+                            "x": 2,
+                            "y": 2,
+                            "z": 10,
+                            "include": True,
+                            "class": "label-1",
+                        }
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "e2e",
+                },
+            )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["source"] == "nninteractive_guided"
+        assert body["n_corrected_voxels"] == 16
+        # 修正记录落库（MaskVersion 行建；storage_key 指向会话内路径）
+        from sqlalchemy import select
+
+        from bodydonor import db
+        from bodydonor.models import MaskVersion
+
+        engine = db._engine(isolate_db_url)
+        try:
+            with engine.connect() as conn:
+                from sqlalchemy.orm import Session
+
+                s = Session(conn)
+                mv = (
+                    s.execute(
+                        select(MaskVersion)
+                        .where(MaskVersion.series_id == series_uid)
+                        .order_by(MaskVersion.version.desc())
+                        .limit(1)
+                    )
+                    .scalars()
+                    .first()
+                )
+                s.close()
+        finally:
+            engine.dispose()
+        assert mv is not None and mv.source == "nninteractive_guided"
+        assert mv.provenance["labelContract"]["deletionIntent"] == "empty"
+        # 会话像素不落 storage（S6 口径全链印证）
+        assert not any(Path("storage").rglob("*.dcm"))
+        sess.end_session()
+
+
+class TestSessionRoutingProperties:
+    """验证框架 4：会话接线路径的 Hypothesis 属性测试（seed 固定）。
+
+    属性：会话过期/未存基线 mask/无注册会话——三条失败路径全部硬报错
+    （422 语义），不降级、不静默回落 storage 路径（§1.6 ⑤）。
+    """
+
+    # isolate_db_url 是 autouse fixture（函数级）：hypothesis 多 example 不重建，
+    # 但每个 example 的 sid_suffix 唯一（DB 行不冲突），固定库是刻意行为。
+    @_hyp_settings(
+        derandomize=True,
+        max_examples=20,
+        deadline=None,
+        suppress_health_check=[HealthCheck.function_scoped_fixture],
+    )
+    @_hyp_given(
+        sid_suffix=_hyp_st.integers(min_value=0, max_value=10**6),
+        fail_kind=_hyp_st.sampled_from(["expired", "no_mask", "no_session"]),
+    )
+    def test_session_failure_paths_hard_error(
+        self, sid_suffix, fail_kind, isolate_db_url
+    ) -> None:
+        """属性：三条会话失败路径（过期/缺 mask/无会话）全部 422 硬报错。"""
+        sid = f"sess-prop-{sid_suffix}"
+        _seed_session_series(isolate_db_url, sid)
+
+        from bodydonor.app import _register_institution_session
+        from bodydonor.config import OnPremLimits
+        from bodydonor.institution_session import new_institution_session
+
+        sess = new_institution_session(
+            base_url="http://mock",  # 不拉取：materialize 依赖几何校验会拒
+            tmp_root=Path(f"/tmp/sess-prop-{sid_suffix}-{fail_kind}"),
+            limits=OnPremLimits(),
+        )
+        if fail_kind != "no_session":
+            _register_institution_session(sid, sess)
+        if fail_kind == "expired":
+            sess.end_session()  # 标记过期（像素已删）
+
+        with client() as c:
+            r = c.post(
+                f"/review/{sid}/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {
+                            "type": "point",
+                            "x": 2,
+                            "y": 2,
+                            "z": 10,
+                            "include": True,
+                            "class": "label-1",
+                        }
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "prop",
+                },
+            )
+        assert r.status_code == 422  # 三条路径全部硬报错，不降级
+
+
+def _session_submit_once(chaos_mock, tmp_path, isolate_db_url, monkeypatch):
+    """会话 submit 一次，返回 (series_uid, sess, img, corr_dir, body)。照抄 e2e 搭法。"""
+    from bodydonor.app import _register_institution_session
+    from bodydonor.config import OnPremLimits
+    from bodydonor.dicomweb_client import SeriesRef
+    from bodydonor.institution_session import new_institution_session
+
+    m = chaos_mock
+    series_uid = m["series_uid"]
+    sess = new_institution_session(
+        base_url=m["base"],
+        tmp_root=tmp_path / "inst-sess",
+        limits=OnPremLimits(),
+    )
+    ref = SeriesRef(m["base"], m["study_uid"], series_uid)
+    sess.fetch_series(ref)
+    geom = sess.run_geometry_checks(series_uid)
+    assert geom is not None and geom["passed"] is True
+
+    _seed_session_series(isolate_db_url, series_uid)
+    _register_institution_session(series_uid, sess)
+
+    import bodydonor.nninteractive_backend as nni_backend
+    from bodydonor.nninteractive_backend import CorrectionResult
+
+    nifti = sess.materialize_series_nifti(series_uid)
+    img = nib.load(str(nifti))
+
+    def fake_correct(image_path, out_dir, prompts, **kwargs):
+        arr = np.zeros(img.shape, dtype=np.uint8)
+        arr[0:4, 0:4, 10] = 1
+        out_dir.mkdir(parents=True, exist_ok=True)
+        nib.save(nib.Nifti1Image(arr, img.affine), out_dir / "correction_mask.nii.gz")
+        return CorrectionResult(
+            job_id=kwargs.get("job_id") or "nni-e2e",
+            image_path=str(image_path),
+            mask_path=str(out_dir / "correction_mask.nii.gz"),
+            sidecar_path=str(out_dir / "correction_source.json"),
+            n_target_voxels=16,
+            prompts=prompts,
+        )
+
+    monkeypatch.setattr(nni_backend, "correct_image", fake_correct)
+
+    with client() as c:
+        r_correct = c.post(
+            f"/review/{series_uid}/nninteractive-correct",
+            json={
+                "prompts": [
+                    {"type": "point", "x": 2, "y": 2, "z": 10, "include": True}
+                ],
+                "target_label": 1,
+                "device": "cpu",
+            },
+        )
+    assert r_correct.status_code == 200, r_correct.text
+
+    corr_dir = sess.tmp_root / "nninteractive-correction" / series_uid
+    (corr_dir / "correction_source.json").write_text(
+        json.dumps(
+            {
+                "source": "nninteractive_guided",
+                "target_label": 1,
+                "provenance": {"sessionId": "e2e", "prompts": []},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    mask_arr = np.zeros(img.shape, dtype=np.uint8)
+    mask_arr[5:15, 5:15, 5:15] = 1
+    sess.store_series_baseline_mask(
+        series_uid,
+        Path(
+            nib.save(nib.Nifti1Image(mask_arr, img.affine), str(tmp_path / "b.nii.gz"))
+            or str(tmp_path / "b.nii.gz")
+        ).read_bytes(),
+    )
+
+    with client() as c:
+        r = c.post(
+            f"/review/{series_uid}/submit-nni",
+            json={
+                "target_label": 1,
+                "prompts": [
+                    {
+                        "type": "point",
+                        "x": 2,
+                        "y": 2,
+                        "z": 10,
+                        "include": True,
+                        "class": "label-1",
+                    }
+                ],
+                "acceptedClasses": ["label-1"],
+                "sessionId": "e2e",
+            },
+        )
+    assert r.status_code == 200, r.text
+    return series_uid, sess, img, corr_dir, r.json()
+
+
+class TestSessionSubmitPersistence:
+    """P1-2 失败测试：会话提交结果须进持久存储，会话结束后仍可读。"""
+
+    def test_session_submit_survives_end_session(
+        self, chaos_mock, tmp_path, isolate_db_url, monkeypatch
+    ) -> None:
+        from bodydonor.app import _get_storage, _register_institution_session
+        from bodydonor.config import OnPremLimits
+        from bodydonor.dicomweb_client import SeriesRef
+        from bodydonor.institution_session import new_institution_session
+
+        m = chaos_mock
+        series_uid = m["series_uid"]
+        sess = new_institution_session(
+            base_url=m["base"],
+            tmp_root=tmp_path / "inst-sess",
+            limits=OnPremLimits(),
+        )
+        ref = SeriesRef(m["base"], m["study_uid"], series_uid)
+        sess.fetch_series(ref)
+        geom = sess.run_geometry_checks(series_uid)
+        assert geom is not None and geom["passed"] is True
+
+        _seed_session_series(isolate_db_url, series_uid)
+        _register_institution_session(series_uid, sess)
+
+        import bodydonor.nninteractive_backend as nni_backend
+        from bodydonor.nninteractive_backend import CorrectionResult
+
+        nifti = sess.materialize_series_nifti(series_uid)
+        img = nib.load(str(nifti))
+
+        def fake_correct(image_path, out_dir, prompts, **kwargs):
+            arr = np.zeros(img.shape, dtype=np.uint8)
+            arr[0:4, 0:4, 10] = 1
+            out_dir.mkdir(parents=True, exist_ok=True)
+            nib.save(nib.Nifti1Image(arr, img.affine), out_dir / "correction_mask.nii.gz")
+            return CorrectionResult(
+                job_id=kwargs.get("job_id") or "nni-e2e",
+                image_path=str(image_path),
+                mask_path=str(out_dir / "correction_mask.nii.gz"),
+                sidecar_path=str(out_dir / "correction_source.json"),
+                n_target_voxels=16,
+                prompts=prompts,
+            )
+
+        monkeypatch.setattr(nni_backend, "correct_image", fake_correct)
+
+        with client() as c:
+            r_correct = c.post(
+                f"/review/{series_uid}/nninteractive-correct",
+                json={
+                    "prompts": [
+                        {"type": "point", "x": 2, "y": 2, "z": 10, "include": True}
+                    ],
+                    "target_label": 1,
+                    "device": "cpu",
+                },
+            )
+        assert r_correct.status_code == 200, r_correct.text
+
+        corr_dir = sess.tmp_root / "nninteractive-correction" / series_uid
+        (corr_dir / "correction_source.json").write_text(
+            json.dumps(
+                {
+                    "source": "nninteractive_guided",
+                    "target_label": 1,
+                    "provenance": {"sessionId": "e2e", "prompts": []},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        mask_arr = np.zeros(img.shape, dtype=np.uint8)
+        mask_arr[5:15, 5:15, 5:15] = 1
+        sess.store_series_baseline_mask(
+            series_uid,
+            Path(
+                nib.save(nib.Nifti1Image(mask_arr, img.affine), str(tmp_path / "b.nii.gz"))
+                or str(tmp_path / "b.nii.gz")
+            ).read_bytes(),
+        )
+
+        with client() as c:
+            r = c.post(
+                f"/review/{series_uid}/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {
+                            "type": "point",
+                            "x": 2,
+                            "y": 2,
+                            "z": 10,
+                            "include": True,
+                            "class": "label-1",
+                        }
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "e2e",
+                },
+            )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        mask_key = body["key"]
+        reviewed_key = body["provenance"]["labelContract"]["reviewedMaskKey"]
+
+        sess.end_session()
+
+        # P1-2：key 须为相对 key，文件须在持久存储、会话结束后仍可读
+        assert not Path(mask_key).is_absolute(), f"mask key 是绝对路径：{mask_key}"
+        assert not Path(reviewed_key).is_absolute(), f"reviewed key 是绝对路径：{reviewed_key}"
+        st = _get_storage()
+        assert st.exists(mask_key), f"会话结束后 mask 不见了：{mask_key}"
+        assert st.exists(reviewed_key), f"会话结束后 reviewed mask 不见了：{reviewed_key}"
+        assert st.load(reviewed_key)  # 不报 ValueError
+        # DB 行须可解析
+        from sqlalchemy import select
+
+        from bodydonor import db
+        from bodydonor.models import MaskVersion
+
+        engine = db._engine(isolate_db_url)
+        try:
+            with engine.connect() as conn:
+                from sqlalchemy.orm import Session
+
+                s = Session(conn)
+                mv = (
+                    s.execute(
+                        select(MaskVersion)
+                        .where(MaskVersion.series_id == series_uid)
+                        .order_by(MaskVersion.version.desc())
+                        .limit(1)
+                    )
+                    .scalars()
+                    .first()
+                )
+                s.close()
+        finally:
+            engine.dispose()
+        assert mv is not None
+        assert st.load(mv.storage_key)  # DB 行不悬空
+
+    def test_session_review_mask_readable_after_submit(
+        self, chaos_mock, tmp_path, isolate_db_url, monkeypatch
+    ) -> None:
+        """P1-2：submit 后 review_mask 不报绝对 key 的 ValueError，应 200 有内容。"""
+        series_uid, _sess, _img, _corr_dir, _body = _session_submit_once(
+            chaos_mock, tmp_path, isolate_db_url, monkeypatch
+        )
+        with client() as c:
+            r_mask = c.get(f"/review/{series_uid}/mask.nii.gz")
+        assert r_mask.status_code == 200, r_mask.text
+        assert len(r_mask.content) > 0
+
+    def test_reviewed_mask_versioned_keys(
+        self, chaos_mock, tmp_path, isolate_db_url, monkeypatch
+    ) -> None:
+        """P2-6：两次提交不同审核区域，reviewedMaskKey 不同，旧字节不被覆盖。"""
+        import hashlib
+
+        from bodydonor.app import _get_storage
+
+        series_uid, _sess, img, corr_dir, body1 = _session_submit_once(
+            chaos_mock, tmp_path, isolate_db_url, monkeypatch
+        )
+        key1 = body1["provenance"]["labelContract"]["reviewedMaskKey"]
+        st = _get_storage()
+        reviewed1_bytes = st.load(key1)  # 当前绝对 key：此处即报 ValueError
+        sha1 = body1["provenance"]["labelContract"].get("reviewedMaskSha256")
+        assert sha1 is not None, "缺 reviewedMaskSha256"
+        assert sha1 == hashlib.sha256(reviewed1_bytes).hexdigest()
+
+        # 第二次修正：直接改写 correction_mask（不同体素），再提交一次
+        arr2 = np.zeros(img.shape, dtype=np.uint8)
+        arr2[8:10, 8:10, 12] = 1
+        nib.save(nib.Nifti1Image(arr2, img.affine), corr_dir / "correction_mask.nii.gz")
+        with client() as c:
+            r2 = c.post(
+                f"/review/{series_uid}/submit-nni",
+                json={
+                    "target_label": 1,
+                    "prompts": [
+                        {
+                            "type": "point",
+                            "x": 2,
+                            "y": 2,
+                            "z": 10,
+                            "include": True,
+                            "class": "label-1",
+                        }
+                    ],
+                    "acceptedClasses": ["label-1"],
+                    "sessionId": "e2e",
+                },
+            )
+        assert r2.status_code == 200, r2.text
+        body2 = r2.json()
+        key2 = body2["provenance"]["labelContract"]["reviewedMaskKey"]
+        assert key2 != key1, f"两版本同 key：{key1}"
+        assert st.load(key1) == reviewed1_bytes, "旧版本字节被覆盖"
+        sha2 = body2["provenance"]["labelContract"].get("reviewedMaskSha256")
+        assert sha2 is not None
+        assert sha2 == hashlib.sha256(st.load(key2)).hexdigest()
+
+    def test_session_image_route_alive(
+        self, chaos_mock, tmp_path, isolate_db_url, monkeypatch
+    ) -> None:
+        """P1-2 image route：会话存活时影像路由返回原影像，会话结束后 404 且报错明确。"""
+        series_uid, sess, img, _corr_dir, _body = _session_submit_once(
+            chaos_mock, tmp_path, isolate_db_url, monkeypatch
+        )
+        with client() as c:
+            r = c.get(f"/review/{series_uid}/image.nii.gz")
+        assert r.status_code == 200, r.text
+        assert len(r.content) > 0
+        img_path = tmp_path / "got.nii.gz"
+        img_path.write_bytes(r.content)
+        got = nib.load(str(img_path))
+        assert got.shape == img.shape
+        assert np.allclose(np.asarray(got.dataobj), np.asarray(img.dataobj))
+        assert np.allclose(got.affine, img.affine)
+
+        sess.end_session()
+        with client() as c:
+            r2 = c.get(f"/review/{series_uid}/image.nii.gz")
+        assert r2.status_code == 404
+        assert "expired" in r2.json()["detail"]

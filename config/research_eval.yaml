@@ -1,0 +1,16 @@
+# 研究评估配置（M7 §12：项目自身运行策略——不是上游 License/额度要求）。
+# 默认关。启用 = 显式编辑本文件（enabled: true + acknowledged: true + purpose/operator 非空）。
+# 计数口径：research_eval.max_cases 统计**独立输入数**（不同 image_path 数），
+# 重试、多序列、多轮评估另行记录，不混入同一计数。
+# 过期后研究入口拒绝放行（不回落 trial 口径），须更新 expires_at 后重新校验。
+
+research_eval:
+  enabled: false
+  acknowledged: false
+  purpose: ""
+  dataset_name: ""
+  max_cases: null          # null = 不限；设值时按独立输入数计
+  operator: ""
+  budget_mode: independent # 首版只提供独立运行记账，不消耗导入额度
+  expires_at: null         # ISO 日期（如 "2027-05-31"）；null = 不限（但须显式写 null）
+  scope: []                # 适用任务/模态/类别范围，与 §9 Q4 的 scope 同一表达方式

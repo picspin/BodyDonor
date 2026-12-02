@@ -65,25 +65,57 @@ ICFG = {"n_max_prompts": 15, "k_max_steps": 6}
 
 
 def test_w1_convergence_normal_class() -> None:
-    """普通类：max(min(numPrompts/N_max,1), min(convergenceSteps/K_max,1))。"""
-    im = {"liver": {"numPrompts": 5, "convergenceSteps": 4, "teacherReliability": "high"}}
+    """普通类：max(min(numPrompts/N_max,1), min(convergenceSteps/K_max,1))。
+
+    条目带 metricsVersion=2（v2 口径，M7-INSTITUTION §4.1.1）——w1 只消费
+    v2 收敛步数；历史 v1 条目（无版本键）的步数按缺失处理（0）。"""
+    im = {
+        "liver": {
+            "numPrompts": 5,
+            "convergenceSteps": 4,
+            "teacherReliability": "high",
+            "metricsVersion": 2,
+        }
+    }
     assert component_convergence(im, ICFG) == pytest.approx(0.6667, abs=1e-3)  # max(1/3, 4/6)
-    im2 = {"liver": {"numPrompts": 20, "convergenceSteps": None, "teacherReliability": "high"}}
+    im2 = {
+        "liver": {
+            "numPrompts": 20,
+            "convergenceSteps": None,
+            "teacherReliability": "high",
+            "metricsVersion": 2,
+        }
+    }
     assert component_convergence(im2, ICFG) == 1.0
 
 
 def test_w1_convergence_high_risk_uses_prompts_only() -> None:
-    """高风险类（teacherReliability=low）：只看 numPrompts（M6-b 同口径）。"""
-    im = {"prostate": {"numPrompts": 5, "convergenceSteps": 9, "teacherReliability": "low"}}
+    """高风险类（teacherReliability=low）：只看 numPrompts（M6-b 同口径）。
+    条目带 metricsVersion=2（v2 口径）。"""
+    im = {
+        "prostate": {
+            "numPrompts": 5,
+            "convergenceSteps": 9,
+            "teacherReliability": "low",
+            "metricsVersion": 2,
+        }
+    }
     # 9 步 > k_max=6 但高风险类不看 steps → 5/15
     assert component_convergence(im, ICFG) == pytest.approx(1 / 3, abs=1e-3)
 
 
 def test_w1_convergence_zero_thresholds_no_crash() -> None:
     """n_max/k_max=0（config 异常）→ 该项饱和 1.0，不抛 ZeroDivisionError。"""
-    im = {"liver": {"numPrompts": 5, "convergenceSteps": 3, "teacherReliability": "high"}}
+    im = {
+        "liver": {
+            "numPrompts": 5,
+            "convergenceSteps": 3,
+            "teacherReliability": "high",
+            "metricsVersion": 2,
+        }
+    }
     assert component_convergence(im, {"n_max_prompts": 0, "k_max_steps": 0}) == 1.0
-    im2 = {"prostate": {"numPrompts": 5, "teacherReliability": "low"}}
+    im2 = {"prostate": {"numPrompts": 5, "teacherReliability": "low", "metricsVersion": 2}}
     assert component_convergence(im2, {"n_max_prompts": 0, "k_max_steps": 6}) == 1.0
 
 

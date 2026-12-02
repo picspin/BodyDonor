@@ -7,11 +7,12 @@ acceptedClasses[]} 只存档不计算；本模块把 M5-d 推理调度已经产�
 
     {"<class>": {
         "numPrompts": int,            # 该类推理输入的提示数（最后一次全量）
-        "convergenceSteps": int|null, # 连续 2 步 perStepDeltaDice < τ 时的步数
-        "perStepDeltaDice": [float],  # Dice(draft_{i-1}, draft_i)，草稿间变化
+        "convergenceSteps": int|null, # 连续 2 步 1−perStepDeltaDice < τ 的步数
+        "perStepDeltaDice": [float],  # Dice(draft_{i-1}, draft_i)，草稿间相似度
         "finalLocalDice": float|null, # 最终 mask vs 教师基线（结果级，带标记）
         "teacherReliability": "high"|"low",
         "abandonedAttempts": int,     # M5-b 放弃本类次数
+        "metricsVersion": int,        # 指标口径版本（2 = 1−Dice 收敛口径）
     }}
 
 诚实边界（~/M6-PLAN.md M6-a v2 修正）：
@@ -38,7 +39,15 @@ from typing import Any
 
 import numpy as np
 
-# 收敛判定：连续 2 步草稿间 ΔDice < τ（M6-PLAN M6-a，明确可计算定义）
+# 指标口径版本（M7-INSTITUTION §4.1.1）：perStepDeltaDice 一直是草稿间相似度
+# Dice(draft_{i-1}, draft_i)，但收敛判定方向 v1 是错的（相似度 < τ 即收敛——
+# 实为最大不稳定）。v2（当前）改用 1−Dice 口径：连续 consecutive 步
+# 1−Dice < τ 即 Dice > 1−τ 时收敛。历史落库条目无 metricsVersion 键 = v1
+# 口径（相似度 < τ 判收敛，方向反），新判定不得直接消费。
+METRICS_VERSION = 2
+
+# 收敛判定：连续 2 步草稿间差异度 1−Dice < τ（等价 Dice > 1−τ；M7-INSTITUTION
+# §4.1.1 修复口径，替换 v1 的"ΔDice < τ 即收敛"反向判定）
 TAU_CONVERGENCE = 0.01
 CONVERGENCE_CONSECUTIVE = 2
 
@@ -68,15 +77,23 @@ def convergence_steps(
     tau: float = TAU_CONVERGENCE,
     consecutive: int = CONVERGENCE_CONSECUTIVE,
 ) -> int | None:
-    """连续 consecutive 步 ΔDice < τ 时返回触发步数（1-based）；未收敛 None。
+    """收敛判定（M7-INSTITUTION §4.1.1 v2 口径）：连续 consecutive 步满足
+    1−Dice < τ（即 Dice > 1−τ，草稿间几乎无变化）时返回触发步数（1-based，
+    相对 delta 序列）；未收敛 None。
 
-    例：[0.12, 0.008, 0.005] → 第 3 步触发（第 2、3 步连续 < 0.01）→ 3。
-    [0.12, 0.008] → 仅 1 步 < τ（连续 2 步才计数）→ None。
-    [0.008, 0.02, 0.008, 0.005] → 中断重置 → 第 4 步触发 → 4。
-    """
+    per_step_delta_dice 是草稿间相似度 Dice(draft_{i-1}, draft_i)，接近 1 才
+    稳定。例（τ=0.01）：
+    - [0.12, 1.0, 1.0] → 第 3 步触发（第 2、3 步 1−Dice=0 < 0.01）→ 3。
+    - [0.12, 1.0] → 仅 1 步满足 → None。
+    - [1.0, 0.98, 1.0, 1.0] → 0.98 重置 → 第 4 步触发 → 4。
+    - [0.0, 0.0]（两草稿几乎不重叠 = 最大不稳定）→ 1−Dice=1.0 ≥ τ → None。
+
+    跨版本比较注意：本函数输出是 v2 口径步数，不得与历史 v1 口径（无
+    metricsVersion 键、"相似度 < τ 判收敛"）的步数直接相减（如"DPO 后收敛
+    步数下降"须声明版本差，v2 §4.1.1）。"""
     run = 0
     for i, d in enumerate(per_step_delta_dice, start=1):
-        if d < tau:
+        if (1.0 - d) < tau:
             run += 1
             if run >= consecutive:
                 return i
@@ -212,13 +229,18 @@ class InteractionTracker:
         final_local_dice: float | None = None,
         per_class_case_count: dict[str, int] | None = None,
     ) -> dict[str, Any]:
-        """该类的 interactionMetrics 条目（M6-PLAN M6-a JSON 结构）。
+        """该类的 interactionMetrics 条目（M6-PLAN M6-a JSON 结构 + metricsVersion）。
 
         final_local_dice：调用方（submit 端点）用教师基线算出的 vs 教师
         结果级 Dice；tracker 不持教师 mask，None 时如实写 null。
 
-        收敛判定用原始 ΔDice（未舍入），round(4) 只做展示舍入——阈值边界
-        （恰 0.01 附近）的判定不因展示精度漂移。
+        metricsVersion：指标口径版本（当前 METRICS_VERSION=2，收敛判定是
+        1−Dice 口径）——历史落库条目无此键 = v1 口径（方向反），消费方据此
+        区分（consumable_convergence_steps：v1 条目的 convergenceSteps 按
+        缺失处理，不得被 v2 判定直接消费）。
+
+        收敛判定用原始相似度（未舍入），round(4) 只做展示舍入——阈值边界
+        （1−Dice 恰 0.01 附近）的判定不因展示精度漂移。
         """
         raw_deltas = self.per_step_delta_dice(cls)
         return {
@@ -230,7 +252,26 @@ class InteractionTracker:
             ),
             "teacherReliability": teacher_reliability(cls, per_class_case_count),
             "abandonedAttempts": self.abandoned.get(cls, 0),
+            "metricsVersion": METRICS_VERSION,
         }
+
+
+def consumable_convergence_steps(
+    entry: dict[str, Any],
+) -> int | None:
+    """条目的 convergenceSteps（仅 v2 口径可消费；v1/未知版本返回 None）。
+
+    M7-INSTITUTION §4.1.1 历史版本标注的消费侧：metricsVersion==METRICS_VERSION
+    的条目收敛步数按 v2 口径（1−Dice）可信；无 metricsVersion 键（历史 v1
+    落库数据，收敛判定方向反）或其他版本 → 返回 None（按缺失/未知处理，不猜、
+    不直接消费）。跨版本比较不得拿 v1 步数与 v2 步数相减（v2 §4.1.1）。
+    """
+    if entry.get("metricsVersion") != METRICS_VERSION:
+        return None
+    steps = entry.get("convergenceSteps")
+    if isinstance(steps, bool) or not isinstance(steps, int):
+        return None
+    return steps
 
 
 def restore_tracker_from_metrics(
@@ -270,9 +311,11 @@ def restore_tracker_from_metrics(
 __all__ = [
     "CONVERGENCE_CONSECUTIVE",
     "HIGH_RISK_TEACHER_CLASSES",
+    "METRICS_VERSION",
     "MIN_PER_CLASS",
     "TAU_CONVERGENCE",
     "InteractionTracker",
+    "consumable_convergence_steps",
     "convergence_steps",
     "dice_binary",
     "load_teacher_eval",

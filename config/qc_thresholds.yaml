@@ -106,7 +106,7 @@ rules:
     calibrated_at: ""
     note: "cold_start 未校准：M6-a 采集 2026-11-12 起，无回放语料；初值为量级假设，M6-f 决策回流后重算。两层逻辑：普通类（teacherReliability=high）看 numPrompts/convergenceSteps；高风险类（prostate + 39 低频名单，teacherReliability=low）不看 convergenceSteps、不看 finalLocalDice，只看 numPrompts。abandonedAttempts 归 interaction_abandonment 规则。"
     n_max_prompts: 15   # 某类提示数上限（超过 = 迭代不收敛，人工介入）
-    k_max_steps: 6      # 某类草稿收敛步数上限（连续 2 步 ΔDice<τ 触发步数，仅普通类）
+    k_max_steps: 6      # 某类草稿收敛步数上限（连续 2 步 1−Dice<τ 触发步数，仅普通类；v2 口径 metricsVersion=2，M7-INSTITUTION §4.1.1——历史 v1 落库条目的步数按缺失处理）
 
   # ---- 交互放弃（M6-b：过程级，高 flag）----
   # 任一交互类 abandonedAttempts >= min_abandonments 即 flag：连交互式修正
@@ -190,7 +190,7 @@ sampling_priority:
     procedure: "w3 最差类聚合（1 - min 逐类 Dice，mean 会稀释单类整类漏检）与 w4 低频占比的定义依据 = 30 例 gate 实测选定。w1/w2 未在 30 例上调整（量级假设初值），不属本 provenance。样本内开发指标，独立 calib 集建好后须复核。"
   note: "权重是冷启动起点，未经校准：等权 w1=w2=w3=w4=1（2026-11-12）。M4 已证明冷启动 QC flag 区分度低（419 对均值聚合 flag 5/30），flagged/clean 二分在 flag 少时退化成随机抽检；过程风险连续分数按 priority 降序取前 batch_size 名建 ReviewTask。w3 聚合方式 = 最差类（1 - min 逐类 Dice，非 mean）：mean 会稀释单类整类漏检（实测 s0495 prostate 整类漏检 min 0.0 而 mean 0.8771，mean 聚合排不进前 20%）；冷启动抽检目的是找出最坏的 case 交人审，宁过审不漏审。M7-S2 元数据诚实：w3 最差类聚合与 w4 低频占比的定义依据 = eval/holdout.txt 30 例 gate 实测（derived_from_case_ids_hash = 218a663e218d4ce7，case_ids_hash 同格式），属样本内开发指标；w1/w2 未在 30 例上调整（量级假设初值），保持 cold_start。与 rules.multi_teacher_consistency 的 mean 聚合不一致为**有意保留**：两边目的不同（本规则找最坏 case 交人审、一致性规则估整体一致率），实证依据各自记录（见 M7-S2-REPORT 聚合决策节），M6-f 决策回流后重算权重（calibrated_on 更新）。"
   weights:
-    w1: 1.0   # convergence：interactionMetrics 收敛信号（普通类 max(numPrompts/N_max, convergenceSteps/K_max)，高风险类只 numPrompts）——未调，cold_start
+    w1: 1.0   # convergence：interactionMetrics 收敛信号（普通类 max(numPrompts/N_max, convergenceSteps/K_max)，高风险类只 numPrompts；只消费 metricsVersion=2 的 v2 口径步数，历史 v1 条目按缺失处理，M7-INSTITUTION §4.1.1）——未调，cold_start
     w2: 1.0   # abandonment：任一类 abandonedAttempts>=1 则 1（M6-b interaction_abandonment 同判据）——未调，cold_start
     w3: 1.0   # teacher_student_disagreement：最差类 1 - min(per_class_dice)（multi_teacher_consistency detail）——聚合方式在 30 例上选定（holdout_30_dev）
     w4: 1.0   # low_frequency_class_presence：参评类中 39/117 低频类（+prostate）占比——定义在 30 例上验证（holdout_30_dev）
