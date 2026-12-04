@@ -168,6 +168,10 @@ def qc_series(
 
             s = Session(conn)
             mv = _latest_mask_version(s, series_id)
+            # F3（Codex review 6176210776）：缺 mask 守卫必须在 provenance 访问前，
+            # 否则未知/未分割 series 在此抛 AttributeError（500）而非既定 404。
+            if mv is None:
+                raise QCOrchestrationError(f"unknown series or no mask version: {series_id}")
             modality_row = s.execute(
                 select(Series.modality).where(Series.series_id == series_id[:60])
             ).scalar_one_or_none()
@@ -190,8 +194,6 @@ def qc_series(
             s.close()
     finally:
         engine.dispose()
-    if mv is None:
-        raise QCOrchestrationError(f"unknown series or no mask version: {series_id}")
 
     # ---- M6-b：provenance.interactionMetrics（M6-a 采集；纯自动 case 为空）----
     prov = mv.provenance if isinstance(mv.provenance, dict) else {}

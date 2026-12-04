@@ -98,6 +98,67 @@ def test_record_review_decision_preserves_development_provenance(tmp_path):
     assert doc["overall"]["calibrated_on"] == 2
 
 
+class TestQcRunSeriesUnknownMask:
+    """F3（Codex review 6176210776）：/qc/series/{series_id} 对未知 series 或
+    已摄入未分割 series 走既定 404（QCOrchestrationError "unknown"），不是
+    守卫前访问 mv.provenance 抛出的未处理 AttributeError（500）。"""
+
+    @pytest.fixture()
+    def isolated_db(self, tmp_path, monkeypatch):  # noqa: ANN001
+        """app.settings.database.url 指向 tmp 库（同 test_interaction_metrics 口径）。"""
+        from bodydonor import app as app_module
+        from bodydonor import db
+
+        url = f"sqlite:///{tmp_path / 'qc_api.db'}"
+        db.init_db(url)
+        monkeypatch.setattr(
+            app_module.settings,
+            "database",
+            type(app_module.settings.database)(url=url),
+        )
+        return url
+
+    def _seed_ingested_series(self, url: str) -> None:
+        """已摄入未分割：只有 Case + Series，无 MaskVersion。"""
+        from sqlalchemy.orm import Session
+
+        from bodydonor import db
+        from bodydonor.models import Case, Series
+
+        engine = db._engine(url)
+        try:
+            with engine.connect() as c:
+                sess = Session(c)
+                sess.add(Case(case_id="case-ingested"))
+                sess.add(
+                    Series(series_id="series-ingested", case_id="case-ingested", modality="MR")
+                )
+                sess.commit()
+                sess.close()
+        finally:
+            engine.dispose()
+
+    def _post(self, series_id: str):
+        from fastapi.testclient import TestClient as TC  # noqa: N817 — TC 测试内惯用
+
+        from bodydonor.app import app
+
+        # raise_server_exceptions=False：还原真实服务端行为（未处理异常 = 500 响应）
+        with TC(app, raise_server_exceptions=False) as c:
+            return c.post(f"/qc/series/{series_id}")
+
+    def test_unknown_series_404(self, isolated_db) -> None:
+        r = self._post("series-nonexistent")
+        assert r.status_code == 404
+        assert "unknown" in r.json()["detail"]
+
+    def test_ingested_not_segmented_404(self, isolated_db) -> None:
+        self._seed_ingested_series(isolated_db)
+        r = self._post("series-ingested")
+        assert r.status_code == 404
+        assert "unknown" in r.json()["detail"]
+
+
 def test_record_review_decision_old_config_without_development_provenance(tmp_path):
     """旧配置（97a3fe8，无 development_provenance）回流兼容读取：不虚构
     development_provenance，反馈计数正确累计为 1。
