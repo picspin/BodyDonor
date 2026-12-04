@@ -28,6 +28,10 @@ DATA = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/run_data")
 TS_OUT_ROOT = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/ts_out_f2")
 OUT_RESULTS = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/chaos_results.json")
 OUT_SUMMARY = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/chaos_summary.json")
+# 逐例增量落盘：SSH 断线重跑时跳过已完成例（不丢已跑出的结果）
+CASES_JSONL = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/chaos_rerun_f2_cases.jsonl")
+# 共享 GPU 锁（与 segment_series 的 run_data 锁不同；批量推理互斥须用同一把）
+SHARED_GPU_LOCK = Path("/home/gogvf/data/BodyDonor/.gpu.lock")
 
 C2T = {63: "liver", 126: "kidney_right", 189: "kidney_left", 252: "spleen"}
 # per-class TS NIfTI 文件名 -> CHAOS 标签值
@@ -38,10 +42,21 @@ def main() -> None:
     settings = Settings(data_dir=DATA, database=DatabaseConfig(url=f"sqlite:///{DATA}/chaos.db"))
     results = {}
     n_run = n_skip = n_err = 0
+    done = {}
+    if CASES_JSONL.exists():
+        for line in CASES_JSONL.read_text().splitlines():
+            rec = json.loads(line)
+            done[rec["cid"]] = rec["result"]
+        print(f"resume: {len(done)} cases already recorded", flush=True)
     for seq in ("T1DUAL", "T2SPIR"):
         for img in sorted(CHAOS_DIR.glob(f"chaos_*_{seq}_image.nii.gz")):
             cid = img.name.replace("_image.nii.gz", "")
             lab_p = CHAOS_DIR / img.name.replace("_image.nii.gz", "_label.nii.gz")
+            if cid in done and "mean" in done[cid]:
+                results[cid] = done[cid]
+                n_run += 1
+                print(f"{cid} RESUMED mean={done[cid]['mean']:.4f}", flush=True)
+                continue
             # 门禁口径：selected 为空（层数 <30 排除）→ 记 exclusion，不算 0
             n_slices = nib.load(str(img)).shape[2]
             if n_slices < 30:
@@ -58,7 +73,7 @@ def main() -> None:
                 out_dir.mkdir(parents=True, exist_ok=True)
                 job_id = f"f2-{cid}"
                 lock = acquire(
-                    settings.resolved_data_dir / ".gpu.lock",
+                    SHARED_GPU_LOCK,
                     reason="batch",
                     task="total_mr",
                     job_id=job_id,
@@ -98,6 +113,8 @@ def main() -> None:
                 results[cid] = {"error": f"{type(e).__name__}: {e}", "sequence": seq}
                 n_err += 1
                 print(f"{cid} ERROR {e}", flush=True)
+            with CASES_JSONL.open("a") as fh:  # 逐例增量落盘（断线可续跑）
+                fh.write(json.dumps({"cid": cid, "result": results[cid]}) + "\n")
 
     # 逐序列统计（仅计入跑分例，excluded 不进 mean/min/max）
     summary = {"sequences": {}, "gate_notes": []}
@@ -137,10 +154,11 @@ def main() -> None:
                 "per_class": {},
             }
     summary["gate_notes"] = [
-        "N1-F2 重跑（2026-11-27）：旧结论（mean ~0.002 = 真实模型失效）作废——"
-        "根因是 CHAOS DICOM→NIfTI 转换把体数据面内转置（x/y 互换）而 affine 按"
-        "未转置写入，评估管线几何 bug，非模型失效。修复（transpose + 原 affine）"
-        "后重跑本数值；excluded 例（层数 <30 被门禁排除）不计入 mean/min/max。",
+        "N1 裁决轮重跑（2026-12-04）：A-prime 数据修复（NIfTI 体数据 .T，affine 手性修正）"
+        "+ F1/F2 裁决后的评分口径（GT 最近邻重采样到 pred 网格 + affine 守卫），"
+        "入口 scripts/run_chaos_gate.sh → rerun_chaos_gate_f2.py。旧 2026-11-27 的 "
+        "mean~0.002 结论作废（几何 bug 非模型失效）。excluded 例（层数 <30 被门禁排除）"
+        "不计入 mean/min/max。",
     ]
     OUT_RESULTS.write_text(json.dumps(results, indent=1))
     OUT_SUMMARY.write_text(json.dumps(summary, indent=1, ensure_ascii=False))
