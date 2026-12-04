@@ -170,10 +170,11 @@ class TestCommitPathReorientation:
 class TestChaosConversionPixelCheck:
     """N1-F2：CHAOS 转换产物像素级校验（转换 bug 回归——面内转置骗过 affine 级校验）。
 
-    根因（F1 诊断）：转换把体数据 (x,y) 面内转置而 affine 按未转置写入，
-    图像与 GT 同损坏互洽。修复 = 就地 np.transpose(arr,(1,0,2)) 保留原 affine。
-    本测试在修复后数据上断言：任抽病例的 NIfTI 切片与源 DICOM pixel_array /
-    GT PNG 直接相等（不再是 .T）。源 zip 本机缺失时 skip。
+    根因（F1 诊断）：转换把体数据 (row,col) 面内转置写入，affine 按未转置排布，
+    图像与 GT 同损坏互洽。修复后数据约定：NIfTI[i,j,k] = DICOM pixel(row=j, col=i)，
+    即数组 == DICOM pixel_array.T、GT == PNG.T；affine 只做手性修正（flip @ affine）。
+    本测试在修复后数据上断言：任抽病例的 NIfTI 切片与源 DICOM pixel_array.T /
+    GT PNG.T 相等。源 zip 本机缺失时 skip。
     """
 
     CHAOS_ZIP = Path.home() / "data/BodyDonor/downloads/n1/chaos/CHAOS_Train_Sets.zip"
@@ -218,10 +219,10 @@ class TestChaosConversionPixelCheck:
                             and n.endswith(".dcm")
                         )
                     px = pydicom.dcmread(io.BytesIO(z.read(dcms[k]))).pixel_array
-                    assert np.array_equal(arr[:, :, k], px), (
-                        f"chaos_{cid}_{seq} slice {k}: 图像 != 源 DICOM pixel_array"
-                        "（转换面内转置未修复）"
+                    assert np.array_equal(arr[:, :, k], px.T), (
+                        f"chaos_{cid}_{seq} slice {k}: 图像 != 源 DICOM pixel_array.T"
+                        "（转换面内转置未修复或复现）"
                     )
-                    assert np.array_equal(lab[:, :, k], png), (
-                        f"chaos_{cid}_{seq} slice {k}: GT != 源 PNG"
+                    assert np.array_equal(lab[:, :, k], png.T), (
+                        f"chaos_{cid}_{seq} slice {k}: GT != 源 PNG.T"
                     )

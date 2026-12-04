@@ -374,7 +374,8 @@ class InstitutionSession:
         by_uid = {e["sop_instance_uid"]: uid2ds[e["sop_instance_uid"]] for e in inst["instances"]}
         slices = [by_uid[e["sop_instance_uid"]].pixel_array for e in inst["instances"]]
         arr = np.stack(slices).astype(np.int16)  # (k, row, col)——像素抽检入参帧序
-        arr_vol = np.transpose(arr, (1, 2, 0))  # (row, col, k)——体素布局
+        # (col, row, k)：vox[i,j,k]=pixel(row=j,col=i)，配 _expected_affine 的 .T 约定
+        arr_vol = np.transpose(arr, (2, 1, 0))
         expected = _expected_affine(inst)
         if expected is None:
             self._geometry[series_uid] = {

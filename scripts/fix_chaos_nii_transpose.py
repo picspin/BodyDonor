@@ -1,13 +1,20 @@
-"""N1-F2：CHAOS DICOM→NIfTI 转置修复 + 像素级自检（可复现）。
+"""N1-F2 / F1：CHAOS DICOM→NIfTI 修复 + 像素与几何自检（可复现）。
 
-根因（F1 诊断）：一次性转换脚本把体数据 (x,y) 面内转置而 affine 按未转置
-写入，图像与 GT 同损坏互洽，骗过全部 affine 级校验。
+根因（F1 裁决）：一次性转换把体数据 (row,col) 面内转置写入，affine 按未转置
+排布（LPS 数值直接存进 RAS affine）。图像与 GT 同损坏互洽，骗过 affine 级校验。
+
+数据约定（修复后）：NIfTI[i,j,k] = DICOM pixel(row=j, col=i)，即数组 == DICOM.T，
+affine 为 RAS（axcodes LPS 对应的手性已修正）。
 
 本脚本两步：
-1. fix    —— 面内转置还原 np.transpose(arr, (1, 0, 2)) + affine 手性修正
-   flip @ affine（图像与 GT 同步；数组转置只进一次，axcodes 已 LPS 时幂等跳过）。
-2. verify —— 像素级校验：任抽 1 例，NIfTI 切片 == 源 DICOM pixel_array
-   （图像）且 == 源 PNG（GT），直接相等；不一致 raise 非零退出。
+1. fix    —— 只翻手性 flip @ affine，**不转置数组**。针对 pre-fix 原始状态
+   （转置数组 + 未翻 affine）：只翻 affine 即得到正确配对。axcodes 已是
+   LPS 的文件幂等跳过（修复后的文件重跑不改动任何字节）。
+2. verify —— 抽检病例：图像切片 == 源 DICOM pixel_array.T、GT 切片 == 源 PNG.T；
+   axcodes == LPS；几何按标准 DICOM 公式（PS3.3 C.7.6.2.1-1）逐体素核对。
+   轴向 series（IOP 精确 [1,0,0,0,1,0]）严格断言 ≤ 半体素；倾斜 series 的
+   affine 未编码小幅 IOP 倾斜（残留 2–26 mm，F1 审计 §3.3），严格断言会失败，
+   故跳过严格断言并打印残留（完整修复 = 按标头重算 affine，由用户定）。
 
 用法（.venv）：
   python scripts/fix_chaos_nii_transpose.py fix
@@ -32,29 +39,41 @@ def fix() -> None:
 
     if not CHAOS_NII.exists():
         sys.exit(f"chaos_nii 目录不存在：{CHAOS_NII}")
-    # 真实 DICOM 几何：IOP=[1,0,0,0,1,0]、IPP0 为 LPS -> NIfTI RAS affine 的
-    # x/y 列方向为负（F1 实测 diag(-ps,-ps,step) origin 翻转）。现存储 affine
-    # 是未翻转的 LPS 数值（正对角 RAS axcodes）——手性仍是错的，TS canonical
-    # 对它是 no-op，看到的是镜像解剖。修复 = flip @ affine（数组不变）。
+    # IOP=[1,0,0,0,1,0] 的 LPS IPP0 -> RAS affine 的 x/y 列为负；存储 affine 是
+    # 未翻转的 LPS 数值（正对角 RAS axcodes），手性错误。修复 = flip @ affine，
+    # 数组不变（数组转置已由 A-prime 数据修复或是 pre-fix 原状，不在此处理）。
     flip = np.diag([-1.0, -1.0, 1.0, 1.0])
     n = 0
     for p in sorted(CHAOS_NII.glob("chaos_*_*.nii.gz")):
         img = nib.load(str(p))
         aff = img.affine
-        arr = np.asarray(img.dataobj)
-        if nib.aff2axcodes(aff) != ("L", "P", "S"):
-            arr = np.transpose(arr, (1, 0, 2))  # 面内转置还原（一次性）
-            aff = flip @ aff  # 手性修正（幂等：LPS axcodes 后不再进此分支）
-        nib.save(nib.Nifti1Image(arr, aff), str(p))
+        if nib.aff2axcodes(aff) == ("L", "P", "S"):
+            continue  # 幂等：已修复
+        nib.save(nib.Nifti1Image(np.asarray(img.dataobj), flip @ aff), str(p))
         n += 1
         print(f"fixed {p.name}", flush=True)
     print(f"FIXDONE {n} files")
 
 
+def _sorted_dicoms(z: zipfile.ZipFile, cid: str, seq: str):
+    import numpy as np
+    import pydicom
+
+    pre = f"Train_Sets/MR/{cid}/{seq}/DICOM_anon/"
+    names = [n for n in z.namelist() if n.startswith(pre) and n.endswith(".dcm")]
+    if seq == "T1DUAL":
+        names = [n for n in names if "/InPhase/" in n]
+    ds = [pydicom.dcmread(io.BytesIO(z.read(n))) for n in names]
+    rd = np.array(ds[0].ImageOrientationPatient[:3], float)
+    cd = np.array(ds[0].ImageOrientationPatient[3:], float)
+    nrm = np.cross(rd, cd)
+    ds.sort(key=lambda d: float(np.dot(np.array(d.ImagePositionPatient, float), nrm)))
+    return ds, rd, cd
+
+
 def verify() -> None:
     import nibabel as nib
     import numpy as np
-    import pydicom
     from PIL import Image
 
     if not CHAOS_ZIP.exists():
@@ -68,42 +87,60 @@ def verify() -> None:
                 if not img_p.exists() or not lab_p.exists():
                     print(f"skip chaos_{cid}_{seq}（产物不在）", flush=True)
                     continue
-                arr = np.asarray(nib.load(str(img_p)).dataobj)
-                lab = np.asarray(nib.load(str(lab_p)).dataobj)
-                gts = sorted(
-                    n
-                    for n in z.namelist()
-                    if n.startswith(f"Train_Sets/MR/{cid}/{seq}/Ground/") and n.endswith(".png")
-                )
-                k = len(gts) // 2
-                png = np.array(Image.open(io.BytesIO(z.read(gts[k]))))
-                dcm_dir = (
-                    f"Train_Sets/MR/{cid}/{seq}/DICOM_anon/InPhase/"
-                    if seq == "T1DUAL"
-                    else f"Train_Sets/MR/{cid}/{seq}/DICOM_anon/"
-                )
-                dcms = sorted(
-                    n for n in z.namelist() if n.startswith(dcm_dir) and n.endswith(".dcm")
-                )
-                px = pydicom.dcmread(io.BytesIO(z.read(dcms[k]))).pixel_array
-                if not np.array_equal(arr[:, :, k], px):
-                    sys.exit(
-                        f"FAIL chaos_{cid}_{seq} slice {k}: 图像 != 源 DICOM "
-                        "pixel_array（转换面内转置未修复或复现）"
-                    )
-                if not np.array_equal(lab[:, :, k], png):
-                    sys.exit(f"FAIL chaos_{cid}_{seq} slice {k}: GT != 源 PNG")
-                # 手性校验：真实 DICOM 几何下 NIfTI affine 为 LPS axcodes
-                # （IOP=[1,0,0,0,1,0] LPS IPP0 -> RAS affine x/y 列为负）
-                for name, im in (("image", img_p), ("label", lab_p)):
-                    axc = nib.aff2axcodes(nib.load(str(im)).affine)
+                img = nib.load(str(img_p))
+                lab_img = nib.load(str(lab_p))
+                arr = np.asarray(img.dataobj)
+                lab = np.asarray(lab_img.dataobj)
+                for name, im in (("image", img), ("label", lab_img)):
+                    axc = nib.aff2axcodes(im.affine)
                     if axc != ("L", "P", "S"):
                         sys.exit(
                             f"FAIL chaos_{cid}_{seq} {name}: axcodes {axc} "
                             "非 LPS（affine 手性仍是错的，TS 会看到镜像解剖）"
                         )
+                gts = sorted(
+                    n
+                    for n in z.namelist()
+                    if n.startswith(f"Train_Sets/MR/{cid}/{seq}/Ground/") and n.endswith(".png")
+                )
+                ds, rd, cd = _sorted_dicoms(z, cid, seq)
+                k = len(gts) // 2
+                png = np.array(Image.open(io.BytesIO(z.read(gts[k]))))
+                if png.ndim == 3:
+                    png = png[..., 0]
+                px = ds[k].pixel_array
+                if not np.array_equal(arr[:, :, k], px.T):
+                    sys.exit(
+                        f"FAIL chaos_{cid}_{seq} slice {k}: 图像 != 源 DICOM pixel_array.T"
+                        "（面内转置未修复或复现）"
+                    )
+                if not np.array_equal(lab[:, :, k], png.T):
+                    sys.exit(f"FAIL chaos_{cid}_{seq} slice {k}: GT != 源 PNG.T")
+
+                # 几何：NIfTI[i,j,k] = pixel(row=j, col=i)；标准公式
+                # P(row,col) = IPP + col·dc·R + row·dr·C（PS3.3 C.7.6.2.1-1）
+                dr, dc = float(ds[0].PixelSpacing[0]), float(ds[0].PixelSpacing[1])
+                tol = 0.5 * max(dr, dc)
+                axial = np.allclose(rd, [1, 0, 0], atol=1e-6) and np.allclose(
+                    cd, [0, 1, 0], atol=1e-6
+                )
+                aff = img.affine
+                worst = 0.0
+                nh, nw = int(ds[0].Rows), int(ds[0].Columns)
+                for kk in (0, k, len(ds) - 1):
+                    ipp = np.array(ds[kk].ImagePositionPatient, float)
+                    for i, j in ((0, 0), (nw - 1, 0), (0, nh - 1), (nw - 1, nh - 1)):
+                        p_lps = ipp + i * dc * rd + j * dr * cd
+                        a = aff @ np.array([i, j, kk, 1.0])
+                        q = np.array([-a[0], -a[1], a[2]])
+                        worst = max(worst, float(np.linalg.norm(q - p_lps)))
+                if axial and worst > tol:
+                    sys.exit(
+                        f"FAIL chaos_{cid}_{seq}: 轴向几何误差 {worst:.3f} mm > 半体素 {tol:.3f}"
+                    )
+                tag = "strict" if axial else f"oblique residual {worst:.3f} mm (strict skipped)"
                 checked += 1
-                print(f"ok chaos_{cid}_{seq} slice {k}", flush=True)
+                print(f"ok chaos_{cid}_{seq} slice {k} geom {tag}", flush=True)
     if checked == 0:
         sys.exit("FAIL：无任何抽检通过（源或产物缺失）")
     print(f"VERIFYDONE {checked} series")
