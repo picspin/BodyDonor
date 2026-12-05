@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import nibabel as nib
 import numpy as np
 import pytest
@@ -163,3 +165,64 @@ class TestCommitPathReorientation:
         saved = nib.load(str(storage.root / key))
         axcodes = nib.aff2axcodes(saved.affine)
         assert axcodes == ("R", "A", "S"), f"落盘方向 {axcodes} 非 RAS+"
+
+
+class TestChaosConversionPixelCheck:
+    """N1-F2：CHAOS 转换产物像素级校验（转换 bug 回归——面内转置骗过 affine 级校验）。
+
+    根因（F1 诊断）：转换把体数据 (row,col) 面内转置写入，affine 按未转置排布，
+    图像与 GT 同损坏互洽。修复后数据约定：NIfTI[i,j,k] = DICOM pixel(row=j, col=i)，
+    即数组 == DICOM pixel_array.T、GT == PNG.T；affine 只做手性修正（flip @ affine）。
+    本测试在修复后数据上断言：任抽病例的 NIfTI 切片与源 DICOM pixel_array.T /
+    GT PNG.T 相等。源 zip 本机缺失时 skip。
+    """
+
+    CHAOS_ZIP = Path.home() / "data/BodyDonor/downloads/n1/chaos/CHAOS_Train_Sets.zip"
+    CHAOS_NII = Path.home() / "data/BodyDonor/downloads/n1/chaos_nii"
+
+    def test_chaos_nii_slices_match_source_pixels(self) -> None:
+        if not self.CHAOS_ZIP.exists() or not self.CHAOS_NII.exists():
+            pytest.skip("CHAOS source zip / nii not on this machine")
+        import io
+        import zipfile
+
+        import pydicom
+        from PIL import Image
+
+        with zipfile.ZipFile(str(self.CHAOS_ZIP)) as z:
+            for cid in ("13", "10"):  # 任抽 2 例（F1/F2 验证口径）
+                for seq in ("T1DUAL", "T2SPIR"):
+                    img_p = self.CHAOS_NII / f"chaos_{cid}_{seq}_image.nii.gz"
+                    if not img_p.exists():
+                        continue
+                    arr = np.asarray(nib.load(str(img_p)).dataobj)
+                    lab = np.asarray(nib.load(str(img_p).replace("_image", "_label")).dataobj)
+                    gts = sorted(
+                        n
+                        for n in z.namelist()
+                        if n.startswith(f"Train_Sets/MR/{cid}/{seq}/Ground/") and n.endswith(".png")
+                    )
+                    k = len(gts) // 2
+                    png = np.array(Image.open(io.BytesIO(z.read(gts[k]))))
+                    if seq == "T1DUAL":
+                        dcms = sorted(
+                            n
+                            for n in z.namelist()
+                            if n.startswith(f"Train_Sets/MR/{cid}/{seq}/DICOM_anon/InPhase/")
+                            and n.endswith(".dcm")
+                        )
+                    else:
+                        dcms = sorted(
+                            n
+                            for n in z.namelist()
+                            if n.startswith(f"Train_Sets/MR/{cid}/{seq}/DICOM_anon/")
+                            and n.endswith(".dcm")
+                        )
+                    px = pydicom.dcmread(io.BytesIO(z.read(dcms[k]))).pixel_array
+                    assert np.array_equal(arr[:, :, k], px.T), (
+                        f"chaos_{cid}_{seq} slice {k}: 图像 != 源 DICOM pixel_array.T"
+                        "（转换面内转置未修复或复现）"
+                    )
+                    assert np.array_equal(lab[:, :, k], png.T), (
+                        f"chaos_{cid}_{seq} slice {k}: GT != 源 PNG.T"
+                    )

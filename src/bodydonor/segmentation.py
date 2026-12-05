@@ -554,7 +554,8 @@ def segment_series(
                         version=version,
                         source="teacher",
                         storage_key=mask_key,
-                        created_by=f"totalsegmentator-{task}",
+                        # N1-6：规范形 {registry_id}:{task}（trace.teacher_id 解析口径）
+                        created_by=f"totalsegmentator:{task}",
                     )
                 )
                 s.commit()

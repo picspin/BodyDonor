@@ -3,6 +3,10 @@
 *
 !holdout.txt
 !consistency_baseline.json
+!mri_gate.txt
+!mri_calib.txt
+!mri_consistency_baseline.json
+!mri_sequence_sensitive.json
 !.gitignore
 !build_holdout.py
 !evaluate_holdout.py

@@ -374,7 +374,8 @@ class InstitutionSession:
         by_uid = {e["sop_instance_uid"]: uid2ds[e["sop_instance_uid"]] for e in inst["instances"]}
         slices = [by_uid[e["sop_instance_uid"]].pixel_array for e in inst["instances"]]
         arr = np.stack(slices).astype(np.int16)  # (k, row, col)——像素抽检入参帧序
-        arr_vol = np.transpose(arr, (1, 2, 0))  # (row, col, k)——体素布局
+        # (col, row, k)：vox[i,j,k]=pixel(row=j,col=i)，配 _expected_affine 的 .T 约定
+        arr_vol = np.transpose(arr, (2, 1, 0))
         expected = _expected_affine(inst)
         if expected is None:
             self._geometry[series_uid] = {
@@ -445,7 +446,8 @@ class InstitutionSession:
         """会话 DICOM → NIfTI（会话临时目录内落盘，交互修正/submit-nni 的
         NIfTI 输入形态）。
 
-        转换与 run_geometry_checks 同一 nibabel 直构（体素 (row, col, k)，
+        转换与 run_geometry_checks 同一 nibabel 直构（体素 (col, row, k)，
+        vox[i,j,k]=pixel(row=j,col=i)，配 _expected_affine 的 .T 约定；
         k = entries 帧序法向降序；affine = _expected_affine 同源重建）——不走
         sitk 写盘（ITK LPS→RAS 约定会面内转置，CHAOS 教训同一形态）。落处 =
         {tmp_root}/nifti/{series_uid}/image.nii.gz（不落 storage，§1.3 像素不
@@ -498,7 +500,8 @@ class InstitutionSession:
                 arr = arr_i.astype(np.int32)
         else:
             arr = arr.astype(np.float32)
-        arr_vol = np.transpose(arr, (1, 2, 0))  # (row, col, k) 体素布局
+        # (col, row, k)：vox[i,j,k]=pixel(row=j,col=i)，配 _expected_affine 的 .T 约定
+        arr_vol = np.transpose(arr, (2, 1, 0))
         expected = _expected_affine(inst)
         if expected is None:
             raise IngestError(f"series {series_uid} 无有效几何三要素，无法重建 affine")

@@ -496,3 +496,127 @@ class TestSessionMultiSeries:
             nifti = sess.materialize_series_nifti(uid)
             img = nib.load(str(nifti))
             assert img.shape[2] == 3  # 各 3 层，不串层
+
+
+# ---------------------------------------------------------------------------
+# N1 L501：materialize_series_nifti 与 L377 转换层同一 .T 布局约定
+# （vox[i,j,k] = pixel(row=j, col=i)，配 _expected_affine）
+# ---------------------------------------------------------------------------
+
+# 方形 CHAOS 数据下转置对 affine 不可见，必须逐体素比像素值与物理位置；
+# 取 i≠j 的非对角体素，覆盖边角与中部。
+_L501_VOXELS = [
+    (10, 200, 0),
+    (199, 12, 5),
+    (0, 287, 29),
+    (287, 0, 17),
+    (33, 101, 11),
+    (250, 64, 27),
+    (64, 250, 3),
+    (143, 17, 20),
+]
+
+
+def _l501_session(chaos_mock, tmp_path: Path, tag: str) -> Any:
+    from bodydonor.institution_session import new_institution_session
+
+    m = chaos_mock
+    sess = new_institution_session(
+        base_url=m["base"], tmp_root=tmp_path / f"l501-{tag}", limits=OnPremLimits()
+    )
+    sess.fetch_series(SeriesRef(m["base"], m["study_uid"], m["series_uid"]))
+    geom = sess.run_geometry_checks(m["series_uid"])
+    assert geom is not None and geom["passed"] is True
+    return sess
+
+
+def _l501_frame_order(sess: Any, series_uid: str, datasets: list[Any]) -> list[Any]:
+    """帧序取自真实 ingest()（与 run_geometry_checks / materialize 同源）。"""
+    from bodydonor.ingest import DicomwebRef, ingest
+
+    dref = DicomwebRef(
+        base_url=sess.base_url,
+        study_uid="",
+        series_uid=series_uid,
+        pixel_dir=sess.pixel_dir / series_uid,
+    )
+    report = ingest(dref, limits=None)
+    entry = next(s for s in report.series if s.series_id == series_uid)
+    by_uid = {str(d.SOPInstanceUID): d for d in datasets}
+    return [by_uid[e["sop_instance_uid"]] for e in entry.source_instances["instances"]]
+
+
+def _l501_std_ras(ds: Any, row: int, col: int) -> Any:
+    """DICOM PS3.3 C.7.6.2.1-1：pixel(row,col) = IPP + col*PS[1]*R + row*PS[0]*C，
+    LPS→RAS 取 x/y 负号。独立于 _expected_affine。"""
+    import numpy as np
+
+    iop = np.asarray(ds.ImageOrientationPatient, dtype=float)
+    r_dir, c_dir = iop[:3], iop[3:]
+    ps = [float(x) for x in ds.PixelSpacing]
+    ipp = np.asarray(ds.ImagePositionPatient, dtype=float)
+    lps = ipp + col * ps[1] * r_dir + row * ps[0] * c_dir
+    return np.array([-lps[0], -lps[1], lps[2]])
+
+
+class TestL501TransposeConvention:
+    def test_materialize_voxels_match_dicom_physical_position(
+        self, chaos_mock, tmp_path: Path
+    ) -> None:
+        """测试①：写盘 NIfTI 的 affine 物理坐标 == DICOM 标准公式（≤ 半体素），
+        存储值 == 源像素 pixel(row=j, col=i)。"""
+        import nibabel as nib
+        import numpy as np
+
+        sess = _l501_session(chaos_mock, tmp_path, "t1")
+        uid = chaos_mock["series_uid"]
+        frames = _l501_frame_order(sess, uid, chaos_mock["datasets"])
+        nifti = sess.materialize_series_nifti(uid)
+        img = nib.load(str(nifti))
+        vol = np.asarray(img.dataobj)
+        aff = img.affine
+        half_vox = 0.5 * min(float(np.linalg.norm(aff[:3, c])) for c in range(3))
+        assert vol.shape == (288, 288, len(frames))
+
+        for i, j, k in _L501_VOXELS:
+            ds = frames[k]
+            pix = ds.pixel_array
+            # 存储值：vox[i,j,k] 应为第 k 帧 pixel(row=j, col=i)
+            assert float(vol[i, j, k]) == float(pix[j, i]), (i, j, k)
+            # 物理位置：affine 算出的坐标 vs 标准公式
+            world_affine = aff @ np.array([i, j, k, 1.0])
+            world_std = _l501_std_ras(ds, row=j, col=i)
+            err = float(np.linalg.norm(world_affine[:3] - world_std))
+            assert err <= half_vox, f"voxel {(i, j, k)} err={err:.3f}mm > {half_vox:.3f}mm"
+        sess.end_session()
+
+    def test_materialize_matches_conversion_layer(
+        self, chaos_mock, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """测试②：materialize 写盘输出 与 run_geometry_checks（L377 转换层）
+        内存 nib_img 逐体素、affine 一致。两条真实代码路径，不复刻。"""
+        import nibabel as nib
+        import numpy as np
+
+        captured: list[Any] = []
+        orig = nib.Nifti1Image
+
+        class _Recording(orig):  # type: ignore[misc, valid-type]
+            def __init__(self, *a: Any, **k: Any) -> None:
+                super().__init__(*a, **k)
+                captured.append(self)
+
+        monkeypatch.setattr(nib, "Nifti1Image", _Recording)
+        sess = _l501_session(chaos_mock, tmp_path, "t2")
+        uid = chaos_mock["series_uid"]
+        conv_img = captured[0]  # run_geometry_checks L377 转换层的 nib_img
+        assert np.asarray(conv_img.dataobj).shape == (288, 288, chaos_mock["n"])
+
+        nifti = sess.materialize_series_nifti(uid)
+        mat_img = nib.load(str(nifti))
+        assert mat_img.shape == conv_img.shape
+        np.testing.assert_array_equal(
+            np.asarray(mat_img.dataobj), np.asarray(conv_img.dataobj)
+        )
+        np.testing.assert_allclose(mat_img.affine, conv_img.affine, atol=1e-6)
+        sess.end_session()

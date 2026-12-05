@@ -88,8 +88,10 @@ def _expected_affine(instances: dict[str, Any]) -> np.ndarray | None:
     # LPS → RAS：diag(-1,-1,1)（x/y 取负、z 不变号；与 origin 列同一变换，
     # PR11 P1-1——此前方向列三全负与 origin 列 (-x,-y,+z) 内部矛盾）
     lps_to_ras = np.array([-1.0, -1.0, 1.0])
-    c0_ras = row_cos * lps_to_ras * ps[0]
-    c1_ras = col_cos * lps_to_ras * ps[1]
+    # 标准 DICOM：列索引 c 沿 IOP 前三（R）步进 PS[1]，行索引 r 沿后三（C）步进 PS[0]；
+    # 数组 .T 约定下 affine 第 0 列对应列索引（F1 同一假设的订正）
+    c0_ras = row_cos * lps_to_ras * ps[1]
+    c1_ras = col_cos * lps_to_ras * ps[0]
     normal_lps = np.cross(row_cos, col_cos)
     normal_ras = normal_lps * lps_to_ras
     if not np.any(normal_ras):
@@ -302,22 +304,30 @@ def check_pixel_sampling(
     # affine 列；与期望轴点积 < 0 ⇒ 数组轴与 DICOM 序反向 ⇒ 翻转该轴。
     # 对任意轴向/斜向 IOP 完备（逐轴 iop[0]/iop[4] shortcut 对行 x 负与
     # 斜向列负的 orientation 误翻转会拒收正确 series——probe 实测）。
-    # 正交轴置换（面内转置）点积=0 不触发 flip，由形状失配分支与 affine
-    # 校验承担（CHAOS 个案口径不变）。
+    # 面内置换（先于 flip）：标准 DICOM 公式 P(r,c) = IPP + c·PS[1]·R + r·PS[0]·C，
+    # R=IOP 前三（列索引 c 的步进方向），C=后三（行索引 r 的步进方向）。
+    # 数组轴 0 与 affine 第 0 列对齐的 DICOM 方向决定配对：对齐 R ⇒ 轴 0 是列索引，
+    # 数组 == pixel.T（CHAOS 所用的 .T 约定）；对齐 C ⇒ 数组 == pixel（未转置）。
+    # 之后再按符号定翻转（dir0/dir1 为变换后各轴的 RAS 步进方向）。
     aff = np.asarray(img.affine, dtype=float)
     lps_to_ras = np.array([-1.0, -1.0, 1.0])
-    row_cos = np.asarray(iop[0:3], dtype=float)
-    col_cos = np.asarray(iop[3:6], dtype=float)
-    flip_rows = float(np.dot(aff[0:3, 0], row_cos * lps_to_ras)) < 0
-    flip_cols = float(np.dot(aff[0:3, 1], col_cos * lps_to_ras)) < 0
+    dir_r = np.asarray(iop[0:3], dtype=float) * lps_to_ras  # 列索引 c 的步进
+    dir_c = np.asarray(iop[3:6], dtype=float) * lps_to_ras  # 行索引 r 的步进
+    a0, a1 = aff[0:3, 0], aff[0:3, 1]
+    swap = abs(float(np.dot(a0, dir_r))) > abs(float(np.dot(a0, dir_c)))
+    dir0, dir1 = (dir_r, dir_c) if swap else (dir_c, dir_r)
+    flip0 = float(np.dot(a0, dir0)) < 0
+    flip1 = float(np.dot(a1, dir1)) < 0
     n_checked = 0
     for zk in picks:
         fk = _expected_pixel_axis(img, source_instances, zk)
         nifti_slice = np.asarray(vox[:, :, zk], dtype=np.float64)
         dcm = pixels[fk].astype(np.float64) * float(slope) + float(intercept)
-        if flip_rows:
+        if swap:
+            dcm = dcm.T
+        if flip0:
             dcm = dcm[::-1, :]
-        if flip_cols:
+        if flip1:
             dcm = dcm[:, ::-1]
         if nifti_slice.shape != dcm.shape:
             return _reject(
@@ -410,16 +420,17 @@ def check_geometry_correspondence(
     aff = np.asarray(img.affine, dtype=float)
     vox_shape = tuple(int(v) for v in img.shape[:3])
 
-    # 数组形状 vs DICOM rows/columns 对应：IOP 行方向轴长须 = rows、列方向轴长
-    # 须 = columns——面内转置损坏（数组轴序换而 affine 不换）在 ps 对称时 affine
-    # 不可区分，靠轴长对应检测（CHAOS 个案口径：轴长是对应的一部分）
+    # 数组形状 vs DICOM rows/columns 对应：标准 DICOM 下 IOP[0:3]（R）是列索引
+    # 方向，故其轴长须 = columns；IOP[3:6]（C）是行索引方向，轴长须 = rows——
+    # 面内转置损坏（数组轴序换而 affine 不换）在 ps 对称时 affine 不可区分，
+    # 靠轴长对应检测（CHAOS 个案口径：轴长是对应的一部分）
     rows = source_instances.get("rows")
     columns = source_instances.get("columns")
     if rows and columns:
         perm0, signs0 = _axis_perm(aff[0:3, 0:3], source_instances)
         if perm0 is not None:
-            row_axis = perm0[0]  # IOP 行方向对应的数组轴
-            col_axis = perm0[1]
+            col_axis = perm0[0]  # IOP[0:3]（列索引方向）对应的数组轴
+            row_axis = perm0[1]  # IOP[3:6]（行索引方向）对应的数组轴
             if vox_shape[row_axis] != rows or vox_shape[col_axis] != columns:
                 return _reject(
                     [

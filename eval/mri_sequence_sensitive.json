@@ -1,0 +1,182 @@
+{
+ "meta": {
+  "name": "mri_sequence_sensitive",
+  "generated_at": "2026-11-26",
+  "run": "N1-5 序列敏感性层：CrossPan 序列分层观察（T1/T2/OOP 非配对，GT 胰腺 world-space 重叠仅作几何质控提示、不作患者身份判据）total_mr 教师推理 vs CrossPan GT（单类 pancreas）",
+  "threshold": 0.15,
+  "support_min": 5,
+  "n_runs": 66,
+  "n_scored": 66,
+  "note": "差异 >0.15 进 sequence_sensitive_classes，M7-e 对这些类降权或标需序列条件化；(sequence, class) 支持数 <5 标 insufficient_support、不进加权训练、保留未加权基线（接 B1 mri_split_manifest.json sequence_class_support 口径）。F3 降级：序列层为非配对序列分层观察（CrossPan 编号匹配，NIfTI 分发无可靠身份映射）；world-space Dice >0.3 仅几何质控提示，不作患者身份判据；per_class_dice 数值口径为序列间差异（T1 vs T2 差异 0.357 > 0.15）。",
+  "paired": false,
+  "identity_verdict": "编号/几何提示、未证实同患者"
+ },
+ "per_class_dice": {
+  "pancreas": {
+   "OOP": 0.475872530178792,
+   "T1": 0.6610670212156957,
+   "T2": 0.3043231818096961
+  }
+ },
+ "sequence_sensitive_classes": [
+  "pancreas"
+ ],
+ "support_grid": {
+  "rows": [
+   {
+    "sequence": "crosspan_oop",
+    "class": "pancreas",
+    "n": 20,
+    "support": "ok",
+    "sequence_available": true
+   },
+   {
+    "sequence": "crosspan_t1",
+    "class": "pancreas",
+    "n": 30,
+    "support": "ok",
+    "sequence_available": true
+   },
+   {
+    "sequence": "crosspan_t2",
+    "class": "pancreas",
+    "n": 16,
+    "support": "ok",
+    "sequence_available": true
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "spleen",
+    "n": 59,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "kidney_right",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "kidney_left",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "gallbladder",
+    "n": 55,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "esophagus",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "liver",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "stomach",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "aorta",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "inferior_vena_cava",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "pancreas",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "adrenal_gland_right",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "adrenal_gland_left",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "duodenum",
+    "n": 60,
+    "support": "ok"
+   },
+   {
+    "sequence": "amos_mri",
+    "class": "urinary_bladder",
+    "n": 2,
+    "support": "insufficient_support"
+   },
+   {
+    "sequence": "chaos_t1dual",
+    "class": "liver",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t1dual",
+    "class": "kidney_right",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t1dual",
+    "class": "kidney_left",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t1dual",
+    "class": "spleen",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t2spir",
+    "class": "liver",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t2spir",
+    "class": "kidney_right",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t2spir",
+    "class": "kidney_left",
+    "n": 20,
+    "support": "ok"
+   },
+   {
+    "sequence": "chaos_t2spir",
+    "class": "spleen",
+    "n": 20,
+    "support": "ok"
+   }
+  ],
+  "insufficient_support": []
+ }
+}

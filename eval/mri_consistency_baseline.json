@@ -1,0 +1,137 @@
+{
+ "meta": {
+  "name": "mri_consistency_baseline",
+  "generated_at": "2026-11-26",
+  "run": "N1-5 AMOS MRI 核心门禁 30 例：total_mr 教师（TotalSegmentator 2.10.0 total_mr）推理 vs AMOS labelsTr/labelsVa GT，2026-11-26（Stage B1，commit 56bd352）",
+  "source_product": "~/data/BodyDonor/downloads/n1/mri_gate/gate_summary.json + gate_results.json（本机运行产物，gitignored 不入仓）",
+  "source_report": "~/work/bodydonor-plans/n1-stageB1-claude.log（Stage B1 简报）+ N1-PHASE1-REPORT.md §7 N1-7 行",
+  "raw_pairs_retained": true,
+  "raw_pairs_note": "gate_results.json 保留逐 case 逐类数值（30 case × 14 类），本文件固化其充分统计量（baseline + per_class + below_080_classes）+ 源产物 sha256，可复现可比对。",
+  "determinism": {
+   "input": "~/data/BodyDonor/downloads/n1/amos22_mri/amos22/imagesVa/amos_0575.nii.gz",
+   "input_sha256": "7a86ff92f4c30a2ce7b9456e2855d95787dd76b917914a140e9920588ecbb8b6",
+   "task": "total_mr",
+   "method": "同一输入连续两次 run_total 直调（GPU 锁串行），逐类 per-class NIfTI 逐文件 sha256 对照（本机产物 determinism/determinism_summary.json）",
+   "claim": "differs",
+   "n_classes_compared": 50,
+   "identical_count": 26,
+   "diff_classes": 24,
+   "diff_note": "24 个类 sha256 不同，但逐类两次掩码对称 Dice 全 ≥0.9998（亚体素级抖动，非结构差异）；TS python API 未开确定性模式，GPU 推理非 bit 级一致——如实记录，CT 基线『同输入两次跑 diff 为零』的期望在本机 MR 路径未达成，差异量级亚体素"
+  }
+ },
+ "metric": {
+  "measure": "Dice 系数：total_mr 教师 per-class mask（按类名 NIfTI）vs AMOS GT 逐类 3D 体素 Dice，每对 = 某 case 某类一个 Dice 值",
+  "teacher_mask": "教师 = total_mr 输出（ts_out/<case_id>/<class_name>.nii.gz，按 AMOS 14 类交集名对齐）",
+  "gt_mask": "GT = AMOS labelsTr/labelsVa（label 15 prostate/uterus 合并类不映射 total_mr 的 prostate，不投影）",
+  "symmetric": true,
+  "pair_rule": "对称 Dice = 2|T∩G|/(|T|+|G|)；分母为 0 跳过该类；teacher_only_classes（肌肉 20 + brain + prostate）不进 mean Dice",
+  "aggregation": "baseline 为 30 case 逐 case mean 的分布统计量（mean=30 例均值；p10/p25/median/min/max 为逐 case 分布）；per_class.mean 为该类内 case 均值；per_class.cases 为该类有 GT 的 case 数"
+ },
+ "baseline": {
+  "mean": 0.7615605322898198,
+  "p10": 0.665734,
+  "p25": 0.724896,
+  "median": 0.776252,
+  "min": 0.617465,
+  "max": 0.84042,
+  "n_cases": 30,
+  "n_pairs": 391
+ },
+ "per_class": {
+  "spleen": {
+   "mean": 0.9059725166476175,
+   "cases": 30
+  },
+  "kidney_right": {
+   "mean": 0.9008920917014104,
+   "cases": 30
+  },
+  "kidney_left": {
+   "mean": 0.9025669162709169,
+   "cases": 30
+  },
+  "gallbladder": {
+   "mean": 0.6506065281144874,
+   "cases": 29
+  },
+  "esophagus": {
+   "mean": 0.7109133091042846,
+   "cases": 30
+  },
+  "liver": {
+   "mean": 0.9297586728603722,
+   "cases": 30
+  },
+  "stomach": {
+   "mean": 0.8776807514174234,
+   "cases": 30
+  },
+  "aorta": {
+   "mean": 0.8401946578556402,
+   "cases": 30
+  },
+  "inferior_vena_cava": {
+   "mean": 0.7400106720346578,
+   "cases": 30
+  },
+  "pancreas": {
+   "mean": 0.7577274281696212,
+   "cases": 30
+  },
+  "adrenal_gland_right": {
+   "mean": 0.51956032679034,
+   "cases": 30
+  },
+  "adrenal_gland_left": {
+   "mean": 0.6171911794727628,
+   "cases": 30
+  },
+  "duodenum": {
+   "mean": 0.572673278416897,
+   "cases": 30
+  },
+  "urinary_bladder": {
+   "mean": 0.3672687465790914,
+   "cases": 2
+  }
+ },
+ "per_class_note": "urinary_bladder 仅 2 例（AMOS MRI label 14 稀缺，support_grid insufficient_support）——小样本类不设硬门禁（N1-PHASE1-REPORT §8 门禁样本量风险缓解）",
+ "below_080_classes": [
+  "adrenal_gland_left",
+  "adrenal_gland_right",
+  "duodenum",
+  "esophagus",
+  "gallbladder",
+  "inferior_vena_cava",
+  "pancreas",
+  "urinary_bladder"
+ ],
+ "below_080_note": "按 per_class.mean <0.80 筛（14 类中 11 类低于 CT 基线 0.80 阈值）——CT below_080_classes 语义对齐但此处是门禁观察值非回归 flag；门禁观察口径 mean>=0.60（N1-PHASE1-REPORT §8 首版先宽后紧），30 例全过",
+ "extreme_cases": {
+  "lowest": {
+   "amos_0553": 0.617465,
+   "amos_0570": 0.619844,
+   "amos_0595": 0.634875
+  },
+  "highest": {
+   "amos_0575": 0.84042,
+   "amos_0545": 0.834131
+  }
+ },
+ "regression_flag": {
+  "aggregation": "mean",
+  "threshold": 0.6,
+  "n_cases": 30,
+  "flagged_cases": {},
+  "note": "首版观察阈值 ≥0.60（先宽后紧）：30 例逐 case mean 全部 ≥0.6175，无 flag。收紧阈值时以本 baseline.min=0.6175 为参照",
+  "tolerance": "M7 学生门禁口径（in-scope mean 0.8014 红线）不适用 MR——本文件是教师侧基线，学生 MR 模型未训练"
+ },
+ "hashes": {
+  "gate_case_ids_hash": "c53139780e87da33",
+  "mri_gate_txt_sha256": "688b39de2e04834b9c8c53718c98ff6a31f329b8c9ecce31d8e0ac3d424487d6",
+  "mri_calib_txt_sha256": "307b1564230c70bc5066c2243814acf05daa49e06b2b77b84675ee172f2d5783",
+  "gate_results_sha256": "350938c69e516d1f4484c895d8f3ac0f1f47a7f5bf3e793e225b8aed3f02b2fc",
+  "gate_summary_sha256": "c9cb1a2bea7d1b37f5ad33ec81abeff090b2eee8c25e5d224f8db3dc8618f78f",
+  "note": "gate_case_ids_hash=case_ids_hash(mri_gate.txt)（与 tests/test_mri_gate_calib.py 固化一致）；其余为源产物 sha256（比对凭据，产物更新即失配）"
+ }
+}

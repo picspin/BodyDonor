@@ -106,8 +106,10 @@ def _nifti_from_dicom(
     ipp0 = inst[0]["image_position_patient"]
     origin_ras = np.asarray(ipp0, dtype=float) * l2r
     aff = np.eye(4)
-    aff[0:3, 0] = np.asarray(row_cos) * ps[0]
-    aff[0:3, 1] = np.asarray(col_cos) * ps[1]
+    # 标准 DICOM：列索引 c 沿 IOP 前三步进 PS[1]，行索引 r 沿后三步进 PS[0]；
+    # .T 约定下 affine 第 0 列对应列索引（F1 订正）
+    aff[0:3, 0] = np.asarray(row_cos) * ps[1]
+    aff[0:3, 1] = np.asarray(col_cos) * ps[0]
     # 帧 k 沿 -normal_lps 步进（法向降序）：RAS 增量 = -normal_ras * step
     # （与 _expected_affine 的中位 IPP 差重建一致）
     aff[0:3, 2] = -np.asarray(normal_ras) * inst[0]["slice_thickness_mm"]
@@ -116,8 +118,8 @@ def _nifti_from_dicom(
         aff[0, 3] += bad_affine_shift
     # 帧序法向降序（帧 0 法向距离最大）+ LPS→RAS z 不变号 → NIfTI 切片
     # （世界 z 升序）与帧序同向：切片 k ↔ 帧 k（IPP z 相等，实测与真实 CHAOS
-    # 一致）；标准轴序 (x, y, slices)（切片在第三轴）
-    arr = np.transpose(voxels, (1, 2, 0)).copy()
+    # 一致）；.T 约定 arr[i,j,k] = pixel_k(row=j, col=i)
+    arr = np.transpose(voxels, (2, 1, 0)).copy()
     if reorient:
         arr = np.transpose(arr, (1, 0, 2))
     return nib.Nifti1Image(arr, aff)
@@ -142,8 +144,9 @@ def _nifti_from_dicom_independent(
     """独立坐标参考构造 NIfTI（不复用校验器的重建公式）。
 
     DICOM LPS → NIfTI RAS 用 diag(-1,-1,1)（x/y 取负、z 不变号）逐体素映射：
-    体素 (r, c, k) 的 LPS 世界坐标 = IPP0 + r·ps[0]·row_cos + c·ps[1]·col_cos
+    标准 DICOM 公式 pixel(row=r, col=c) 的 LPS = IPP0 + c·ps[1]·row_cos + r·ps[0]·col_cos
     - k·step·normal（帧 k 沿 -normal 步进，法向降序），RAS = diag(-1,-1,1) @ LPS。
+    数组为 .T 约定：arr[i,j,k] = pixel(row=j, col=i)，故 i（第 0 轴）即列索引。
     wrong_z_flip=True 时对 z 分量也取负（diag(-1,-1,-1)，PR11 P1-1 指控的
     错误约定形态）——正确校验下必须被拒收。
     """
@@ -157,13 +160,13 @@ def _nifti_from_dicom_independent(
     normal = np.cross(row_cos, col_cos)
     sx, sy, sz = (-1.0, -1.0, -1.0) if wrong_z_flip else (-1.0, -1.0, 1.0)
     # 列向量与原点按 diag(sx, sy, sz) 逐列变换（体素轴方向 = LPS 方向的 RAS 像）
-    c0 = np.asarray([sx * row_cos[0], sy * row_cos[1], sz * row_cos[2]]) * ps[0]
-    c1 = np.asarray([sx * col_cos[0], sy * col_cos[1], sz * col_cos[2]]) * ps[1]
+    c0 = np.asarray([sx * row_cos[0], sy * row_cos[1], sz * row_cos[2]]) * ps[1]
+    c1 = np.asarray([sx * col_cos[0], sy * col_cos[1], sz * col_cos[2]]) * ps[0]
     ck = np.asarray([sx * (-normal[0]), sy * (-normal[1]), sz * (-normal[2])]) * step
     origin = np.asarray([sx * ipp0[0], sy * ipp0[1], sz * ipp0[2]])
     aff = np.eye(4)
     aff[0:3, 0], aff[0:3, 1], aff[0:3, 2], aff[0:3, 3] = c0, c1, ck, origin
-    arr = np.transpose(voxels, (1, 2, 0)).copy()  # (row, col, k)
+    arr = np.transpose(voxels, (2, 1, 0)).copy()  # (col, row, k)，.T 约定
     return nib.Nifti1Image(arr, aff)
 
 
