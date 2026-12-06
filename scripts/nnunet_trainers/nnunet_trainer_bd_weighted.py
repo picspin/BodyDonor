@@ -27,9 +27,11 @@ from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
 from nnunetv2.utilities.helpers import dummy_context, softmax_helper_dim1
 from torch import autocast, nn
 
-# bodydonor.e1b_trainer（worktree src）加入 sys.path——NNUNET_EXT_SCRIPTS 指向
-# 本文件所在目录，src 与 scripts 同仓库层级
-_REPO = Path(__file__).resolve().parents[1]
+# bodydonor.e1b_trainer（worktree src）加入 sys.path——本文件在
+# scripts/nnunet_trainers/ 子包（nnU-Net 外部 trainer 发现机制递归子包），
+# 仓库根在 parents[2]；独立目录避免 nnU-Net 逐个 import scripts/ 全部
+# 模块（bench_*/websocket 缺包即崩，2026-12-06 冒烟实测）
+_REPO = Path(__file__).resolve().parents[2]
 if str(_REPO / "src") not in sys.path:
     sys.path.insert(0, str(_REPO / "src"))
 
@@ -66,14 +68,18 @@ class BDWeightedDCandCELoss(nn.Module):
         per_sample = []
         for b in range(batch):
             ob, tb = net_output[b:b + 1], target[b:b + 1]
+            # nnU-Net 的 target 是 float（RobustCrossEntropyLoss 同款 target.long()，
+            # 2026-12-06 冒烟实测 gather 需 int64 索引）；Dice 走原生
+            # get_tp_fp_fn_tn 的 gt.long() 同款转换
+            tb_long = tb.long() if tb.dtype != torch.int64 else tb
             w_row = self.W[b]
             # CE 逐体素加权（逐样本内归一化加权均值）
-            ce_vox = -torch.log_softmax(ob, 1).gather(1, tb).squeeze(1)
-            w_vox = w_row[tb[:, 0]]
+            ce_vox = -torch.log_softmax(ob, 1).gather(1, tb_long).squeeze(1)
+            w_vox = w_row[tb_long[:, 0]]
             ce_w = (w_vox * ce_vox).sum() / w_vox.sum()
             # Dice 按类加权取负（SoftDiceLoss 的 get_tp_fp_fn_tn 逐类，batch_dice=False）
             p = softmax_helper_dim1(ob)
-            tp, fp, fn, _ = get_tp_fp_fn_tn(p, tb, tuple(range(2, ob.ndim)), None, False)
+            tp, fp, fn, _ = get_tp_fp_fn_tn(p, tb_long, tuple(range(2, ob.ndim)), None, False)
             dc = (2 * tp + self.smooth) / torch.clip(2 * tp + fp + fn + self.smooth, 1e-8)
             dc_fg = dc[:, 1:]  # do_bg=False
             dc_score = (w_row[1:] * dc_fg).sum() / w_row[1:].sum()

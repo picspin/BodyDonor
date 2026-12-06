@@ -17,10 +17,10 @@ import sys
 import time
 import urllib.request
 
-import websocket
-
 CDP_PORT = 9333
 BENCH_URL = "file:///C:/Users/Public/frame_bench.html"
+# websocket 懒导入（main 内）：nnU-Net 外部 trainer 发现机制会逐个 import
+# 本目录全部模块（2026-12-06 冒烟实测），顶层 import 缺包即崩整个发现过程
 
 
 def cdp_json(path: str) -> object:
@@ -29,6 +29,8 @@ def cdp_json(path: str) -> object:
 
 
 def main() -> int:
+    import websocket
+
     tabs = cdp_json("/json")  # type: ignore[assignment]
     if not tabs:
         print("ERROR: no CDP tabs")

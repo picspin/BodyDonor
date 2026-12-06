@@ -101,11 +101,15 @@ def _patch_shapes(tr):
 
 
 def _make_batch(tr, seed: int, batch_size: int = 2):
-    """合成 batch=2 深监督 batch（logits + label-map targets）。"""
+    """合成 batch=2 深监督 batch（logits + label-map targets）。
+
+    target 是 **float**（nnU-Net DataLoader 产 float segment_targets，
+    RobustCrossEntropyLoss 做 target.long()——2026-12-06 冒烟实测）。
+    """
     torch.manual_seed(seed)
     shapes = _patch_shapes(tr)
     targets = tuple(
-        torch.randint(0, 16, (batch_size, 1, *sp)) for sp in shapes
+        torch.randint(0, 16, (batch_size, 1, *sp)).float() for sp in shapes
     )
     torch.manual_seed(seed + 1000)
     outputs = tuple(
@@ -142,8 +146,9 @@ class TestAllOnesEquivalence:
             per_sample = []
             for b in range(o.shape[0]):
                 ob, tb = o[b:b + 1], t[b:b + 1]
-                ce_vox = -torch.log_softmax(ob, 1).gather(1, tb).squeeze(1)
-                w_vox = W[b][tb[:, 0]]
+                tb_l = tb.long()
+                ce_vox = -torch.log_softmax(ob, 1).gather(1, tb_l).squeeze(1)
+                w_vox = W[b][tb_l[:, 0]]
                 ce_w = (w_vox * ce_vox).sum() / w_vox.sum()
                 p = softmax_helper_dim1(ob)
                 tp, fp, fn, _ = get_tp_fp_fn_tn(
@@ -185,8 +190,9 @@ class TestAllOnesEquivalence:
                 per_sample = []
                 for b in range(o.shape[0]):
                     ob, tb = o[b:b + 1], t[b:b + 1]
-                    ce_vox = -torch.log_softmax(ob, 1).gather(1, tb).squeeze(1)
-                    w_vox = W[b][tb[:, 0]]
+                    tb_l = tb.long()
+                    ce_vox = -torch.log_softmax(ob, 1).gather(1, tb_l).squeeze(1)
+                    w_vox = W[b][tb_l[:, 0]]
                     ce_w = (w_vox * ce_vox).sum() / w_vox.sum()
                     p = softmax_helper_dim1(ob)
                     tp, fp, fn, _ = get_tp_fp_fn_tn(
@@ -222,8 +228,9 @@ class TestAllOnesEquivalence:
             per_sample = []
             for b in range(o.shape[0]):
                 ob, tb = o[b:b + 1], t[b:b + 1]
-                ce_vox = -torch.log_softmax(ob, 1).gather(1, tb).squeeze(1)
-                w_vox = W[b][tb[:, 0]]
+                tb_l = tb.long()
+                ce_vox = -torch.log_softmax(ob, 1).gather(1, tb_l).squeeze(1)
+                w_vox = W[b][tb_l[:, 0]]
                 ce_w = (w_vox * ce_vox).sum() / w_vox.sum()
                 p = softmax_helper_dim1(ob)
                 tp, fp, fn, _ = get_tp_fp_fn_tn(
@@ -242,8 +249,9 @@ class TestAllOnesEquivalence:
             per_sample = []
             for b in range(o.shape[0]):
                 ob, tb = o[b:b + 1], t[b:b + 1]
-                ce_vox = -torch.log_softmax(ob, 1).gather(1, tb).squeeze(1)
-                w_vox = W1[b][tb[:, 0]]
+                tb_l = tb.long()
+                ce_vox = -torch.log_softmax(ob, 1).gather(1, tb_l).squeeze(1)
+                w_vox = W1[b][tb_l[:, 0]]
                 ce_w = (w_vox * ce_vox).sum() / w_vox.sum()
                 p = softmax_helper_dim1(ob)
                 tp, fp, fn, _ = get_tp_fp_fn_tn(
@@ -334,8 +342,9 @@ class TestDeepSupervisionConsumption:
                 per_sample = []
                 for b in range(o.shape[0]):
                     ob, tb = o[b:b + 1], t[b:b + 1]
-                    ce_vox = -torch.log_softmax(ob, 1).gather(1, tb).squeeze(1)
-                    w_vox = w_arg[b][tb[:, 0]]
+                    tb_l = tb.long()
+                    ce_vox = -torch.log_softmax(ob, 1).gather(1, tb_l).squeeze(1)
+                    w_vox = w_arg[b][tb_l[:, 0]]
                     ce_w = (w_vox * ce_vox).sum() / w_vox.sum()
                     p = softmax_helper_dim1(ob)
                     tp, fp, fn, _ = get_tp_fp_fn_tn(
@@ -357,7 +366,7 @@ class TestDeepSupervisionConsumption:
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         if str(scripts) not in _sys.path:
             _sys.path.insert(0, str(scripts))
-        from nnunet_trainer_bd_weighted import nnUNetTrainer_BDWeighted
+        from nnunet_trainers.nnunet_trainer_bd_weighted import nnUNetTrainer_BDWeighted
 
         from bodydonor.e1b_trainer import _weighted_loss_cls
 
@@ -386,7 +395,7 @@ class TestDeepSupervisionConsumption:
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         if str(scripts) not in _sys.path:
             _sys.path.insert(0, str(scripts))
-        from nnunet_trainer_bd_weighted import BDWeightedDCandCELoss
+        from nnunet_trainers.nnunet_trainer_bd_weighted import BDWeightedDCandCELoss
         from nnunetv2.training.loss.dice import get_tp_fp_fn_tn
         from nnunetv2.utilities.helpers import softmax_helper_dim1
 
@@ -401,7 +410,7 @@ class TestDeepSupervisionConsumption:
             ce_vox = -torch.log_softmax(out[b:b + 1], 1).gather(
                 1, tgt[b:b + 1]
             ).squeeze(1)
-            w_vox = W[b][tgt[b:b + 1][:, 0]]
+            w_vox = W[b][tgt[b:b + 1].long()[:, 0]]
             ce_w = (w_vox * ce_vox).sum() / w_vox.sum()
             p = softmax_helper_dim1(out[b:b + 1])
             tp, fp, fn, _ = get_tp_fp_fn_tn(p, tgt[b:b + 1], (2, 3, 4), None, False)
@@ -429,7 +438,7 @@ class TestTrainerEntryGuards:
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         if str(scripts) not in _sys.path:
             _sys.path.insert(0, str(scripts))
-        from nnunet_trainer_bd_weighted import nnUNetTrainer_BDWeighted
+        from nnunet_trainers.nnunet_trainer_bd_weighted import nnUNetTrainer_BDWeighted
 
         plans, ds_json = plans_and_ds
         plans["continue_training"] = False

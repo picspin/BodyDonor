@@ -11,7 +11,8 @@
 
 torch 仅在 .venv-nnunet 可用；本模块由该 venv 下的测试与 trainer 导入。
 纯函数（权重张量构造 / 加权 loss）与 manifest 校验在此，nnUNetTrainer 子类
-在 scripts/nnunet_trainer_bd_weighted.py（nnU-Net venv 可发现的路径）。
+在 scripts/nnunet_trainers/nnunet_trainer_bd_weighted.py（nnU-Net venv
+可发现的子包路径）。
 """
 
 from __future__ import annotations
@@ -27,19 +28,25 @@ BD_MANIFEST_VERSION = 2
 BD_WEIGHTED_LOSS_CLS_NAME = "BDWeightedDeepSupervisionWrapper"
 
 
+def file_sha256(path: Path) -> str:
+    """文件 sha256（64 hex）。"""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def _weighted_loss_cls():
     """BDWeightedDeepSupervisionWrapper 类（torch 侧，延迟导入）。
 
-    以平铺模块名导入（nnUNet_extTrainer 的 recursive_find_python_class 同款
-    sys.path 机制）——与测试/nnU-Net 发现路径同一个 module 对象，避免
-    'scripts.' 前缀产生第二个 module 对象（isinstance 失败）。
+    以子包模块名导入（scripts/nnunet_trainers/，nnUNet_extTrainer 的
+    recursive_find_python_class 递归子包同款 sys.path 机制）——与测试/
+    nnU-Net 发现路径同一个 module 对象，避免平铺/包双路径产生第二个
+    module 对象（isinstance 失败）。
     """
     import sys as _sys
 
     scripts_dir = Path(__file__).resolve().parents[2] / "scripts"
     if str(scripts_dir) not in _sys.path:
         _sys.path.insert(0, str(scripts_dir))
-    import nnunet_trainer_bd_weighted as _m
+    from nnunet_trainers import nnunet_trainer_bd_weighted as _m
 
     return _m.BDWeightedDeepSupervisionWrapper
 
@@ -147,11 +154,46 @@ def load_manifest_checked_doc(
             )
 
 
+def write_run_manifest(
+    path: Path,
+    *,
+    run_id: str,
+    weight_manifest_path: Path,
+    arm_id: str,
+    trainer: str = "nnUNetTrainer_BDWeighted",
+) -> Path:
+    """不可变 run manifest（M7-NEXT-PLAN §1.4 第 4 项：批次级证据的持久事实源）。
+
+    - 训练批次不能伪造 DecisionTrace 的 series_id/mask_version_id——批次级
+      证据（manifest 哈希、trainer、arm_id）落本 manifest。
+    - 不可变：路径已存在即 raise（不原地改写既有 manifest；不同 run 用
+      不同路径）。
+    """
+    manifest_path = Path(path)
+    if manifest_path.exists():
+        raise RuntimeError(f"run manifest 已存在（不可变，不覆盖）：{manifest_path}")
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    doc = {
+        "run_id": run_id,
+        "arm_id": arm_id,
+        "trainer": trainer,
+        "weight_manifest_path": str(weight_manifest_path),
+        "weight_manifest_sha256": file_sha256(Path(weight_manifest_path)),
+        "data_source": "e1a_frozen_train_pool(Dataset501_BodyDonorDistill)",
+    }
+    manifest_path.write_text(
+        json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    return manifest_path
+
+
 __all__ = [
     "BD_MANIFEST_VERSION",
     "BD_WEIGHTED_LOSS_CLS_NAME",
+    "file_sha256",
     "load_manifest_checked",
     "load_manifest_checked_doc",
     "weights_for_batch",
     "weights_for_case",
+    "write_run_manifest",
 ]

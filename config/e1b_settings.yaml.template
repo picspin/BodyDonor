@@ -1,0 +1,19 @@
+# e1b/e1c 本地配置模板（M7-E1B-PROMPT §1.4：/tmp/e1a_settings.yaml 易失 → 持久化）。
+# 可移植版：机器相关路径用占位符；本地实际配置放
+# ~/.config/bodydonor/e1b_settings.yaml（不入仓），文档说明见
+# docs/M7-E1B-IMPL-LOG.md §settings。
+# 用途：e1b/e1c 训练/推理脚本的 load_settings 覆盖源（本轮不改全项目
+# load_settings 路径解析——那是工程改进项，脚本侧显式传 path）。
+
+# 部署形态（on_prem 不限上传）
+deployment_mode: on_prem
+
+# 数据目录（占位符：<DATA_DIR> 改为本机 BodyDonor 数据根，
+# 本机 = /home/gogvf/data/BodyDonor）
+data_dir: <DATA_DIR>
+
+# 数据库（占位符：<DB_URL> 改为本机 SQLite 绝对路径，
+# 本机 = sqlite:////home/gogvf/work/BodyDonor/bodydonor.db；
+# 生产库只读不写时另设 scratch 副本，见 docs/shadow-walkthrough-script.md P2-9）
+database:
+  url: <DB_URL>

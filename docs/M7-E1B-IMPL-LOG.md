@@ -31,4 +31,70 @@
 - batch['keys'] = 数据集 identifiers（case_id 字符串，排序后）；权重按
   case_id 查 manifest，与 batch 位置无关。
 
+## Phase 0 交付（commit fb20d02 / 89038a6）
+
+- 协议修订 v2（§6 损失公式 + §3 label-15 语义 + §10 修订记录）；
+- 三份冻结 JSON 入仓（eval/.gitignore 白名单）；
+- manifest v2（`eval/e1b_weight_manifest_v2.json`，manifest_sha256
+  `98ff4d5c46a5a38b549593039cac8adbbfec6ae7760342319c03a00ab19f0f4f`，
+  35 case × 15 类，arm_id="u"，双重哈希自校验通过）；
+- 测试：test_e1b_trainer.py 15 项（nnunet venv）+ test_e1b_eval_cache.py
+  9 项（主 venv）全绿。
+
+## Phase 1 接线记录
+
+### 1.1/1.2 trainer + 评估缓存隔离（89038a6）
+
+- `scripts/nnunet_trainer_bd_weighted.py`：BDWeightedDCandCELoss（协议 §6 v2
+  逐样本逐类）+ BDWeightedDeepSupervisionWrapper（Σ factor_d · mean_b）+
+  nnUNetTrainer_BDWeighted（train_step 按 batch['keys'] 查 manifest 替换 W；
+  batch_dice=True / 缺 BD_WEIGHT_MANIFEST 即失败不回落）+ 5epochs 变体。
+- `src/bodydonor/e1b_trainer.py`：weights_for_batch（(B,16)，背景恒 1，
+  "unknown"→1，缺 case/缺类 raise）+ load_manifest_checked（文件 sha256 +
+  manifest_sha256 双重校验）+ write_run_manifest（不可变）。
+- `scripts/run_nnunet_stage2b.py`：--weight-manifest 接线（short-train /
+  train），measure JSON 记录 manifest 哈希。
+- `src/bodydonor/e1b_eval_cache.py` + `eval/evaluate_student_holdout.py`：
+  student_predict_isolated 缓存键含 checkpoint/输入/预处理哈希 + arm_id；
+  命中先校验，不符重算（用户探针：换 checkpoint 后不返旧预测、推理调用 > 0）。
+- D8 接线说明：student_pred 选最新 gate_status=passed 的逻辑本轮不改——
+  实验权重不注册 gate_status=passed（register_student_model.py 默认 pending，
+  e1c 才写门禁结果），实验模型不进可用选择集合（回退判定 §1.5 的隔离由
+  注册纪律保证，非 student_pred 改动）。
+
+### 1.3 trace 接线（D6/D13）
+
+- `src/bodydonor/qc_trace.py`：record_distill_weighting_trace（新
+  pipeline_stage 取值 `distill_weighting`，String(32) 无表变更——D13）。
+- series_id / mask_version_id 非空列不伪造：给空即 ValueError，批次级证据
+  （run_id、manifest 哈希、arm_id、data_source）进 input_refs.run_manifest。
+- `write_run_manifest`：不可变 run manifest（已存在即 raise，不同 run 不同
+  路径）。
+- 测试：test_e1b_trace_wiring.py 4 项（scratch 库真实写/查/回溯、不伪造
+  标识、String(32) 长度、manifest 不可变）全绿。
+
+### 1.4 settings 持久化
+
+- 模板：`config/e1b_settings.yaml.template`（入仓，占位符 <DATA_DIR>/<DB_URL>）。
+- 本地持久：`~/.config/bodydonor/e1b_settings.yaml`（不入仓——机器路径）；
+  load_settings 显式传 path 验证通过（deployment_mode/data_dir/db url 全对）。
+- 本轮不改全项目 load_settings 路径解析（prompt 明确不顺带改）。
+
+### 1.5 amos_0069 事后补录核查（2026-12-06 亲查）
+
+- `~/data/BodyDonor/calib/amos22_ct/amos_0069/source.json`：attestation=asserted，
+  evidence=run_output（run_distill_teacher_inference.py 产物）；
+- 教师 mask 在场（ts_out/prostate.nii.gz 等 117 类），image mtime 08:26、
+  mask 08:35（同窗口实测）；
+- 推理 summary：calib 25/25 完成 0 失败（e1a_calib_teacher_inference.json）。
+- **结论：证据足够，接受补录标记，不重跑该例。**
+
+### 1.6 5 epoch 冒烟（真跑记录）
+
+- 命令：`.venv/bin/python scripts/run_nnunet_stage2b.py short-train
+  --weight-manifest eval/e1b_weight_manifest_v2.json`（GPU 锁全程持锁）。
+- trainer：nnUNetTrainer_BDWeighted5epochs（真加权，非恒等 manifest 走旧
+  trainer——D1 验收）。结果见 `~/m4-logs/stage2b-short-train.json` 与
+  `~/m4-logs/e1b-smoke-verify.log`。
+
 （后续按阶段追加）

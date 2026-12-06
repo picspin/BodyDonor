@@ -229,7 +229,8 @@ def cmd_short_train(args: argparse.Namespace) -> int:
     env_extra = {}
     if args.weight_manifest:
         # --weight-manifest：-tr nnUNetTrainer_BDWeighted + 环境变量传 manifest
-        # 路径（nnUNet_extTrainer 指向 scripts/，nnU-Net 外部 trainer 发现机制）
+        # 路径（nnUNet_extTrainer 指向 scripts/，nnU-Net 外部 trainer 发现机制
+        # 递归子包 scripts/nnunet_trainers/——独立目录，不混 scripts/ 全部脚本）
         _require_manifest(args.weight_manifest)
         cmd += ["-tr", "nnUNetTrainer_BDWeighted5epochs"]
         env_extra["BD_WEIGHT_MANIFEST"] = str(args.weight_manifest)
