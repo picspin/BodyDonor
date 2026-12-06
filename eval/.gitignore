@@ -1,5 +1,6 @@
 # eval/ 运行产物不入仓（holdout_results.json / coldstart_results.json 等实测结果）；
 # holdout.txt 是固化的门禁构成（case_id 列表），必须入仓（proposal §8）。
+# e1a/e1b 冻结 JSON（0.3）：三份一起入仓（校准清单/权重 manifest/raw agreement）。
 *
 !holdout.txt
 !consistency_baseline.json
@@ -7,6 +8,10 @@
 !mri_calib.txt
 !mri_consistency_baseline.json
 !mri_sequence_sensitive.json
+!e1a_calib_split.json
+!e1a_weight_manifest.json
+!e1a_raw_agreement.json
+!e1b_weight_manifest_v2.json
 !.gitignore
 !build_holdout.py
 !evaluate_holdout.py
