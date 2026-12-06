@@ -116,8 +116,18 @@
    修复：BDWeightedDCandCELoss.forward 加 `tb.long()`（CE gather + W index +
    Dice 入参，与原生 `gt.long()` 同款）；测试 `_make_batch` target 改
    float 同款。
-4. **第 4 次**：trainer 发现正常，28 训练 + 7 验证 case，训练进行中
-   （预计 ~28 分钟，与历史 5 epoch 1670.7s 同量级）。
+4. **第 4 次（真跑完成）**：trainer 发现正常，28 训练 + 7 验证 case。
+   - 5 epochs 全部跑完（Epoch 0-4，epoch time 118–132s）；
+   - **checkpoint 身份实测**：`trainer_name = nnUNetTrainer_BDWeighted5epochs`
+     （checkpoint_best.pth 实读，D1 验收——真加权 trainer，非恒等 manifest
+     走旧 trainer）；
+   - **非恒等权重 loss 曲线与恒等不同**：EMA pseudo dice 加权
+     [0, 0.0046, 0.0089, 0.0133, 0.0172]（5 epochs）vs 历史 native trainer
+     （恒等）[0, 0.0003, 0.0036, 0.0085, 0.0129, …]（前 5 epochs）——两条曲线
+     不同（加权通路生效，验收 3 真跑证据）；
+   - manifest 哈希实测出现在 measure JSON（`weight_manifest_sha256`
+     `98ff4d5c…19f0f4f`，与 v2 manifest 一致）；
+   - validation 导出 nnUNet_def_n_proc=1 串行（历史实测 OOM 降档），进行中。
 
 ### 交接点状态（D12/D14/D15/D17/D18）
 
