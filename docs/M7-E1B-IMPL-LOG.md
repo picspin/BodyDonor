@@ -97,4 +97,26 @@
   trainer——D1 验收）。结果见 `~/m4-logs/stage2b-short-train.json` 与
   `~/m4-logs/e1b-smoke-verify.log`。
 
+**冒烟失败与修复记录（2026-12-06 亲跑，3 轮修复）**：
+
+1. **第 1 次（8.1s 崩）**：nnU-Net 外部 trainer 发现机制逐个 import
+   `nnUNet_extTrainer` 目录下全部模块——trainer 放 scripts/ 与 14 个无关
+   脚本混放，`bench_browser_frames.py` 顶层 `import websocket` 在 nnunet
+   venv 缺包即崩整个发现过程（ModuleNotFoundError raise 于平铺层循环，
+   永远到不了 trainer 模块）。
+   修复：trainer 移专属子包 `scripts/nnunet_trainers/`（`__init__.py` +
+   trainer 模块），`_weighted_loss_cls`/测试同改子包导入。
+2. **第 2 次（6.4s 崩）**：同一根因——bench_niivue_full / bench_review_combined
+   也顶层 `import websocket`。修复：三脚本 websocket 改 main() 内懒导入
+   （顶层 import 会崩 nnU-Net 发现机制，注释写明）。
+3. **第 3 次（26.0s，真实训练启动后崩）**：trainer 被发现（"Found class in
+   nnunet_trainers.nnunet_trainer_bd_weighted"），Epoch 0 启动（VRAM 6.7GB），
+   `gather(): Expected dtype int64 for index`——nnU-Net DataLoader 产
+   **float** segment_targets（RobustCrossEntropyLoss 同款 `target.long()`）。
+   修复：BDWeightedDCandCELoss.forward 加 `tb.long()`（CE gather + W index +
+   Dice 入参，与原生 `gt.long()` 同款）；测试 `_make_batch` target 改
+   float 同款。
+4. **第 4 次**：trainer 发现正常，28 训练 + 7 验证 case，训练进行中
+   （预计 ~28 分钟，与历史 5 epoch 1670.7s 同量级）。
+
 （后续按阶段追加）
