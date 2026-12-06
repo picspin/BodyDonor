@@ -29,6 +29,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -71,10 +72,34 @@ PRED_DIR = STUDENT_DIR / "pred"
 INPUT_DIR = STUDENT_DIR / "input"
 # e1b W/U 两臂缓存隔离（§1.4 第 5 项）：per-arm 输出目录/预测缓存/结果文件；
 # 缓存键含 checkpoint/输入/预处理哈希 + arm_id，命中先校验，不符重算（不返旧预测）
-from bodydonor.e1b_eval_cache import cache_key, read_cached_pred, write_cached_pred  # noqa: E402
+from bodydonor.e1b_eval_cache import cache_key, file_sha256, read_cached_pred, write_cached_pred  # noqa: E402
 
 _ARM_ID = "u"
 _CACHE_SEED = {"checkpoint_sha256": "", "input_sha256": "", "preprocess_sha256": ""}
+
+
+def _input_dir_fingerprint() -> str:
+    """输入目录指纹（symlink 目标路径集 sha256；无目录返回 'none'）。"""
+    if not INPUT_DIR.exists():
+        return "none"
+    entries = sorted(str(s.resolve()) for s in INPUT_DIR.glob("*"))
+    return hashlib.sha256("\n".join(entries).encode("utf-8")).hexdigest()[:16]
+
+
+def _preprocess_fingerprint() -> str:
+    """预处理哈希（nnUNetPlans.json sha256 截断；无文件返回 'none'）。"""
+    plans = DATA_ROOT / "nnUNet_preprocessed/Dataset501_BodyDonorDistill/nnUNetPlans.json"
+    return file_sha256(plans)[:16] if plans.exists() else "none"
+
+
+def _cache_key_now() -> str:
+    """当前缓存键（cache_key(checkpoint/输入/预处理哈希, arm_id)）。"""
+    return cache_key(
+        _CACHE_SEED["checkpoint_sha256"],
+        _CACHE_SEED["input_sha256"],
+        _CACHE_SEED["preprocess_sha256"],
+        _ARM_ID,
+    )
 MODEL_VERSION_ID = "student-nnunet-v2-distill-20261109T062920Z"
 CHECKPOINT = (
     DATA_ROOT / "nnUNet_results/Dataset501_BodyDonorDistill"
@@ -392,6 +417,12 @@ def main() -> int:
     std_values = _standard_values()  # name -> value（CT-Lite 真值编码）
     amos_name_to_value = {name: val for val, name in AMOS_LABEL_MAP.items()}
 
+    # e1b 缓存键种子（checkpoint/输入/预处理哈希实测）：键符才命中缓存，
+    # 换 checkpoint/输入/预处理后失效重算（不返旧预测，§1.4 第 5 项）
+    _CACHE_SEED["checkpoint_sha256"] = file_sha256(CHECKPOINT)
+    _CACHE_SEED["input_sha256"] = _input_dir_fingerprint()
+    _CACHE_SEED["preprocess_sha256"] = _preprocess_fingerprint()
+
     results: list[dict] = []
     failed_cases: list[dict] = []
     dice_sum_by_class: dict[str, float] = {}
@@ -414,23 +445,31 @@ def main() -> int:
             print(f"FAIL {case_id}（image/真值缺失）")
             continue
         try:
-            pred_path = PRED_DIR / f"{case_id}.nii.gz"
-            if pred_path.exists():
-                print(f"[student-holdout] {case_id}: 已有预测（跳过推理）")
-            else:
-                if args.skip_inference:
+            if args.skip_inference:
+                # --skip-inference：只重算（不做缓存校验推理——旧预测缺失即失败）
+                pred_path = PRED_DIR / f"{case_id}.nii.gz"
+                if not pred_path.exists():
                     failed_cases.append({
                         "case_id": case_id,
                         "reason": "预测缺失（--skip-inference）",
                     })
                     print(f"SKIP {case_id}（预测缺失）")
                     continue
-                print(f"[student-holdout] {case_id}: 学生推理（GPU 锁）...")
-                tc0 = time.monotonic()
-                pred_path = student_predict(image_path, case_id)
-                per_case_elapsed[case_id] = round(time.monotonic() - tc0, 1)
-                n_fresh_inference += 1
-                print(f"  推理 {per_case_elapsed[case_id]}s")
+            else:
+                # e1b 按臂隔离推理（缓存键含 checkpoint/输入/预处理哈希，
+                # 命中先校验，不符重算——不返旧预测，§1.4 第 5 项）
+                cached = read_cached_pred(PRED_DIR, case_id, _cache_key_now())
+                if cached is not None:
+                    pred_path = cached
+                    print(f"[student-holdout] {case_id}: 缓存命中（键符）")
+                else:
+                    print(f"[student-holdout] {case_id}: 学生推理（GPU 锁）...")
+                    tc0 = time.monotonic()
+                    pred_path = student_predict(image_path, case_id)
+                    write_cached_pred(PRED_DIR, case_id, _cache_key_now())
+                    per_case_elapsed[case_id] = round(time.monotonic() - tc0, 1)
+                    n_fresh_inference += 1
+                    print(f"  推理 {per_case_elapsed[case_id]}s")
             split_dir = split_pred(pred_path, image_path, case_id, dataset_labels)
         except Exception as exc:  # noqa: BLE001 — 失败 case 如实记录，不静默
             failed_cases.append({
