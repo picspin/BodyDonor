@@ -127,7 +127,9 @@
      不同（加权通路生效，验收 3 真跑证据）；
    - manifest 哈希实测出现在 measure JSON（`weight_manifest_sha256`
      `98ff4d5c…19f0f4f`，与 v2 manifest 一致）；
-   - validation 导出 nnUNet_def_n_proc=1 串行（历史实测 OOM 降档），进行中。
+   - validation 导出 nnUNet_def_n_proc=1 串行（历史实测 OOM 降档），7 例完整；
+   - **端到端 exit 0**（1845.0s，peak VRAM 10045 MiB）：Mean Validation Dice
+     0.0511（5 epochs 冒烟量级，非效果判断——e1c 全训才报效果）。
 
 ### 交接点状态（D12/D14/D15/D17/D18）
 
