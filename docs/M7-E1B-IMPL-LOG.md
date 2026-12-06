@@ -119,4 +119,29 @@
 4. **第 4 次**：trainer 发现正常，28 训练 + 7 验证 case，训练进行中
    （预计 ~28 分钟，与历史 5 epoch 1670.7s 同量级）。
 
+### 交接点状态（D12/D14/D15/D17/D18）
+
+- **D12**（scratch 环境 trace 三步验证）：test_e1b_trace_wiring.py 4 项全绿
+  （scratch 临时库真实写入 → SQL 查询 → input_refs.run_manifest 来源回溯）。
+  正式人工走查放 e1c 后（用户已定）。
+- **D14**（MCF_T1_0021）：继续排除，本轮无 MRI 几何改动（e1b 全部为 CT 链路
+  接线），不阻塞；该 case 在 main checkout/本 worktree 均无引用，原因记录
+  在 N1 轮次文档（M7-NEXT-PLAN 决策清单），不重复落仓。
+- **D15**（nni 历史回填）：推迟，本轮零依赖（e1b trainer 不读 nni 产物）。
+- **D17/D18**：run manifest 独立 `data_source` 已记录
+  （write_run_manifest + record_distill_weighting_trace 双处：e1a_frozen_train_pool
+  (Dataset501_BodyDonorDistill)）；D17 文档项在协议 §10 修订记录内。
+
+**e1c 交接点（本轮不做，留给 e1c）**：
+
+1. 1000-epoch W/U 成对全训（GPU 算力须用户批准）。
+2. W/U 训练输出目录隔离：nnU-Net 按 trainer 类名建目录，两臂同 trainer 类
+   + 恒等/冻结 manifest 会写同一目录——e1c 须用两个 trainer 名变体（如
+   BDWeighted 与 BDWeightedIdentity）或不同 nnUNet_results 子目录，否则
+   checkpoint 相互覆盖。
+3. 效果判断（0.8014 硬门 + W−U 对比）与回退判定（D8）。
+4. `persist_gate_result` 写门禁字段（实验权重保持 pending，不进
+   gate_status=passed 选择集合——D8 隔离由注册纪律保证）。
+5. amos_0069 补录标记随 e1a 终报走（本日志 §1.5 已核查接受）。
+
 （后续按阶段追加）
