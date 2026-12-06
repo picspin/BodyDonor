@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""nnUNetTrainer_BDWeighted — e1b 加权 trainer 子类（M7-NEXT-PLAN §1.4 第 2 项）。
+
+- 读取 weight manifest（--weight-manifest 传入路径，环境变量
+  BD_WEIGHT_MANIFEST 传给 nnU-Net 子进程），在 loss 里按 batch 中每个
+  样本 × 每个类施加权重（协议 §6）。
+- 5 epoch 冒烟变体 nnUNetTrainer_BDWeighted5epochs（同构 nnUNetTrainer_5epochs，
+  D1 验收：冒烟必须运行真正的加权 trainer）。
+- 本模块放在 scripts/ 下，由 nnUNet_extTrainer 环境变量发现（nnU-Net v2.8.1
+  recursive_find_trainer_class_by_name 的外部 trainer 路径机制）。
+
+用法（run_nnunet_stage2b.py 接线后自动设）：
+    nnUNet_extTrainer=<repo>/scripts BD_WEIGHT_MANIFEST=<path> \
+    nnUNetv2_train Dataset501_BodyDonorDistill 3d_lowres 0 -tr nnUNetTrainer_BDWeighted
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+from nnunetv2.training.loss.dice import get_tp_fp_fn_tn
+from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
+from nnunetv2.utilities.helpers import dummy_context, softmax_helper_dim1
+from torch import autocast, nn
+
+# bodydonor.e1b_trainer（worktree src）加入 sys.path——NNUNET_EXT_SCRIPTS 指向
+# 本文件所在目录，src 与 scripts 同仓库层级
+_REPO = Path(__file__).resolve().parents[1]
+if str(_REPO / "src") not in sys.path:
+    sys.path.insert(0, str(_REPO / "src"))
+
+from bodydonor.e1b_trainer import (  # noqa: E402
+    BD_MANIFEST_VERSION,
+    load_manifest_checked,
+    weights_for_batch,
+)
+
+# nnU-Net venv 默认 device（B008：不在参数默认里做函数调用）
+DEFAULT_DEVICE = torch.device("cuda")
+
+
+class BDWeightedDCandCELoss(nn.Module):
+    """协议 §6 的 sample×class 加权 DC_and_CE（逐样本逐类，batch_dice=False）。
+
+    W[s,c]（torch (B, C) 权重张量，背景恒 1，"unknown"→1）：
+    - CE 逐体素加权：体素权重 = 该体素 GT 类的权重，逐样本内归一化加权均值。
+    - Dice 按类加权取负：DiceScore 为正分数，loss 中 ``-weight_dice·DiceScore``。
+    - 复合：``weight_ce·CE − weight_dice·DiceScore``（nnU-Net 默认 1/1）。
+    **先得 batch 标量 loss 再乘平均权重不接受**（D2）。
+    """
+
+    def __init__(self, w_template: torch.Tensor, weight_ce: float = 1,
+                 weight_dice: float = 1, smooth: float = 1e-5):
+        super().__init__()
+        self.register_buffer("W", w_template)
+        self.weight_ce = weight_ce
+        self.weight_dice = weight_dice
+        self.smooth = smooth
+
+    def forward(self, net_output: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+        batch = net_output.shape[0]
+        per_sample = []
+        for b in range(batch):
+            ob, tb = net_output[b:b + 1], target[b:b + 1]
+            w_row = self.W[b]
+            # CE 逐体素加权（逐样本内归一化加权均值）
+            ce_vox = -torch.log_softmax(ob, 1).gather(1, tb).squeeze(1)
+            w_vox = w_row[tb[:, 0]]
+            ce_w = (w_vox * ce_vox).sum() / w_vox.sum()
+            # Dice 按类加权取负（SoftDiceLoss 的 get_tp_fp_fn_tn 逐类，batch_dice=False）
+            p = softmax_helper_dim1(ob)
+            tp, fp, fn, _ = get_tp_fp_fn_tn(p, tb, tuple(range(2, ob.ndim)), None, False)
+            dc = (2 * tp + self.smooth) / torch.clip(2 * tp + fp + fn + self.smooth, 1e-8)
+            dc_fg = dc[:, 1:]  # do_bg=False
+            dc_score = (w_row[1:] * dc_fg).sum() / w_row[1:].sum()
+            per_sample.append(
+                self.weight_ce * ce_w - self.weight_dice * dc_score
+            )
+        return sum(per_sample) / batch
+
+
+class BDWeightedDeepSupervisionWrapper(nn.Module):
+    """深监督 wrapper：L = Σd factor_d · loss_d（factor 沿用 plans）。"""
+
+    def __init__(self, loss: nn.Module, weight_factors: tuple):
+        super().__init__()
+        assert any(x != 0 for x in weight_factors), "至少一个 factor 非 0"
+        self.weight_factors = tuple(float(x) for x in weight_factors)
+        self.loss = loss
+
+    def forward(self, *args):
+        return sum(
+            self.weight_factors[i] * self.loss(*inputs)
+            for i, inputs in enumerate(zip(*args, strict=True))
+            if self.weight_factors[i] != 0.0
+        )
+
+
+class nnUNetTrainer_BDWeighted(nnUNetTrainer):  # noqa: N801 — nnU-Net trainer 命名约定
+    """加权 trainer：__init__ 读 manifest，loss 按 batch 样本 × 类加权。"""
+
+    def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict,
+                 device: torch.device = DEFAULT_DEVICE):
+        super().__init__(plans, configuration, fold, dataset_json, device)
+        self._bd_manifest = None
+        self._bd_manifest_path = None
+
+    # -- manifest 接线 ------------------------------------------------------
+
+    def load_weight_manifest(
+        self,
+        path: Path,
+        *,
+        expect_file_sha256: str | None = None,
+        expect_arm_id: str | None = None,
+    ) -> dict:
+        """读 manifest（缺文件/哈希不符/版本不符 → RuntimeError，不回落）。"""
+        self._bd_manifest = load_manifest_checked(
+            Path(path),
+            expect_manifest_version=BD_MANIFEST_VERSION,
+            expect_file_sha256=expect_file_sha256,
+            expect_arm_id=expect_arm_id,
+        )
+        self._bd_manifest_path = Path(path)
+        return self._bd_manifest
+
+    def load_weight_manifest_doc(self, manifest: dict) -> None:
+        """manifest 文档级校验（版本/arm_id）。"""
+        from bodydonor.e1b_trainer import load_manifest_checked_doc
+
+        load_manifest_checked_doc(
+            manifest,
+            expect_manifest_version=BD_MANIFEST_VERSION,
+        )
+
+    def weights_for_case(self, case_id: str, manifest: dict) -> dict:
+        from bodydonor.e1b_trainer import weights_for_case as _wfc
+
+        return _wfc(case_id, manifest)
+
+    def _weight_manifest_path_from_env(self) -> Path | None:
+        raw = os.environ.get("BD_WEIGHT_MANIFEST", "")
+        return Path(raw) if raw else None
+
+    # -- loss 接线 ----------------------------------------------------------
+
+    def _build_weighted_loss(self, manifest: dict) -> nn.Module:
+        """DS wrapper 包加权 loss（与原生 _build_loss 同构：factor 沿用 plans）。"""
+
+        # 原生 kwargs（_build_loss 同源）
+        soft_dice_kwargs = {
+            "batch_dice": self.configuration_manager.batch_dice,
+            "smooth": 1e-5,
+            "do_bg": False,
+            "ddp": self.is_ddp,
+        }
+        # batch_dice=False（plans 3d_lowres 实测）：逐样本口径，加权 loss 直接消费
+        if soft_dice_kwargs["batch_dice"]:
+            raise RuntimeError(
+                "BDWeighted trainer 按协议 §6 只实现 batch_dice=False 的逐样本口径"
+                f"（plans 实测 batch_dice={soft_dice_kwargs['batch_dice']}）"
+            )
+        w_template = torch.ones(1, 16)  # 形状模板；实际权重按 batch 传入
+        base = BDWeightedDCandCELoss(
+            w_template, weight_ce=1, weight_dice=1,
+            smooth=soft_dice_kwargs["smooth"],
+        )
+        if self.enable_deep_supervision:
+            deep_supervision_scales = self._get_deep_supervision_scales()
+            weights = np.array([1 / (2 ** i) for i in range(len(deep_supervision_scales))])
+            if self.is_ddp and not self._do_i_compile():
+                weights[-1] = 1e-6
+            else:
+                weights[-1] = 0
+            weights = weights / weights.sum()
+            return BDWeightedDeepSupervisionWrapper(base, tuple(weights))
+        return base
+
+    def _build_loss(self):
+        """nnU-Net trainer 钩子：返回加权 loss（manifest 从环境变量读）。"""
+        path = self._weight_manifest_path_from_env()
+        if path is None:
+            raise RuntimeError(
+                "BD_WEIGHT_MANIFEST 未设：加权 trainer 必须有 weight manifest"
+                "（缺 manifest 即失败，不回落成不加权）"
+            )
+        self.load_weight_manifest(path)
+        return self._build_weighted_loss(self._bd_manifest)
+
+    # -- step 接线 ----------------------------------------------------------
+
+    def train_step(self, batch: dict) -> dict:
+        """权重按 batch['keys']（case_id）查 manifest 生成 [B, C] 张量。
+
+        loss 模块持有的 W 模板按 batch 实际 case 替换（shuffle 后权重跟随
+        case，不是 batch 位置——e1b 验收 2）。
+        """
+        keys = batch.get("keys")
+        data = batch["data"]
+        target = batch["target"]
+        data = data.to(self.device, non_blocking=True)
+        if isinstance(target, list):
+            target = [i.to(self.device, non_blocking=True) for i in target]
+        else:
+            target = target.to(self.device, non_blocking=True)
+
+        if keys is not None and self._bd_manifest is not None:
+            w = weights_for_batch([str(k) for k in keys], self._bd_manifest)
+            loss_fn = (
+                self.loss.loss
+                if isinstance(self.loss, BDWeightedDeepSupervisionWrapper)
+                else self.loss
+            )
+            loss_fn.W = w.to(self.device)
+
+        self.optimizer.zero_grad(set_to_none=True)
+
+        amp_ctx = (
+            autocast(self.device.type, enabled=True)
+            if self.device.type == "cuda"
+            else dummy_context()
+        )
+        with amp_ctx:
+            output = self.network(data)
+            loss = self.loss(output, target)
+
+        if self.grad_scaler is not None:
+            self.grad_scaler.scale(loss).backward()
+            self.grad_scaler.unscale_(self.optimizer)
+            torch.nn.utils.clip_grad_norm_(self.network.parameters(), 12)
+            self.grad_scaler.step(self.optimizer)
+            self.grad_scaler.update()
+        else:
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(self.network.parameters(), 12)
+            self.optimizer.step()
+        return {"loss": loss.detach().cpu().numpy()}
+
+
+class nnUNetTrainer_BDWeighted5epochs(nnUNetTrainer_BDWeighted):  # noqa: N801 — nnU-Net 命名约定
+    """5 epoch 冒烟变体（D1 验收：冒烟必须运行真正的加权 trainer）。"""
+
+    def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict,
+                 device: torch.device = DEFAULT_DEVICE):
+        super().__init__(plans, configuration, fold, dataset_json, device)
+        self.num_epochs = 5

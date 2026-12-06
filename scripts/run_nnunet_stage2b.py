@@ -111,11 +111,14 @@ class SmiPoller:
         return peak if peak > 0 else None
 
 
-def subprocess_run(cmd: list[str], log_prefix: str) -> dict:
+def subprocess_run(cmd: list[str], log_prefix: str,
+                   env_extra: dict | None = None) -> dict:
     """跑子进程，全程显存轮询；返回实测记录。stdout/stderr 直接透传终端
-    （nohup 时进日志文件）。"""
+    （nohup 时进日志文件）。env_extra：额外环境变量（BD_WEIGHT_MANIFEST 等）。"""
     env = os.environ.copy()
     env.update(NNUNET_ENV)
+    if env_extra:
+        env.update(env_extra)
     env["PATH"] = str(NNUNET_BIN) + os.pathsep + env.get("PATH", "")
     poller = SmiPoller()
     poller.start()
@@ -222,11 +225,25 @@ def cmd_preprocess(args: argparse.Namespace) -> int:
 def cmd_short_train(args: argparse.Namespace) -> int:
     require_lock()
     cmd = [str(NNUNET_PY), "-m", "nnunetv2.run.run_training",
-           "Dataset501_BodyDonorDistill", "3d_lowres", "0",
-           "-tr", "nnUNetTrainer_5epochs"]
+           "Dataset501_BodyDonorDistill", "3d_lowres", "0"]
+    env_extra = {}
+    if args.weight_manifest:
+        # --weight-manifest：-tr nnUNetTrainer_BDWeighted + 环境变量传 manifest
+        # 路径（nnUNet_extTrainer 指向 scripts/，nnU-Net 外部 trainer 发现机制）
+        _require_manifest(args.weight_manifest)
+        cmd += ["-tr", "nnUNetTrainer_BDWeighted5epochs"]
+        env_extra["BD_WEIGHT_MANIFEST"] = str(args.weight_manifest)
+        env_extra["nnUNet_extTrainer"] = str(PROJECT_ROOT / "scripts")
+    else:
+        cmd += ["-tr", "nnUNetTrainer_5epochs"]
     print(f"[stage2b] 短训命令：{' '.join(cmd)}", flush=True)
-    rec = subprocess_run(cmd, "short-train")
-    write_measure("stage2b-short-train.json", rec)
+    rec = subprocess_run(cmd, "short-train", env_extra=env_extra)
+    rec_out = dict(rec)
+    if args.weight_manifest:
+        rec_out["weight_manifest"] = str(args.weight_manifest)
+        rec_out["weight_manifest_sha256"] = _manifest_sha256(args.weight_manifest)
+        rec_out["trainer"] = "nnUNetTrainer_BDWeighted5epochs"
+    write_measure("stage2b-short-train.json", rec_out)
     return 0 if rec["exit_code"] == 0 else 1
 
 
@@ -243,13 +260,47 @@ def cmd_train(args: argparse.Namespace) -> int:
             "1000 epochs（短训用 short-train 子命令的 nnUNetTrainer_5epochs）"
         )
     cmd = [str(NNUNET_PY), "-m", "nnunetv2.run.run_training",
-           "Dataset501_BodyDonorDistill", "3d_lowres", "0",
-           "-tr", "nnUNetTrainer"]
+           "Dataset501_BodyDonorDistill", "3d_lowres", "0"]
+    env_extra = {}
+    trainer_name = "nnUNetTrainer"
+    if args.weight_manifest:
+        # --weight-manifest：-tr nnUNetTrainer_BDWeighted + 环境变量传 manifest 路径
+        _require_manifest(args.weight_manifest)
+        trainer_name = "nnUNetTrainer_BDWeighted"
+        cmd += ["-tr", trainer_name]
+        env_extra["BD_WEIGHT_MANIFEST"] = str(args.weight_manifest)
+        env_extra["nnUNet_extTrainer"] = str(PROJECT_ROOT / "scripts")
+    else:
+        cmd += ["-tr", trainer_name]
     print(f"[stage2b] 正式训练命令：{' '.join(cmd)}", flush=True)
     print(f"[stage2b] 启动时间：{time.strftime('%Y-%m-%d %H:%M:%S %z')}", flush=True)
-    rec = subprocess_run(cmd, "train")
-    write_measure("stage2b-train.json", rec)
+    rec = subprocess_run(cmd, "train", env_extra=env_extra)
+    rec_out = dict(rec)
+    if args.weight_manifest:
+        rec_out["weight_manifest"] = str(args.weight_manifest)
+        rec_out["weight_manifest_sha256"] = _manifest_sha256(args.weight_manifest)
+        rec_out["trainer"] = trainer_name
+    write_measure("stage2b-train.json", rec_out)
     return 0 if rec["exit_code"] == 0 else 1
+
+
+def _require_manifest(path: Path) -> None:
+    """manifest 在场 + 哈希自校验（缺/不符即失败，不回落成不加权）。"""
+    import sys as _sys
+
+    if str(PROJECT_ROOT / "src") not in _sys.path:
+        _sys.path.insert(0, str(PROJECT_ROOT / "src"))
+    from bodydonor.e1b_trainer import load_manifest_checked
+
+    load_manifest_checked(Path(path))
+
+
+def _manifest_sha256(path: Path) -> str | None:
+    """manifest 文档内落盘的 manifest_sha256（measure JSON 记录用）。"""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8")).get("manifest_sha256")
+    except (OSError, ValueError):
+        return None
 
 
 def main() -> int:
@@ -263,6 +314,12 @@ def main() -> int:
     sub.add_parser("short-train", help="nnUNetTrainer_5epochs 端到端验证")
     p_train = sub.add_parser("train", help="正式训练（-tr nnUNetTrainer，标准 1000 epochs）")
     p_train.add_argument("--epochs", type=int, default=1000)
+    for p in (sub._name_parser_map["short-train"], p_train):
+        p.add_argument(
+            "--weight-manifest", type=Path, default=None,
+            help="weight manifest 路径（给了即 -tr nnUNetTrainer_BDWeighted；缺失或"
+                 "哈希不符直接失败，不回落成不加权）",
+        )
     args = ap.parse_args()
 
     if args.cmd == "preprocess":

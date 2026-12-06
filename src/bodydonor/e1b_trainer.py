@@ -1,0 +1,157 @@
+"""e1b 加权训练器核心（M7-NEXT-PLAN §1.4 第 2 项，用户已定 D2/D6）。
+
+按修正后的协议 §6 实现 sample×class 加权 loss 消费：
+
+- CE 逐体素加权：体素权重 = 该体素 GT 类的权重，逐样本内归一化加权均值。
+- Dice 按类加权取负：DiceScore 为正分数，loss 中 ``-weight_dice · DiceScore``；
+  ``batch_dice=False`` 逐样本口径；"unknown" 位置 W=1。
+- 深监督：``L = Σd factor_d · mean_b(loss_d[b])``，factor 沿用 plans
+  （``1/2^i``，末层 0，归一化）。
+- **先得 batch 标量 loss 再乘平均权重不接受**（D2）。
+
+torch 仅在 .venv-nnunet 可用；本模块由该 venv 下的测试与 trainer 导入。
+纯函数（权重张量构造 / 加权 loss）与 manifest 校验在此，nnUNetTrainer 子类
+在 scripts/nnunet_trainer_bd_weighted.py（nnU-Net venv 可发现的路径）。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+# e1b 消费的 manifest 版本（v2 = 0.2 第 15 类语义修正后）
+BD_MANIFEST_VERSION = 2
+
+BD_WEIGHTED_LOSS_CLS_NAME = "BDWeightedDeepSupervisionWrapper"
+
+
+def _weighted_loss_cls():
+    """BDWeightedDeepSupervisionWrapper 类（torch 侧，延迟导入）。
+
+    以平铺模块名导入（nnUNet_extTrainer 的 recursive_find_python_class 同款
+    sys.path 机制）——与测试/nnU-Net 发现路径同一个 module 对象，避免
+    'scripts.' 前缀产生第二个 module 对象（isinstance 失败）。
+    """
+    import sys as _sys
+
+    scripts_dir = Path(__file__).resolve().parents[2] / "scripts"
+    if str(scripts_dir) not in _sys.path:
+        _sys.path.insert(0, str(scripts_dir))
+    import nnunet_trainer_bd_weighted as _m
+
+    return _m.BDWeightedDeepSupervisionWrapper
+
+
+def weights_for_batch(case_ids: list[str], manifest: dict[str, Any]) -> Any:
+    """batch 的 (B, C=16) 权重张量（torch；背景恒 1，"unknown" → 1）。
+
+    按 case_id 查 manifest['weights']——不是 batch 位置（e1b 验收 2：shuffle
+    后权重跟随 case）。缺 case / 缺类即 raise，不静默补值。
+    """
+    import torch
+
+    from .distill_data import DISTILL_CLASSES
+
+    # one-hot 通道 c = label 值 c（label_manager.all_labels = 排序后的 label 值
+    # [1..15]）；类名按 label 值序（= dataset.json labels 序），不是字母序
+    d15 = [DISTILL_CLASSES[i] for i in sorted(DISTILL_CLASSES)]
+    weights = manifest["weights"]
+    out = torch.ones(len(case_ids), 16)
+    for b, cid in enumerate(case_ids):
+        per_class = weights.get(cid)
+        if per_class is None:
+            raise RuntimeError(
+                f"case {cid} 不在 weight manifest 中（缺 case 不静默补值）"
+            )
+        missing = [c for c in d15 if c not in per_class]
+        if missing:
+            raise RuntimeError(
+                f"manifest 缺类（case {cid}）：{missing}（缺类不静默补值）"
+            )
+        for i, cls in enumerate(d15, start=1):
+            w = per_class[cls]
+            out[b, i] = 1.0 if w == "unknown" else float(w)
+    return out
+
+
+def weights_for_case(case_id: str, manifest: dict[str, Any]) -> dict[str, float | str]:
+    """单 case 的权重行（缺 case 即 raise）。"""
+    row = manifest["weights"].get(case_id)
+    if row is None:
+        raise RuntimeError(
+            f"case {case_id} 不在 weight manifest 中（缺 case 不静默补值）"
+        )
+    return row
+
+
+def load_manifest_checked(
+    path: Path,
+    *,
+    expect_manifest_version: int = BD_MANIFEST_VERSION,
+    expect_file_sha256: str | None = None,
+    expect_arm_id: str | None = None,
+) -> dict[str, Any]:
+    """读 manifest + 双重哈希校验（文件 sha256 + manifest_sha256 自校验）。
+
+    任一不符即 raise，不回落（e1b 输入清单：manifest_sha256 与文件哈希双重
+    校验，任一不符即失败、不回落）。expect_arm_id 给出时校验 arm_id（W/U
+    两臂取不同值，协议 §6 cache_isolation）。
+    """
+    if not path.exists():
+        raise RuntimeError(f"weight manifest 缺失：{path}")
+    file_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    if expect_file_sha256 is not None and file_sha != expect_file_sha256:
+        raise RuntimeError(
+            f"manifest 文件哈希不符：expect {expect_file_sha256[:16]}… actual {file_sha[:16]}…"
+            "（任一不符即失败，不回落）"
+        )
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    load_manifest_checked_doc(
+        manifest,
+        expect_manifest_version=expect_manifest_version,
+        expect_arm_id=expect_arm_id,
+    )
+    # manifest_sha256 自校验（canonical JSON 除自身外的哈希）
+    claimed = manifest.get("manifest_sha256")
+    doc_for_hash = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
+    canonical = json.dumps(doc_for_hash, sort_keys=True, ensure_ascii=False)
+    actual = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    if claimed != actual:
+        raise RuntimeError(
+            f"manifest_sha256 自校验不符：expect {str(claimed)[:16]}… actual {actual[:16]}…"
+        )
+    return manifest
+
+
+def load_manifest_checked_doc(
+    manifest: dict[str, Any],
+    *,
+    expect_manifest_version: int = BD_MANIFEST_VERSION,
+    expect_arm_id: str | None = None,
+) -> None:
+    """manifest 文档级校验（版本 / arm_id），不符即 raise。"""
+    version = manifest.get("manifest_version")
+    if version != expect_manifest_version:
+        raise RuntimeError(
+            f"manifest_version {version} 不受支持：e1b 消费指定版本"
+            f" {expect_manifest_version}（版本不符即失败，不回落）"
+        )
+    if expect_arm_id is not None:
+        arm = manifest.get("cache_isolation", {}).get("arm_id")
+        if arm != expect_arm_id:
+            raise RuntimeError(
+                f"manifest arm_id {arm!r} != 期望 {expect_arm_id!r}"
+                "（W/U 两臂取不同 manifest，不回落）"
+            )
+
+
+__all__ = [
+    "BD_MANIFEST_VERSION",
+    "BD_WEIGHTED_LOSS_CLS_NAME",
+    "load_manifest_checked",
+    "load_manifest_checked_doc",
+    "weights_for_batch",
+    "weights_for_case",
+]

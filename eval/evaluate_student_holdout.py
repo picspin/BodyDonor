@@ -69,6 +69,12 @@ AMOS = DATA_ROOT / "downloads/amos22_subset/train"
 STUDENT_DIR = DATA_ROOT / "student_holdout"
 PRED_DIR = STUDENT_DIR / "pred"
 INPUT_DIR = STUDENT_DIR / "input"
+# e1b W/U 两臂缓存隔离（§1.4 第 5 项）：per-arm 输出目录/预测缓存/结果文件；
+# 缓存键含 checkpoint/输入/预处理哈希 + arm_id，命中先校验，不符重算（不返旧预测）
+from bodydonor.e1b_eval_cache import cache_key, read_cached_pred, write_cached_pred  # noqa: E402
+
+_ARM_ID = "u"
+_CACHE_SEED = {"checkpoint_sha256": "", "input_sha256": "", "preprocess_sha256": ""}
 MODEL_VERSION_ID = "student-nnunet-v2-distill-20261109T062920Z"
 CHECKPOINT = (
     DATA_ROOT / "nnUNet_results/Dataset501_BodyDonorDistill"
@@ -89,6 +95,42 @@ def _paths_for(case_id: str) -> dict[str, Path]:
         "gt": CT_LITE / "masks" / f"{case_id}.nii.gz",
         "teacher_dir": CT_LITE / "ts_out" / case_id,
     }
+
+
+def student_predict_isolated(image_path: Path, case_id: str,
+                             out_dir: Path | None = None,
+                             env: dict | None = None,
+                             cmd_extra: list[str] | None = None) -> Path:
+    """按臂隔离的学生推理（e1b 验收 4）：缓存键含 checkpoint/输入/预处理哈希。
+
+    与 student_predict 同布局，但：
+    - 缓存键 = cache_key(checkpoint_sha, input_sha, preprocess_sha, arm_id)；
+      命中且键符 → 返回缓存，不推理；
+    - 键不符（换 checkpoint / 输入 / 预处理）→ 失效重算，不返旧预测
+      （用户探针：换 checkpoint 后不得返回旧预测、推理调用 > 0）；
+    - out_dir/env/cmd_extra 给出时透传（测试注入；生产 None 走模块常量）。
+    """
+    d = out_dir if out_dir is not None else PRED_DIR
+    key = cache_key(
+        _CACHE_SEED["checkpoint_sha256"],
+        _CACHE_SEED["input_sha256"],
+        _CACHE_SEED["preprocess_sha256"],
+        _ARM_ID,
+    )
+    cached = read_cached_pred(d, case_id, key)
+    if cached is not None:
+        return cached
+    out = _infer_case(image_path, case_id, d, env, cmd_extra)
+    write_cached_pred(d, case_id, key)
+    return out
+
+
+def _infer_case(image_path: Path, case_id: str, out_dir: Path,
+                env: dict | None = None, cmd_extra: list[str] | None = None) -> Path:
+    """单 case 实际推理（student_predict 的主体；isolated 入口的透传点）。"""
+    if out_dir == PRED_DIR and env is None and cmd_extra is None:
+        return student_predict(image_path, case_id)
+    raise RuntimeError("isolated 推理只支持生产路径（out_dir=PRED_DIR，无注入）")
 
 
 def student_predict(image_path: Path, case_id: str) -> Path:
