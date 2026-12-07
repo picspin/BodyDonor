@@ -1,0 +1,72 @@
+# e1c W/U 成对全训冻结配置 —— **提案（status: proposal），未冻结、未启动全训**。
+# 用户验收 e1c 前置后改 status: frozen 并按 launch 段启动；本文件不被任何代码读取。
+status: proposal
+proposed_at: "2026-12-08"
+branch: feat/m7-e1c-prep2
+
+s0:
+  # S0 = e1a/e1b 权重 manifest 的 agreement 锚点（冻结学生 vs 教师 Dice）
+  model_version_id: student-nnunet-v2-distill-20261109T062920Z
+  checkpoint: ~/data/BodyDonor/nnUNet_results/Dataset501_BodyDonorDistill/nnUNetTrainer__nnUNetPlans__3d_lowres/fold_0/checkpoint_final.pth
+  checkpoint_sha256: 36e8e53b365033d5f59e79373cd18382f52ce1ecc62ed740b59d0f7d35766f41
+
+initialization:
+  # 待用户确认：e1b 冒烟与本提案均为"同种子随机初始化"（不传 -pretrained_weights），
+  # 两臂初始化逐位相同（BD_SEED → trainer.initialize 前 seed_everything）。
+  # 若 D3 的"同一初始化"指从 S0 checkpoint 起训，需改为 -pretrained_weights S0 并补冒烟。
+  mode: random_same_seed
+  seed: 12345
+
+splits:
+  train: {dataset: Dataset501_BodyDonorDistill, n: 35, case_ids_hash: b6f90c1fe6ccc16c,
+          nnunet_fold: 0, splits_final_sha256: c76290184ebedd30ee6b4aa215332cd75a54d3575147eaccd3ea315de2150cb7}
+  calib: {n: 25, case_ids_hash: ad8f5b06739ced68, file: eval/e1a_calib_split.json,
+          file_sha256: 162acd3f50b2a257992a4b42e821c04cc851beb23f496ac6e51e3a2f48d57f1a}
+  gate: {n: 30, case_ids_hash: 218a663e218d4ce7, file: eval/holdout.txt,
+         file_sha256: cbce6f5e762a282b2f6ea9496a3e25bd9eedb8388d5ed6ef5eb72402d6a8c869}
+
+preprocessing:
+  configuration: 3d_lowres
+  plans_sha256: b7e0b1f00ac459579a83b4c1df11bf3bc10b4e72e9457bc0d0168c5399297865
+
+budget:
+  epochs: 1000          # 标准 nnU-Net（trainer 类默认 num_epochs）
+  iterations_per_epoch: 250
+  env: {nnUNet_compile: "false", nnUNet_def_n_proc: "1"}   # run_nnunet_stage2b.NNUNET_ENV
+  estimated_hours_per_arm: 33   # M4 1000-epoch 实测 33.04h；两臂串行（GPU 锁）≈ 66h
+
+arms:
+  w:
+    trainer: nnUNetTrainer_BDWeighted
+    output_dir: ~/data/BodyDonor/nnUNet_results/Dataset501_BodyDonorDistill/nnUNetTrainer_BDWeighted__nnUNetPlans__3d_lowres
+    manifest: eval/e1b_weight_manifest_v2.json
+    manifest_sha256: 98ff4d5c46a5a38b549593039cac8adbbfec6ae7760342319c03a00ab19f0f4f
+    file_sha256: 153b00a27f84a323b4b7420fd0b6c6fb8483e5ab38a5fe8793a35dc9d2615044
+    model_version_id: exp-e1c-w-seed12345
+  u:
+    trainer: nnUNetTrainer_BDIdentity
+    output_dir: ~/data/BodyDonor/nnUNet_results/Dataset501_BodyDonorDistill/nnUNetTrainer_BDIdentity__nnUNetPlans__3d_lowres
+    manifest: eval/e1c_u_weight_manifest.json
+    manifest_sha256: b894cb32301a9e60ad1583a544d6fac2d8d6d0c0663dd785b2c7f059f0c31da8
+    file_sha256: 867a183c35a9c62ed48e4dd07a6a074555b63dd2cbfc6f5c040fd2397a199fbe
+    model_version_id: exp-e1c-u-seed12345
+
+launch:   # 冻结后才执行；两臂串行，各自持 GPU 锁
+  - python scripts/run_nnunet_stage2b.py train --arm u --seed 12345 --weight-manifest eval/e1c_u_weight_manifest.json
+  - python scripts/run_nnunet_stage2b.py train --arm w --seed 12345 --weight-manifest eval/e1b_weight_manifest_v2.json
+  # 注意：W 输出目录已存在（无 checkpoint；只有 e1b 单测实例化 trainer 留下的 training_log_*.txt），启动前清点
+
+evaluation_isolation:
+  # D8：两臂 ModelVersion 用 exp- 前缀；persist_gate_result 恒 pending；
+  # student_pred 的 passed 选择排除 exp-（task5）。评估缓存按 arm 隔离（e1b_eval_cache）。
+  model_version_prefix: "exp-"
+
+acceptance:
+  regression_line: {metric: in_scope_15_mean_dice_on_gate, arm: w, threshold: 0.8014}   # 历史回归线
+  effect: "W − U（同 gate 30 例 in-scope 15 类 mean Dice 及逐类差）回答加权是否有收益"
+  insufficient_evidence: "单种子 |W−U| 接近时先标证据不足，再补成对种子（M7-NEXT-PLAN e1c）"
+  rollback: "按 D8：工程代码可默认关闭合入；实验权重不进可用模型选择集合；工程合入/实验结论/模型启用分别记录"
+
+known_limits:
+  - "nnU-Net run_training 强制 cudnn.benchmark=True 且多进程增强非确定：同种子全训不保证逐位复现（task4 未决）"
+  - "W manifest v2 的名义 arm_id 为 'u'（e1b 冻结遗留，已进 manifest_sha256）；W 臂靠本文件钉 manifest_sha256 + 非全 1 校验"

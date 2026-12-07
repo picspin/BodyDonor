@@ -30,3 +30,4 @@
   - 生产库核对（只读）：model_versions 共 1 行 `student-nnunet-v2-distill-20261109T062920Z`（passed），无 `exp-` 行，新过滤对现状零影响。
   - 测试 `tests/test_e1c_experiment_isolation.py` 6 项：实现前 ImportError（红）；实现后连同既有 test_holdout/test_student_pred 共 34 passed。
   - 未覆盖：前缀约定靠调用方遵守——e1c 注册 W/U ModelVersion 时须用 `exp-` 前缀（`scripts/register_student_model.py` 未改；冻结配置里写明 ID）。
+- 00:45 frozen config 提案 `config/e1c_frozen_config.yaml`（status: proposal，代码不读取）：S0 ID+sha256、三集哈希+文件哈希、plans/splits 哈希、1000 epoch、seed 12345、两臂 trainer/输出目录/manifest 两种哈希/exp- MV ID、验收门。哈希均本轮 sha256sum 实测。**未启动全训。** 待用户确认：初始化方式（同种子随机 vs 从 S0 起训）。
