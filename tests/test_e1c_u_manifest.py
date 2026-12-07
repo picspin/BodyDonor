@@ -18,7 +18,8 @@ W = ROOT / "eval/e1b_weight_manifest_v2.json"
 
 
 def _builder():
-    spec = importlib.util.spec_from_file_location("build_e1c_u", ROOT / "scripts/build_e1c_u_manifest.py")
+    path = ROOT / "scripts/build_e1c_u_manifest.py"
+    spec = importlib.util.spec_from_file_location("build_e1c_u", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

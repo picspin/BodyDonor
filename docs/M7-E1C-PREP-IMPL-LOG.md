@@ -16,3 +16,10 @@
 | eval/e1a_weight_manifest.json | （v1，作废） | 2f6d5a9d…272f5 | prostate 0.5731/n=25 含 uterus |
 | eval/e1b_weight_manifest_v2.json | W | 98ff4d5c…19f0f4f | prostate 0.7405/n=18 |
 | eval/e1c_u_weight_manifest.json | U | b894cb32…c31da8 | 全 1.0，derived_from v2 |
+- 22:18–23:19 task1(d) 两臂 5 epoch 冒烟（`~/m4-logs/e1c-prep2/smoke.sh`，串行各持 GPU 锁，seed 12345；跑前备份 e1b 冒烟目录为 `nnUNetTrainer_BDWeighted5epochs__…-e1b-backup`，其 checkpoint sha256 `3255e05a…`）：
+  - U：exit 0，1826.9s，峰值 9607 MiB，Mean Val Dice 0.0523；目录 `nnUNetTrainer_BDIdentity5epochs__nnUNetPlans__3d_lowres`；checkpoint sha256 `5214fc99…51aff`，`trainer_name=nnUNetTrainer_BDIdentity5epochs`，train_losses 0.4775/0.2762/0.2427/0.2141/0.2098；manifest_sha256 b894cb32…。
+  - W：exit 0，1774.4s，峰值 9607 MiB，Mean Val Dice 0.0546；目录 `nnUNetTrainer_BDWeighted5epochs__…`；checkpoint sha256 `89993…85bb5`，`trainer_name=nnUNetTrainer_BDWeighted5epochs`，train_losses 0.4426/0.2521/0.1932/0.1617/0.1443；manifest_sha256 98ff4d5c…。
+  - **不互覆**：U checkpoint sha256 在 W 跑前/跑后一致（`u_ckpt_after_u.sha` == `u_ckpt_after_w.sha` = 5214fc99…）。测量记录 `~/m4-logs/stage2b-short-train-{u,w}.json`（含 arm/trainer/output_dir/manifest 哈希/seed）。
+- 22:52 task3(a) 元数据：Zenodo record 7262581 的 `labeled_data_meta_0000_0599.csv` 是**独立 record 文件**（非仅在 zip 内），API 直接下载 35206 B，sha256 `cdb3ba1a…e143`，存 `~/data/BodyDonor/amos22_meta/`。列 `Patient's Sex`。25 例逐例对照：18 例 M = 先前 18 prostate；6 例 F = 先前 6 uterus（0076/0083/0086/0094/0097/0109）；amos_0104 为 F 且 GT 无 label 15。**完全一致，0 例冲突**。
+- 23:00 task3(b) 第二量度（世界坐标 RAS mm，独立重算）：label-15 体积 prostate 组 10.2–31.3 mL vs uterus 组 33.0–129.7 mL（不重叠）；S-I 差 prostate −39.8～−13.2 mm / uterus +9.2～+28.0 mm（与 e1b 体素 z 差同号，一致）；A-P 差两组均为负（都在膀胱后方，不区分组，如实记录）。教师 Dice 重算 prostate 0.5366–0.8682、uterus 全 0。
+- 23:05 task3(c)(d)：`scripts/build_label15_evidence.py`（不调用 judge_label15，主判据=元数据性别）→ `eval/label15_semantics_evidence.json`（入仓）；prostate reliability 从制品推导 mean=0.740475/n=18 = v2 值。`--verify` 凭原始数据重算与制品比对：OK（约 1m45s）。测试 `tests/test_e1c_label15_evidence.py` 4 passed。

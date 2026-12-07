@@ -1,0 +1,747 @@
+{
+ "artifact": "label15_semantics_evidence",
+ "version": 1,
+ "rule": {
+  "primary": "AMOS 元数据 Patient's Sex：M→prostate、F→uterus；GT 无 label 15→none",
+  "cross_check_image": "si_delta_mm<0（label-15 在膀胱下方）应对应 prostate，>0 对应 uterus",
+  "second_measure": "volume_ml 与 ap_delta_mm（与 S-I 质心差独立的量度）按组给范围",
+  "not_used": "未调用 bodydonor.label15_semantics.judge_label15（不以教师 Dice 作判据）"
+ },
+ "sources": {
+  "metadata_csv": {
+   "url": "https://zenodo.org/api/records/7262581/files/labeled_data_meta_0000_0599.csv/content",
+   "local": "/home/gogvf/data/BodyDonor/amos22_meta/labeled_data_meta_0000_0599.csv",
+   "sha256": "cdb3ba1abe26940e71288fcae1c8f5839ff6428d169c2d7261453e8cc413e143",
+   "zenodo_record": "7262581",
+   "license": "CC BY 4.0"
+  },
+  "calib_split": {
+   "path": "eval/e1a_calib_split.json",
+   "sha256": "162acd3f50b2a257992a4b42e821c04cc851beb23f496ac6e51e3a2f48d57f1a"
+  },
+  "calib_root": "/home/gogvf/data/BodyDonor/calib/amos22_ct",
+  "gt": "{case}/labelsTr.nii.gz（label 14=膀胱，15=prostate/uterus）",
+  "teacher": "{case}/ts_out/prostate.nii.gz",
+  "coordinates": "nibabel affine → RAS+ mm"
+ },
+ "groups": {
+  "prostate": {
+   "n": 18,
+   "case_ids": [
+    "amos_0069",
+    "amos_0071",
+    "amos_0072",
+    "amos_0075",
+    "amos_0077",
+    "amos_0078",
+    "amos_0079",
+    "amos_0081",
+    "amos_0084",
+    "amos_0088",
+    "amos_0089",
+    "amos_0092",
+    "amos_0098",
+    "amos_0099",
+    "amos_0102",
+    "amos_0103",
+    "amos_0105",
+    "amos_0110"
+   ]
+  },
+  "uterus": {
+   "n": 6,
+   "case_ids": [
+    "amos_0076",
+    "amos_0083",
+    "amos_0086",
+    "amos_0094",
+    "amos_0097",
+    "amos_0109"
+   ]
+  },
+  "none": {
+   "n": 1,
+   "case_ids": [
+    "amos_0104"
+   ]
+  }
+ },
+ "group_ranges": {
+  "prostate": {
+   "teacher_prostate_dice": [
+    0.536644,
+    0.868152
+   ],
+   "si_delta_mm": [
+    -39.829,
+    -13.169
+   ],
+   "ap_delta_mm": [
+    -36.944,
+    -7.093
+   ],
+   "volume_ml": [
+    10.247,
+    31.341
+   ]
+  },
+  "uterus": {
+   "teacher_prostate_dice": [
+    0.0,
+    0.0
+   ],
+   "si_delta_mm": [
+    9.248,
+    28.022
+   ],
+   "ap_delta_mm": [
+    -34.138,
+    -2.302
+   ],
+   "volume_ml": [
+    32.96,
+    129.746
+   ]
+  }
+ },
+ "image_si_disagreements": [],
+ "prostate_reliability": {
+  "per_case_dice": {
+   "amos_0069": 0.743537,
+   "amos_0071": 0.788774,
+   "amos_0072": 0.711127,
+   "amos_0075": 0.661264,
+   "amos_0077": 0.688337,
+   "amos_0078": 0.832098,
+   "amos_0079": 0.552591,
+   "amos_0081": 0.78866,
+   "amos_0084": 0.7921,
+   "amos_0088": 0.737135,
+   "amos_0089": 0.868152,
+   "amos_0092": 0.536644,
+   "amos_0098": 0.818406,
+   "amos_0099": 0.716377,
+   "amos_0102": 0.740559,
+   "amos_0103": 0.808054,
+   "amos_0105": 0.678799,
+   "amos_0110": 0.865932
+  },
+  "n": 18,
+  "sum": 13.328546,
+  "mean": 0.740475,
+  "manifest_v2_value": 0.740475
+ },
+ "cases": [
+  {
+   "case_id": "amos_0069",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.743537,
+   "teacher_prostate_voxels": 7897,
+   "gt_sha256": "c63f9391ad2e04ece59419502ef7836922bdf7709c732f2e0e96b1d283645400",
+   "teacher_sha256": "7e3c9070a63d8ef6d2cdcb4835f804c9a6f6c069e28642df07a2e0d44299a2f9",
+   "label15_centroid_ras_mm": [
+    13.735,
+    -43.037,
+    1303.664
+   ],
+   "bladder_centroid_ras_mm": [
+    20.368,
+    -21.493,
+    1322.584
+   ],
+   "si_delta_mm": -18.92,
+   "ap_delta_mm": -21.544,
+   "volume_ml": 19.71,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -18.92 mm → prostate"
+  },
+  {
+   "case_id": "amos_0071",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.788774,
+   "teacher_prostate_voxels": 7801,
+   "gt_sha256": "6690be5d9e0e0e5286628a1a16cd5ae88251ecd8418329f39d9d972942cb3d3f",
+   "teacher_sha256": "7ce906216c0a3b99edb81aa5efb3ed245993f11f18d9d0545d82be51dd0fe418",
+   "label15_centroid_ras_mm": [
+    16.238,
+    -42.416,
+    360.575
+   ],
+   "bladder_centroid_ras_mm": [
+    16.359,
+    -11.635,
+    385.257
+   ],
+   "si_delta_mm": -24.682,
+   "ap_delta_mm": -30.781,
+   "volume_ml": 27.335,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -24.682 mm → prostate"
+  },
+  {
+   "case_id": "amos_0072",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.711127,
+   "teacher_prostate_voxels": 11581,
+   "gt_sha256": "b6bcd551286bdab2b2b9b8737a637833daf65184841ad5847dcc8824b4211bb2",
+   "teacher_sha256": "a1cbfae54f5cb2bdf41da52a6df360f081ca28563587c08f27c3040910cd1438",
+   "label15_centroid_ras_mm": [
+    0.19,
+    -173.007,
+    95.345
+   ],
+   "bladder_centroid_ras_mm": [
+    5.577,
+    -150.12,
+    108.514
+   ],
+   "si_delta_mm": -13.169,
+   "ap_delta_mm": -22.887,
+   "volume_ml": 19.65,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -13.169 mm → prostate"
+  },
+  {
+   "case_id": "amos_0075",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.661264,
+   "teacher_prostate_voxels": 9919,
+   "gt_sha256": "a386fd9dfd26355f096ef1cff048c8f7aac756859a109c7d6e166516100c0c3b",
+   "teacher_sha256": "7f30af42c6209e7e4d36f168992bba421688f6b6cff988f2bf5c5ef5fdc3d13e",
+   "label15_centroid_ras_mm": [
+    -4.165,
+    -8.654,
+    1424.54
+   ],
+   "bladder_centroid_ras_mm": [
+    -7.365,
+    6.404,
+    1446.321
+   ],
+   "si_delta_mm": -21.781,
+   "ap_delta_mm": -15.058,
+   "volume_ml": 17.214,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -21.781 mm → prostate"
+  },
+  {
+   "case_id": "amos_0076",
+   "sex_meta": "F",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.0,
+   "teacher_prostate_voxels": 0,
+   "gt_sha256": "ed1fdad853e4d3d8f38ded5ff7abf764a1c3b601e45ce5160e5f31d21ba67ab0",
+   "teacher_sha256": "f615bf7b68694b2de4f391308d1b19e5a9512fc134f175585cc6a2be5228b6be",
+   "label15_centroid_ras_mm": [
+    -2.802,
+    -208.881,
+    79.093
+   ],
+   "bladder_centroid_ras_mm": [
+    0.862,
+    -174.743,
+    69.845
+   ],
+   "si_delta_mm": 9.248,
+   "ap_delta_mm": -34.138,
+   "volume_ml": 32.96,
+   "judgment": "uterus",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=F → uterus；影像 S-I 差 9.248 mm → uterus"
+  },
+  {
+   "case_id": "amos_0077",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.688337,
+   "teacher_prostate_voxels": 11218,
+   "gt_sha256": "acb28e49aa31e82ffcdab1f6e784d0dfb0598535956f3ca9d8638a75c78e27dc",
+   "teacher_sha256": "a96fea08860c772b4f5beb41983da3d32914409d22d627229b43ef732549bab5",
+   "label15_centroid_ras_mm": [
+    -1.278,
+    -159.944,
+    104.483
+   ],
+   "bladder_centroid_ras_mm": [
+    -1.021,
+    -139.935,
+    128.823
+   ],
+   "si_delta_mm": -24.34,
+   "ap_delta_mm": -20.009,
+   "volume_ml": 14.367,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -24.34 mm → prostate"
+  },
+  {
+   "case_id": "amos_0078",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.832098,
+   "teacher_prostate_voxels": 6869,
+   "gt_sha256": "afa824e761b928175c55879269304cb8afbbc94ca9589862793f13ebaec74be1",
+   "teacher_sha256": "72566cfd22da74c69c8a6973dbd42644519d733e4b4338abc9137ee07e26d917",
+   "label15_centroid_ras_mm": [
+    2.5,
+    -29.194,
+    -425.203
+   ],
+   "bladder_centroid_ras_mm": [
+    5.014,
+    4.115,
+    -385.374
+   ],
+   "si_delta_mm": -39.829,
+   "ap_delta_mm": -33.309,
+   "volume_ml": 21.064,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -39.829 mm → prostate"
+  },
+  {
+   "case_id": "amos_0079",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.552591,
+   "teacher_prostate_voxels": 19864,
+   "gt_sha256": "327eaa4696c41e86f1c61f847517b55485c9967f2a0e79535beb091d8017ca36",
+   "teacher_sha256": "70f8279edf3527231173b0ece4630b5b9d66ff4b4d04faa4480b04ee6a0c3a72",
+   "label15_centroid_ras_mm": [
+    8.397,
+    -142.507,
+    223.635
+   ],
+   "bladder_centroid_ras_mm": [
+    14.05,
+    -120.502,
+    241.693
+   ],
+   "si_delta_mm": -18.058,
+   "ap_delta_mm": -22.005,
+   "volume_ml": 26.679,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -18.058 mm → prostate"
+  },
+  {
+   "case_id": "amos_0081",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.78866,
+   "teacher_prostate_voxels": 14968,
+   "gt_sha256": "76f122c0ac540e749d6cce8f2fde4cbfbc140c3a2d621414f80f2b2cc74319e4",
+   "teacher_sha256": "e14f0a8689adbd323356d36ea7b8a584c910a44cfed9b05c35a0b2fe8219e3b1",
+   "label15_centroid_ras_mm": [
+    -2.985,
+    -177.455,
+    98.786
+   ],
+   "bladder_centroid_ras_mm": [
+    -1.944,
+    -152.958,
+    114.673
+   ],
+   "si_delta_mm": -15.887,
+   "ap_delta_mm": -24.497,
+   "volume_ml": 20.559,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -15.887 mm → prostate"
+  },
+  {
+   "case_id": "amos_0083",
+   "sex_meta": "F",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.0,
+   "teacher_prostate_voxels": 0,
+   "gt_sha256": "b1a0e8bc8a387f78da190c8ec602726fb100552f8f330ee6ca40a5c1c1f744de",
+   "teacher_sha256": "218d1b2ea67546df156d27de06bed516edc03285f5222faa9f74359655a00212",
+   "label15_centroid_ras_mm": [
+    12.315,
+    -49.344,
+    -564.017
+   ],
+   "bladder_centroid_ras_mm": [
+    10.952,
+    -21.999,
+    -592.039
+   ],
+   "si_delta_mm": 28.022,
+   "ap_delta_mm": -27.345,
+   "volume_ml": 45.455,
+   "judgment": "uterus",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=F → uterus；影像 S-I 差 28.022 mm → uterus"
+  },
+  {
+   "case_id": "amos_0084",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.7921,
+   "teacher_prostate_voxels": 9803,
+   "gt_sha256": "d5452616b211d20bf5f22b2a43d4f7536e6e13276b147b6f8020dc87d099973c",
+   "teacher_sha256": "7a5ed1b5b674641f69bb73ae9b9b4a085a2948264a3b88563538208fb10bd8f5",
+   "label15_centroid_ras_mm": [
+    -0.633,
+    -7.693,
+    1434.441
+   ],
+   "bladder_centroid_ras_mm": [
+    2.356,
+    18.266,
+    1470.877
+   ],
+   "si_delta_mm": -36.436,
+   "ap_delta_mm": -25.959,
+   "volume_ml": 27.619,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -36.436 mm → prostate"
+  },
+  {
+   "case_id": "amos_0086",
+   "sex_meta": "F",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.0,
+   "teacher_prostate_voxels": 0,
+   "gt_sha256": "ee6e907a4da9161e965be9985b7bd33d69feb0c8cc86811f0ebecb9f7a0d1278",
+   "teacher_sha256": "f0bbd95a3fbd9e6b0c902397091c722ed9d2c0a00b2e10261adc778bd5b0adae",
+   "label15_centroid_ras_mm": [
+    -0.177,
+    -20.839,
+    1211.646
+   ],
+   "bladder_centroid_ras_mm": [
+    16.414,
+    -2.62,
+    1193.585
+   ],
+   "si_delta_mm": 18.061,
+   "ap_delta_mm": -18.219,
+   "volume_ml": 53.578,
+   "judgment": "uterus",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=F → uterus；影像 S-I 差 18.061 mm → uterus"
+  },
+  {
+   "case_id": "amos_0088",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.737135,
+   "teacher_prostate_voxels": 6208,
+   "gt_sha256": "e11b4fda234d2a5d5bc134294954aa361b52ebc11961b129262ee463e5d0145b",
+   "teacher_sha256": "76a00fb4ed0bb8e410d48bdd61031b2f45c8d7252ccd1de992f43a4b2e0c4e8e",
+   "label15_centroid_ras_mm": [
+    6.875,
+    -22.585,
+    1340.152
+   ],
+   "bladder_centroid_ras_mm": [
+    5.552,
+    -12.175,
+    1356.151
+   ],
+   "si_delta_mm": -15.999,
+   "ap_delta_mm": -10.41,
+   "volume_ml": 23.83,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -15.999 mm → prostate"
+  },
+  {
+   "case_id": "amos_0089",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.868152,
+   "teacher_prostate_voxels": 4778,
+   "gt_sha256": "40f0cb5c22b0bed765357764825b4c3b33fa4443f7c174bd467337f9454901d5",
+   "teacher_sha256": "def7a06be21a41397a88b65a59491f8368c4c3f078da36adf6dc5f67af0798d5",
+   "label15_centroid_ras_mm": [
+    3.018,
+    -61.805,
+    1288.02
+   ],
+   "bladder_centroid_ras_mm": [
+    9.67,
+    -24.861,
+    1324.35
+   ],
+   "si_delta_mm": -36.33,
+   "ap_delta_mm": -36.944,
+   "volume_ml": 21.008,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -36.33 mm → prostate"
+  },
+  {
+   "case_id": "amos_0092",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.536644,
+   "teacher_prostate_voxels": 4099,
+   "gt_sha256": "865a0374a54156e078ab1023e2b7b431d3277806f5b66c0c121af11ca47f2cd6",
+   "teacher_sha256": "c21e0386c96f51723a97284987a172c4a699cddae90482e1e9ce5af3a16ea589",
+   "label15_centroid_ras_mm": [
+    -2.784,
+    -32.905,
+    1275.899
+   ],
+   "bladder_centroid_ras_mm": [
+    -3.664,
+    -16.781,
+    1294.142
+   ],
+   "si_delta_mm": -18.243,
+   "ap_delta_mm": -16.124,
+   "volume_ml": 10.371,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -18.243 mm → prostate"
+  },
+  {
+   "case_id": "amos_0094",
+   "sex_meta": "F",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.0,
+   "teacher_prostate_voxels": 0,
+   "gt_sha256": "cb2178025c2963d8e8b5d1b7782835d5e337582b72ca9c821127ab23b95772f9",
+   "teacher_sha256": "d6757f0b592e6536d92623a813738630c1d1715ec4555ceab6fd5047f8185d9a",
+   "label15_centroid_ras_mm": [
+    -7.853,
+    -6.255,
+    1275.947
+   ],
+   "bladder_centroid_ras_mm": [
+    9.674,
+    15.48,
+    1252.653
+   ],
+   "si_delta_mm": 23.294,
+   "ap_delta_mm": -21.735,
+   "volume_ml": 89.506,
+   "judgment": "uterus",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=F → uterus；影像 S-I 差 23.294 mm → uterus"
+  },
+  {
+   "case_id": "amos_0097",
+   "sex_meta": "F",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.0,
+   "teacher_prostate_voxels": 0,
+   "gt_sha256": "302ab6e9b09b7098cdf4cff28419a5dec00a0732832b9434fa4212badb8ecb5d",
+   "teacher_sha256": "c8a3f135bb49878033cbdbf28e8011bdc0c681d1018fb5a8b14797a58fd1e1e7",
+   "label15_centroid_ras_mm": [
+    -12.971,
+    -1.415,
+    -324.726
+   ],
+   "bladder_centroid_ras_mm": [
+    27.611,
+    0.887,
+    -346.219
+   ],
+   "si_delta_mm": 21.493,
+   "ap_delta_mm": -2.302,
+   "volume_ml": 129.746,
+   "judgment": "uterus",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=F → uterus；影像 S-I 差 21.493 mm → uterus"
+  },
+  {
+   "case_id": "amos_0098",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.818406,
+   "teacher_prostate_voxels": 7626,
+   "gt_sha256": "42d4edd4724e27a629ea288ef5fbc7282eb191fbb39f2f6f24c27173230dea9e",
+   "teacher_sha256": "58ec468282411767898078736e9782923adc49851ffc306d9d2530ec1c06e47e",
+   "label15_centroid_ras_mm": [
+    17.911,
+    -14.979,
+    1031.428
+   ],
+   "bladder_centroid_ras_mm": [
+    18.174,
+    15.955,
+    1055.396
+   ],
+   "si_delta_mm": -23.968,
+   "ap_delta_mm": -30.934,
+   "volume_ml": 20.141,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -23.968 mm → prostate"
+  },
+  {
+   "case_id": "amos_0099",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.716377,
+   "teacher_prostate_voxels": 12220,
+   "gt_sha256": "cf35ae09269aa8782ea2b13a2b08077af5a0bdac76b411b87eb05c7e5119d6d6",
+   "teacher_sha256": "56e9eabd195888c6217db02b6aafc75c6dd0d5db6aca68ce78270a48248efaf4",
+   "label15_centroid_ras_mm": [
+    -18.583,
+    -144.626,
+    120.941
+   ],
+   "bladder_centroid_ras_mm": [
+    -8.988,
+    -120.017,
+    143.776
+   ],
+   "si_delta_mm": -22.835,
+   "ap_delta_mm": -24.609,
+   "volume_ml": 26.228,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -22.835 mm → prostate"
+  },
+  {
+   "case_id": "amos_0102",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.740559,
+   "teacher_prostate_voxels": 5056,
+   "gt_sha256": "55ff7e50e0331bb73b02d10e9836553fb65c2518720a99551030840efddd9710",
+   "teacher_sha256": "35dfafeb70fb3fc274410c463b65342dbaf1939ad084ca0a7a30b2daecab014d",
+   "label15_centroid_ras_mm": [
+    21.213,
+    -183.804,
+    50.735
+   ],
+   "bladder_centroid_ras_mm": [
+    21.206,
+    -158.643,
+    72.576
+   ],
+   "si_delta_mm": -21.841,
+   "ap_delta_mm": -25.161,
+   "volume_ml": 10.247,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -21.841 mm → prostate"
+  },
+  {
+   "case_id": "amos_0103",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.808054,
+   "teacher_prostate_voxels": 16665,
+   "gt_sha256": "4c675c2cc5b44d92a8eb04de19f073d48fdc326e8bf3b705e35e4e572c5438bc",
+   "teacher_sha256": "6a06a52c3a2a5fa8e3454d75814ec09ee55d6b1554c49ce9557f5e4dfe475cc0",
+   "label15_centroid_ras_mm": [
+    13.191,
+    -206.19,
+    81.19
+   ],
+   "bladder_centroid_ras_mm": [
+    7.68,
+    -179.022,
+    103.939
+   ],
+   "si_delta_mm": -22.749,
+   "ap_delta_mm": -27.168,
+   "volume_ml": 25.503,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -22.749 mm → prostate"
+  },
+  {
+   "case_id": "amos_0104",
+   "sex_meta": "F",
+   "label15_present": false,
+   "teacher_prostate_dice": 1.0,
+   "teacher_prostate_voxels": 0,
+   "gt_sha256": "a9e5e24e73b9473f590b5615c434fd0a396ff83d227f9346436c83303858d235",
+   "teacher_sha256": "d8934fcee2cb4391c390119c764042f5df431dcd8855295ac99291039bf863b7",
+   "judgment": "none",
+   "basis": "GT 不含 label 15"
+  },
+  {
+   "case_id": "amos_0105",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.678799,
+   "teacher_prostate_voxels": 6863,
+   "gt_sha256": "545955d90c851ba6aaf76b87548e77314973893de8ce399cfa30f57b78a87530",
+   "teacher_sha256": "85650d1c17d1a95dca6af088c06cf3f05196ef30500b9a78a2220cb949d19f03",
+   "label15_centroid_ras_mm": [
+    15.193,
+    -182.887,
+    36.157
+   ],
+   "bladder_centroid_ras_mm": [
+    16.287,
+    -175.794,
+    51.693
+   ],
+   "si_delta_mm": -15.536,
+   "ap_delta_mm": -7.093,
+   "volume_ml": 12.351,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -15.536 mm → prostate"
+  },
+  {
+   "case_id": "amos_0109",
+   "sex_meta": "F",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.0,
+   "teacher_prostate_voxels": 0,
+   "gt_sha256": "3773b856d9c26b746d5728ad0ca8f59d6582da8cd3808615faeba14bd8dcd7e3",
+   "teacher_sha256": "aaa6a3237eea5a7c33798194af4e73ec99bea246148e59adb088335440206d20",
+   "label15_centroid_ras_mm": [
+    -25.154,
+    -187.83,
+    -178.694
+   ],
+   "bladder_centroid_ras_mm": [
+    -10.582,
+    -183.6,
+    -203.16
+   ],
+   "si_delta_mm": 24.466,
+   "ap_delta_mm": -4.23,
+   "volume_ml": 52.255,
+   "judgment": "uterus",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=F → uterus；影像 S-I 差 24.466 mm → uterus"
+  },
+  {
+   "case_id": "amos_0110",
+   "sex_meta": "M",
+   "label15_present": true,
+   "teacher_prostate_dice": 0.865932,
+   "teacher_prostate_voxels": 8539,
+   "gt_sha256": "8970fd993f28e88b8f436b495f9405baaf8f31c064dc4080864f1cee4d23cc08",
+   "teacher_sha256": "0f991562b80d2c6f6497aa5dfdf8677604b6978027931337806a7476e1391012",
+   "label15_centroid_ras_mm": [
+    -1.835,
+    -13.961,
+    1170.4
+   ],
+   "bladder_centroid_ras_mm": [
+    -1.762,
+    15.002,
+    1188.921
+   ],
+   "si_delta_mm": -18.521,
+   "ap_delta_mm": -28.963,
+   "volume_ml": 31.341,
+   "judgment": "prostate",
+   "image_si_agrees": true,
+   "basis": "元数据 sex=M → prostate；影像 S-I 差 -18.521 mm → prostate"
+  }
+ ]
+}
