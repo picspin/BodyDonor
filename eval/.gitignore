@@ -12,6 +12,8 @@
 !e1a_weight_manifest.json
 !e1a_raw_agreement.json
 !e1b_weight_manifest_v2.json
+!e1c_u_weight_manifest.json
+!label15_semantics_evidence.json
 !.gitignore
 !build_holdout.py
 !evaluate_holdout.py
