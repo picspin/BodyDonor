@@ -370,6 +370,16 @@ def check_per_class_coverage(
 # 门禁结果落库（ModelVersion.gate_metrics 来源，proposal §8）
 # ---------------------------------------------------------------------------
 
+# e1c W/U 实验评估命名空间（D8）：model_version_id 以此前缀开头即实验行——
+# persist_gate_result 恒写 pending；student_pred 的 passed 选择排除此前缀
+EXPERIMENT_MV_PREFIX = "exp-"
+
+
+def is_experiment_model_version(model_version_id: str) -> bool:
+    """实验 ModelVersion（e1c W/U 等）判定：id 以 EXPERIMENT_MV_PREFIX 开头。"""
+    return model_version_id.startswith(EXPERIMENT_MV_PREFIX)
+
+
 def persist_gate_result(
     settings: Any,
     model_version_id: str,
@@ -381,6 +391,8 @@ def persist_gate_result(
     - model_version 不存在 → ModelVersionError（不静默建行；ModelVersion 由
       蒸馏训练侧创建，本函数只更新门禁结果字段）
     - 写路径走单一写入纪律（db.write_lock，M0-fix）
+    - 实验行（id 以 EXPERIMENT_MV_PREFIX 开头）：gate_status 恒 pending，
+      gate_metrics 加 experiment=True / experiment_passed（D8，不进 passed 选择集合）
     """
     from sqlalchemy import select
 
@@ -404,8 +416,15 @@ def persist_gate_result(
                         f"unknown model version: {model_version_id}"
                         "（门禁结果只更新已存在的 ModelVersion 行）"
                     )
-                mv.gate_status = "passed" if gate.passed else "failed"
-                mv.gate_metrics = gate.to_dict()
+                metrics = gate.to_dict()
+                if is_experiment_model_version(mv.model_version_id):
+                    # D8：实验权重恒 pending，判据结果只进 gate_metrics
+                    mv.gate_status = "pending"
+                    metrics["experiment"] = True
+                    metrics["experiment_passed"] = gate.passed
+                else:
+                    mv.gate_status = "passed" if gate.passed else "failed"
+                mv.gate_metrics = metrics
                 mv.gate_holdout_file = str(
                     holdout_file or HOLDOUT_FILE.relative_to(PROJECT_ROOT)
                 )
@@ -427,6 +446,7 @@ class ModelVersionError(Exception):
 
 __all__ = [
     "EVAL_DIR",
+    "EXPERIMENT_MV_PREFIX",
     "GateResult",
     "HoldoutEntry",
     "HOLDOUT_FILE",
@@ -445,6 +465,7 @@ __all__ = [
     "class_case_counts",
     "dice_per_class",
     "evaluate_gate",
+    "is_experiment_model_version",
     "load_holdout",
     "persist_gate_result",
     "write_holdout",
