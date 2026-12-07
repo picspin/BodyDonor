@@ -31,3 +31,5 @@
   - 测试 `tests/test_e1c_experiment_isolation.py` 6 项：实现前 ImportError（红）；实现后连同既有 test_holdout/test_student_pred 共 34 passed。
   - 未覆盖：前缀约定靠调用方遵守——e1c 注册 W/U ModelVersion 时须用 `exp-` 前缀（`scripts/register_student_model.py` 未改；冻结配置里写明 ID）。
 - 00:45 frozen config 提案 `config/e1c_frozen_config.yaml`（status: proposal，代码不读取）：S0 ID+sha256、三集哈希+文件哈希、plans/splits 哈希、1000 epoch、seed 12345、两臂 trainer/输出目录/manifest 两种哈希/exp- MV ID、验收门。哈希均本轮 sha256sum 实测。**未启动全训。** 待用户确认：初始化方式（同种子随机 vs 从 S0 起训）。
+- 01:15 全量（主 venv，JUnit `~/m4-logs/e1c-prep2/full-verify.xml`）：tests=1148 failures=4 errors=0 skipped=8。4 failed 都缺 gitignored 评估产物（`eval/student_holdout_results.json`、`eval/holdout_results.json`）：在基线 cbee9f3 的临时 worktree 上同样 4 failed；从 `~/work/BodyDonor-e1b/eval/` 复制这两份文件（gitignored，不入仓）后，这 4 项 4 passed。不是本轮回归。nnunet venv：e1b trainer 15 + e1c 15 = 30 passed。`ruff check .` 全绿。
+- 01:20 终报 `M7-E1C-PREP-IMPL-REPORT.md`。
