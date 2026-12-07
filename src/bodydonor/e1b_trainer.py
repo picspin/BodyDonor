@@ -154,6 +154,53 @@ def load_manifest_checked_doc(
             )
 
 
+def manifest_is_identity(manifest: dict[str, Any]) -> bool:
+    """全部权重 == 1.0（"unknown" 在 loss 中按 1 消费，也算 1）。"""
+    return all(
+        w == "unknown" or float(w) == 1.0
+        for row in manifest["weights"].values()
+        for w in row.values()
+    )
+
+
+def check_arm_manifest(manifest: dict[str, Any], arm: str) -> None:
+    """臂与 manifest 语义绑定（e1c 双臂隔离，不符即 raise 不回落）。
+
+    - u：arm_id 必须 "u" 且权重全 1（未加权对照）。
+    - w：权重不得全 1（防 U manifest 误入 W 臂）。不校验 arm_id——e1b v2
+      冻结时 arm_id 记为 "u"（manifest_sha256 已含该值，不可改），W 臂改由
+      固定哈希钉死 v2（run_nnunet_stage2b.ARM_MANIFESTS）。
+    """
+    identity = manifest_is_identity(manifest)
+    if arm == "u":
+        load_manifest_checked_doc(
+            manifest, expect_manifest_version=manifest.get("manifest_version"),
+            expect_arm_id="u",
+        )
+        if not identity:
+            raise RuntimeError("U 臂 manifest 权重必须全 1（未加权对照），不回落")
+    elif arm == "w":
+        if identity:
+            raise RuntimeError("W 臂拿到全 1 manifest（疑似 U manifest 互换），不回落")
+    else:
+        raise RuntimeError(f"未知臂 {arm!r}（只接受 'w' / 'u'）")
+
+
+def seed_everything(seed: int) -> None:
+    """固定 python/numpy/torch 种子 + cudnn 确定性（e1c W/U 同种子）。"""
+    import random
+
+    import numpy as np
+    import torch
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+
 def write_run_manifest(
     path: Path,
     *,
@@ -190,9 +237,12 @@ def write_run_manifest(
 __all__ = [
     "BD_MANIFEST_VERSION",
     "BD_WEIGHTED_LOSS_CLS_NAME",
+    "check_arm_manifest",
     "file_sha256",
     "load_manifest_checked",
     "load_manifest_checked_doc",
+    "manifest_is_identity",
+    "seed_everything",
     "weights_for_batch",
     "weights_for_case",
     "write_run_manifest",

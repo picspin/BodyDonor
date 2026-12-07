@@ -37,7 +37,9 @@ if str(_REPO / "src") not in sys.path:
 
 from bodydonor.e1b_trainer import (  # noqa: E402
     BD_MANIFEST_VERSION,
+    check_arm_manifest,
     load_manifest_checked,
+    seed_everything,
     weights_for_batch,
 )
 
@@ -107,7 +109,13 @@ class BDWeightedDeepSupervisionWrapper(nn.Module):
 
 
 class nnUNetTrainer_BDWeighted(nnUNetTrainer):  # noqa: N801 — nnU-Net trainer 命名约定
-    """加权 trainer：__init__ 读 manifest，loss 按 batch 样本 × 类加权。"""
+    """加权 trainer（e1c W 臂）：__init__ 读 manifest，loss 按 batch 样本 × 类加权。
+
+    BD_ARM="w"：manifest 必须是非全 1 的加权 manifest（e1b v2）；拿到全 1
+    manifest 即拒绝（防两臂 manifest 互换）。
+    """
+
+    BD_ARM = "w"
 
     def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict,
                  device: torch.device = DEFAULT_DEVICE):
@@ -132,7 +140,15 @@ class nnUNetTrainer_BDWeighted(nnUNetTrainer):  # noqa: N801 — nnU-Net trainer
             expect_arm_id=expect_arm_id,
         )
         self._bd_manifest_path = Path(path)
+        check_arm_manifest(self._bd_manifest, self.BD_ARM)
         return self._bd_manifest
+
+    def initialize(self):
+        """BD_SEED 设了即在建网络（权重初始化）前固定种子（e1c W/U 同种子）。"""
+        raw = os.environ.get("BD_SEED", "")
+        if raw:
+            seed_everything(int(raw))
+        super().initialize()
 
     def load_weight_manifest_doc(self, manifest: dict) -> None:
         """manifest 文档级校验（版本/arm_id）。"""
@@ -249,6 +265,30 @@ class nnUNetTrainer_BDWeighted(nnUNetTrainer):  # noqa: N801 — nnU-Net trainer
 
 class nnUNetTrainer_BDWeighted5epochs(nnUNetTrainer_BDWeighted):  # noqa: N801 — nnU-Net 命名约定
     """5 epoch 冒烟变体（D1 验收：冒烟必须运行真正的加权 trainer）。"""
+
+    def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict,
+                 device: torch.device = DEFAULT_DEVICE):
+        super().__init__(plans, configuration, fold, dataset_json, device)
+        self.num_epochs = 5
+
+
+class nnUNetTrainer_BDIdentity(nnUNetTrainer_BDWeighted):  # noqa: N801 — nnU-Net 命名约定
+    """e1c U 臂（未加权对照）trainer：与 W 共用同一损失类与 train_step，仅类名与
+    BD_ARM 不同。
+
+    - 权重来源：U 全 1 manifest（eval/e1c_u_weight_manifest.json，arm_id="u"，
+      全部权重 1.0）——加载时校验全 1，非全 1 即拒绝。全 1 时损失与原生
+      nnU-Net DC_and_CE 等价（e1b 验收 1），U 与 W 的唯一差别是权重值。
+    - 隔离：nnU-Net 输出目录按 trainer 类名建
+      （nnUNetTrainer_BDIdentity__nnUNetPlans__3d_lowres），与 W 臂的
+      nnUNetTrainer_BDWeighted__… 分离，checkpoint 不互覆。
+    """
+
+    BD_ARM = "u"
+
+
+class nnUNetTrainer_BDIdentity5epochs(nnUNetTrainer_BDIdentity):  # noqa: N801 — nnU-Net 命名约定
+    """U 臂 5 epoch 冒烟变体。"""
 
     def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict,
                  device: torch.device = DEFAULT_DEVICE):

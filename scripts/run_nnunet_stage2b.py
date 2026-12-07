@@ -64,6 +64,48 @@ DATASET = "501"
 GPU_LOCK_PATH = Path.home() / "data" / "BodyDonor" / ".gpu.lock"
 MEASURE_DIR = Path.home() / "m4-logs"
 
+# e1c 双臂隔离：臂 → trainer 类名（nnU-Net 输出目录按类名建，两臂目录天然分离）
+ARM_TRAINERS = {
+    "w": {"short-train": "nnUNetTrainer_BDWeighted5epochs", "train": "nnUNetTrainer_BDWeighted"},
+    "u": {"short-train": "nnUNetTrainer_BDIdentity5epochs", "train": "nnUNetTrainer_BDIdentity"},
+}
+
+
+def arm_trainer(arm: str, mode: str) -> str:
+    """臂 + 子命令 → trainer 类名（未知臂即 KeyError，不回落）。"""
+    return ARM_TRAINERS[arm][mode]
+
+
+def arm_output_dir(trainer: str, configuration: str = "3d_lowres") -> Path:
+    """nnU-Net get_output_folder 同款：<results>/Dataset501_…/<trainer>__nnUNetPlans__<cfg>。"""
+    return (Path(NNUNET_ENV["nnUNet_results"]) / "Dataset501_BodyDonorDistill"
+            / f"{trainer}__nnUNetPlans__{configuration}")
+
+
+def _weighted_env(manifest: Path, arm: str, seed: int | None) -> dict:
+    """加权 trainer 子进程环境：manifest 路径 + 外部 trainer 发现 + 可选种子。"""
+    _require_manifest(manifest, arm)
+    env = {
+        "BD_WEIGHT_MANIFEST": str(manifest),
+        "nnUNet_extTrainer": str(PROJECT_ROOT / "scripts"),
+    }
+    if seed is not None:
+        env["BD_SEED"] = str(seed)
+    return env
+
+
+def _arm_record(rec: dict, manifest: Path, arm: str, trainer: str, seed: int | None) -> dict:
+    out = dict(rec)
+    out.update({
+        "arm": arm,
+        "trainer": trainer,
+        "output_dir": str(arm_output_dir(trainer)),
+        "weight_manifest": str(manifest),
+        "weight_manifest_sha256": _manifest_sha256(manifest),
+        "seed": seed,
+    })
+    return out
+
 
 def nvidia_smi_used_mb() -> float | None:
     """nvidia-smi 实测全局显存（MiB）。WSL2 口径与 segmentation.gpu_peak_memory_mi_b
@@ -228,23 +270,22 @@ def cmd_short_train(args: argparse.Namespace) -> int:
            "Dataset501_BodyDonorDistill", "3d_lowres", "0"]
     env_extra = {}
     if args.weight_manifest:
-        # --weight-manifest：-tr nnUNetTrainer_BDWeighted + 环境变量传 manifest
-        # 路径（nnUNet_extTrainer 指向 scripts/，nnU-Net 外部 trainer 发现机制
+        # --weight-manifest：-tr <臂 trainer> + 环境变量传 manifest 路径
+        # （nnUNet_extTrainer 指向 scripts/，nnU-Net 外部 trainer 发现机制
         # 递归子包 scripts/nnunet_trainers/——独立目录，不混 scripts/ 全部脚本）
-        _require_manifest(args.weight_manifest)
-        cmd += ["-tr", "nnUNetTrainer_BDWeighted5epochs"]
-        env_extra["BD_WEIGHT_MANIFEST"] = str(args.weight_manifest)
-        env_extra["nnUNet_extTrainer"] = str(PROJECT_ROOT / "scripts")
+        trainer = arm_trainer(args.arm, "short-train")
+        env_extra = _weighted_env(args.weight_manifest, args.arm, args.seed)
+        cmd += ["-tr", trainer]
     else:
         cmd += ["-tr", "nnUNetTrainer_5epochs"]
     print(f"[stage2b] 短训命令：{' '.join(cmd)}", flush=True)
     rec = subprocess_run(cmd, "short-train", env_extra=env_extra)
     rec_out = dict(rec)
+    name = "stage2b-short-train.json"
     if args.weight_manifest:
-        rec_out["weight_manifest"] = str(args.weight_manifest)
-        rec_out["weight_manifest_sha256"] = _manifest_sha256(args.weight_manifest)
-        rec_out["trainer"] = "nnUNetTrainer_BDWeighted5epochs"
-    write_measure("stage2b-short-train.json", rec_out)
+        rec_out = _arm_record(rec, args.weight_manifest, args.arm, trainer, args.seed)
+        name = f"stage2b-short-train-{args.arm}.json"
+    write_measure(name, rec_out)
     return 0 if rec["exit_code"] == 0 else 1
 
 
@@ -265,35 +306,31 @@ def cmd_train(args: argparse.Namespace) -> int:
     env_extra = {}
     trainer_name = "nnUNetTrainer"
     if args.weight_manifest:
-        # --weight-manifest：-tr nnUNetTrainer_BDWeighted + 环境变量传 manifest 路径
-        _require_manifest(args.weight_manifest)
-        trainer_name = "nnUNetTrainer_BDWeighted"
-        cmd += ["-tr", trainer_name]
-        env_extra["BD_WEIGHT_MANIFEST"] = str(args.weight_manifest)
-        env_extra["nnUNet_extTrainer"] = str(PROJECT_ROOT / "scripts")
-    else:
-        cmd += ["-tr", trainer_name]
+        # --weight-manifest：-tr <臂 trainer> + 环境变量传 manifest 路径
+        trainer_name = arm_trainer(args.arm, "train")
+        env_extra = _weighted_env(args.weight_manifest, args.arm, args.seed)
+    cmd += ["-tr", trainer_name]
     print(f"[stage2b] 正式训练命令：{' '.join(cmd)}", flush=True)
     print(f"[stage2b] 启动时间：{time.strftime('%Y-%m-%d %H:%M:%S %z')}", flush=True)
     rec = subprocess_run(cmd, "train", env_extra=env_extra)
     rec_out = dict(rec)
+    name = "stage2b-train.json"
     if args.weight_manifest:
-        rec_out["weight_manifest"] = str(args.weight_manifest)
-        rec_out["weight_manifest_sha256"] = _manifest_sha256(args.weight_manifest)
-        rec_out["trainer"] = trainer_name
-    write_measure("stage2b-train.json", rec_out)
+        rec_out = _arm_record(rec, args.weight_manifest, args.arm, trainer_name, args.seed)
+        name = f"stage2b-train-{args.arm}.json"
+    write_measure(name, rec_out)
     return 0 if rec["exit_code"] == 0 else 1
 
 
-def _require_manifest(path: Path) -> None:
-    """manifest 在场 + 哈希自校验（缺/不符即失败，不回落成不加权）。"""
+def _require_manifest(path: Path, arm: str = "w") -> None:
+    """manifest 在场 + 哈希自校验 + 臂语义校验（缺/不符即失败，不回落成不加权）。"""
     import sys as _sys
 
     if str(PROJECT_ROOT / "src") not in _sys.path:
         _sys.path.insert(0, str(PROJECT_ROOT / "src"))
-    from bodydonor.e1b_trainer import load_manifest_checked
+    from bodydonor.e1b_trainer import check_arm_manifest, load_manifest_checked
 
-    load_manifest_checked(Path(path))
+    check_arm_manifest(load_manifest_checked(Path(path)), arm)
 
 
 def _manifest_sha256(path: Path) -> str | None:
@@ -321,6 +358,13 @@ def main() -> int:
             help="weight manifest 路径（给了即 -tr nnUNetTrainer_BDWeighted；缺失或"
                  "哈希不符直接失败，不回落成不加权）",
         )
+        p.add_argument(
+            "--arm", choices=sorted(ARM_TRAINERS), default="w",
+            help="e1c 臂：w=nnUNetTrainer_BDWeighted*（加权）/ u=nnUNetTrainer_BDIdentity*"
+                 "（全 1 manifest 对照）；两臂 trainer 类名不同→输出目录不同",
+        )
+        p.add_argument("--seed", type=int, default=None,
+                       help="BD_SEED：trainer.initialize 前固定种子（W/U 同种子）")
     args = ap.parse_args()
 
     if args.cmd == "preprocess":
