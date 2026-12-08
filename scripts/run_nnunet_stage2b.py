@@ -76,9 +76,12 @@ def arm_trainer(arm: str, mode: str) -> str:
     return ARM_TRAINERS[arm][mode]
 
 
-def arm_output_dir(trainer: str, configuration: str = "3d_lowres") -> Path:
-    """nnU-Net get_output_folder 同款：<results>/Dataset501_…/<trainer>__nnUNetPlans__<cfg>。"""
-    return (Path(NNUNET_ENV["nnUNet_results"]) / "Dataset501_BodyDonorDistill"
+def arm_output_dir(trainer: str, configuration: str = "3d_lowres",
+                   results_root: Path | None = None) -> Path:
+    """nnU-Net get_output_folder 同款：<results>/Dataset501_…/<trainer>__nnUNetPlans__<cfg>。
+    results_root 给了即替代默认 nnUNet_results（e1c 正式运行用新空目录，用户决定 5）。"""
+    root = Path(results_root) if results_root else Path(NNUNET_ENV["nnUNet_results"])
+    return (root / "Dataset501_BodyDonorDistill"
             / f"{trainer}__nnUNetPlans__{configuration}")
 
 
@@ -94,12 +97,13 @@ def _weighted_env(manifest: Path, arm: str, seed: int | None) -> dict:
     return env
 
 
-def _arm_record(rec: dict, manifest: Path, arm: str, trainer: str, seed: int | None) -> dict:
+def _arm_record(rec: dict, manifest: Path, arm: str, trainer: str, seed: int | None,
+                results_root: Path | None = None) -> dict:
     out = dict(rec)
     out.update({
         "arm": arm,
         "trainer": trainer,
-        "output_dir": str(arm_output_dir(trainer)),
+        "output_dir": str(arm_output_dir(trainer, results_root=results_root)),
         "weight_manifest": str(manifest),
         "weight_manifest_sha256": _manifest_sha256(manifest),
         "seed": seed,
@@ -278,12 +282,15 @@ def cmd_short_train(args: argparse.Namespace) -> int:
         cmd += ["-tr", trainer]
     else:
         cmd += ["-tr", "nnUNetTrainer_5epochs"]
+    if args.results_root:
+        env_extra["nnUNet_results"] = str(args.results_root)
     print(f"[stage2b] 短训命令：{' '.join(cmd)}", flush=True)
     rec = subprocess_run(cmd, "short-train", env_extra=env_extra)
     rec_out = dict(rec)
     name = "stage2b-short-train.json"
     if args.weight_manifest:
-        rec_out = _arm_record(rec, args.weight_manifest, args.arm, trainer, args.seed)
+        rec_out = _arm_record(rec, args.weight_manifest, args.arm, trainer, args.seed,
+                              args.results_root)
         name = f"stage2b-short-train-{args.arm}.json"
     write_measure(name, rec_out)
     return 0 if rec["exit_code"] == 0 else 1
@@ -310,13 +317,16 @@ def cmd_train(args: argparse.Namespace) -> int:
         trainer_name = arm_trainer(args.arm, "train")
         env_extra = _weighted_env(args.weight_manifest, args.arm, args.seed)
     cmd += ["-tr", trainer_name]
+    if args.results_root:
+        env_extra["nnUNet_results"] = str(args.results_root)
     print(f"[stage2b] 正式训练命令：{' '.join(cmd)}", flush=True)
     print(f"[stage2b] 启动时间：{time.strftime('%Y-%m-%d %H:%M:%S %z')}", flush=True)
     rec = subprocess_run(cmd, "train", env_extra=env_extra)
     rec_out = dict(rec)
     name = "stage2b-train.json"
     if args.weight_manifest:
-        rec_out = _arm_record(rec, args.weight_manifest, args.arm, trainer_name, args.seed)
+        rec_out = _arm_record(rec, args.weight_manifest, args.arm, trainer_name, args.seed,
+                              args.results_root)
         name = f"stage2b-train-{args.arm}.json"
     write_measure(name, rec_out)
     return 0 if rec["exit_code"] == 0 else 1
@@ -365,6 +375,8 @@ def main() -> int:
         )
         p.add_argument("--seed", type=int, default=None,
                        help="BD_SEED：trainer.initialize 前固定种子（W/U 同种子）")
+        p.add_argument("--results-root", type=Path, default=None,
+                       help="子进程 nnUNet_results 覆盖（e1c 正式运行指向新空目录；默认不变）")
     args = ap.parse_args()
 
     if args.cmd == "preprocess":
