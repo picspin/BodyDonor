@@ -27,6 +27,10 @@ BD_MANIFEST_VERSION = 2
 
 BD_WEIGHTED_LOSS_CLS_NAME = "BDWeightedDeepSupervisionWrapper"
 
+# e1c W 臂运行身份 pin（用户决定 3）：e1b v2 manifest 的 manifest_sha256。
+# 与 config/e1c_frozen_config.yaml arms.w.manifest_sha256 一致（测试断言）。
+E1C_W_MANIFEST_SHA256 = "98ff4d5c46a5a38b549593039cac8adbbfec6ae7760342319c03a00ab19f0f4f"
+
 
 def file_sha256(path: Path) -> str:
     """文件 sha256（64 hex）。"""
@@ -122,14 +126,19 @@ def load_manifest_checked(
     )
     # manifest_sha256 自校验（canonical JSON 除自身外的哈希）
     claimed = manifest.get("manifest_sha256")
-    doc_for_hash = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
-    canonical = json.dumps(doc_for_hash, sort_keys=True, ensure_ascii=False)
-    actual = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    actual = manifest_content_sha256(manifest)
     if claimed != actual:
         raise RuntimeError(
             f"manifest_sha256 自校验不符：expect {str(claimed)[:16]}… actual {actual[:16]}…"
         )
     return manifest
+
+
+def manifest_content_sha256(manifest: dict[str, Any]) -> str:
+    """按内容重算 manifest_sha256（canonical JSON，除 manifest_sha256 字段自身）。"""
+    doc_for_hash = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
+    canonical = json.dumps(doc_for_hash, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def load_manifest_checked_doc(
@@ -167,9 +176,9 @@ def check_arm_manifest(manifest: dict[str, Any], arm: str) -> None:
     """臂与 manifest 语义绑定（e1c 双臂隔离，不符即 raise 不回落）。
 
     - u：arm_id 必须 "u" 且权重全 1（未加权对照）。
-    - w：权重不得全 1（防 U manifest 误入 W 臂）。不校验 arm_id——e1b v2
-      冻结时 arm_id 记为 "u"（manifest_sha256 已含该值，不可改），W 臂改由
-      固定哈希钉死 v2（run_nnunet_stage2b.ARM_MANIFESTS）。
+    - w：权重不得全 1（防 U manifest 误入 W 臂）+ 按内容重算的 manifest_sha256
+      必须等于冻结 pin E1C_W_MANIFEST_SHA256（用户决定 3：运行身份）。不校验
+      arm_id——e1b v2 冻结时 arm_id 记为 "u"（产物身份，已进哈希，不可改）。
     """
     identity = manifest_is_identity(manifest)
     if arm == "u":
@@ -182,6 +191,12 @@ def check_arm_manifest(manifest: dict[str, Any], arm: str) -> None:
     elif arm == "w":
         if identity:
             raise RuntimeError("W 臂拿到全 1 manifest（疑似 U manifest 互换），不回落")
+        actual = manifest_content_sha256(manifest)
+        if actual != E1C_W_MANIFEST_SHA256:
+            raise RuntimeError(
+                f"W 臂 manifest 内容哈希 {actual[:16]}… 不符冻结 pin "
+                f"{E1C_W_MANIFEST_SHA256[:16]}…（e1c 冻结配置），不回落"
+            )
     else:
         raise RuntimeError(f"未知臂 {arm!r}（只接受 'w' / 'u'）")
 
@@ -237,10 +252,12 @@ def write_run_manifest(
 __all__ = [
     "BD_MANIFEST_VERSION",
     "BD_WEIGHTED_LOSS_CLS_NAME",
+    "E1C_W_MANIFEST_SHA256",
     "check_arm_manifest",
     "file_sha256",
     "load_manifest_checked",
     "load_manifest_checked_doc",
+    "manifest_content_sha256",
     "manifest_is_identity",
     "seed_everything",
     "weights_for_batch",

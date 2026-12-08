@@ -24,10 +24,14 @@ def test_status_frozen_and_user_decisions_recorded() -> None:
     c = _cfg()
     assert c["status"] == "frozen"
     assert set(c["user_decisions"]) == {
-        "d1_initialization", "d2_reproducibility", "d3_w_manifest_identity",
-        "d4_exp_isolation", "d5_w_old_training_log",
+        "d1_initialization",
+        "d2_reproducibility",
+        "d3_w_manifest_identity",
+        "d4_exp_isolation",
+        "d5_w_old_training_log",
     }
-    assert "不承诺逐位复现" in c["reproducibility"]["not_promised"] + c["user_decisions"]["d2_reproducibility"]
+    assert "不承诺逐位复现" in c["user_decisions"]["d2_reproducibility"]
+    assert "逐位复现" in c["reproducibility"]["not_promised"]
     assert c["initialization"] == {"mode": "random_same_seed", "seed": 12345}
 
 
