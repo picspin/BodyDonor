@@ -11,3 +11,7 @@
 - 2026-12-08 task2(b) 实现：e1b_trainer 加 `E1C_W_MANIFEST_SHA256` 常量 + `manifest_content_sha256()`（按内容重算，不信文档自带字段；load_manifest_checked 自校验复用之）；check_arm_manifest(w) 加 pin 校验，不符 raise 不回落；不看 arm_id。所有 W 入口（run_nnunet_stage2b._require_manifest、trainer.load_weight_manifest）都经 check_arm_manifest，一处生效。
 - 2026-12-08 task2(d) 主 venv e1b/e1c 6 文件 exit 0；nnunet venv test_e1b_trainer/arm_isolation/determinism/w_pin exit 0；ruff 绿。
 - 2026-12-08 task2 ruff check 发现 2 处（E501/SIM300，新测试文件）已修 + 新测试 ruff format，amend 进 task2 提交。e1b_trainer.py format 不净为基线 58321a8 既有（只报不改）。
+- 2026-12-08 task3(a) 现状：register_student_model.py 只有 main()，mv_id 硬编码 `student-nnunet-v2-distill-<UTC>`，gate_status 硬编码 pending；无法传入 exp- id，故 e1c 实验行原本无注册路径（只能手工建行）。persist_gate_result 对 exp- 恒 pending；student_pred 选择排除 exp-。
+- 2026-12-08 task3(c) 先红：tests/test_e1c_register_exp_guard.py 6 项全红（register_model_version / default_model_version_id 不存在）。
+- 2026-12-08 task3(b) 实现（二选一选"拒绝"）：抽出 `register_model_version(settings, *, model_version_id, gate_status="pending", manifest_path)`；exp- 且 gate_status≠pending → RuntimeError 不建行（不静默改写）；exp- 行 gate_metrics.experiment=True。main() 加 `--model-version-id`（默认仍为生产时间戳 id，行为不变）。选择侧兜底（exp- 被事后误标 passed 仍不选）由测试覆盖。
+- 2026-12-08 task3(d) test_e1c_register_exp_guard + test_e1c_experiment_isolation exit 0；ruff check 绿。register_student_model.py format 不净为基线既有（只报不改）。
