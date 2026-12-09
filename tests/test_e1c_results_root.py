@@ -1,7 +1,8 @@
 """e1c-freeze task4（用户决定 5）：正式运行用新空目录。
 
 run_nnunet_stage2b --results-root：子进程 nnUNet_results 指向新根，输出目录 =
-<root>/Dataset501_BodyDonorDistill/<trainer>__nnUNetPlans__3d_lowres；默认不变。
+<root>/Dataset501_BodyDonorDistill/<trainer>__nnUNetPlans__3d_lowres。
+e1c U2：--results-root 必传，缺即拒绝（点名参数与旧目录），不再静默回落旧目录。
 """
 
 from __future__ import annotations
@@ -29,12 +30,52 @@ def _stage2b():
     return m
 
 
-def test_default_output_dir_unchanged() -> None:
-    m = _stage2b()
-    assert m.arm_output_dir("nnUNetTrainer_BDWeighted") == (
-        Path(m.NNUNET_ENV["nnUNet_results"])
-        / "Dataset501_BodyDonorDistill/nnUNetTrainer_BDWeighted__nnUNetPlans__3d_lowres"
+OLD = str(Path.home() / "data/BodyDonor/nnUNet_results")
+
+
+def _patch_launch(m, monkeypatch, seen: dict) -> None:
+    monkeypatch.setattr(m, "require_lock", lambda: seen.setdefault("lock", True))
+    monkeypatch.setattr(
+        m,
+        "subprocess_run",
+        lambda cmd, p, env_extra=None: seen.update(cmd=cmd, env=env_extra) or {"exit_code": 0},
     )
+    monkeypatch.setattr(m, "write_measure", lambda name, rec: seen.update(rec=rec))
+
+
+@pytest.mark.parametrize("sub", ["train", "short-train"])
+def test_missing_results_root_rejected(monkeypatch, capsys, sub: str) -> None:
+    m = _stage2b()
+    seen: dict = {}
+    _patch_launch(m, monkeypatch, seen)
+    monkeypatch.setattr(sys, "argv", ["x", sub, "--arm", "u", "--seed", "12345"])
+    with pytest.raises(SystemExit) as ei:
+        m.main()
+    msg = str(ei.value.code)
+    assert "--results-root" in msg and OLD in msg
+    assert "lock" not in seen and "cmd" not in seen
+
+
+def test_arm_output_dir_no_silent_fallback() -> None:
+    m = _stage2b()
+    with pytest.raises(ValueError, match="--results-root") as ei:
+        m.arm_output_dir("nnUNetTrainer_BDWeighted")
+    assert OLD in str(ei.value)
+
+
+def test_short_train_with_results_root_passes(tmp_path: Path, monkeypatch) -> None:
+    m = _stage2b()
+    seen: dict = {}
+    _patch_launch(m, monkeypatch, seen)
+    args = argparse.Namespace(
+        weight_manifest=ROOT / "eval/e1c_u_weight_manifest.json",
+        arm="u",
+        seed=12345,
+        results_root=tmp_path,
+    )
+    assert m.cmd_short_train(args) == 0
+    assert seen["env"]["nnUNet_results"] == str(tmp_path)
+    assert seen["rec"]["output_dir"].startswith(str(tmp_path))
 
 
 def test_results_root_overrides_output_dir_and_env(tmp_path: Path, monkeypatch) -> None:

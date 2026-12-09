@@ -37,11 +37,12 @@ def _manifest(weight: float, arm_id: str) -> dict:
 
 class TestArmTrainerMapping:
     @pytest.mark.parametrize("mode", ["short-train", "train"])
-    def test_two_arms_distinct_trainer_and_output_dir(self, mode: str) -> None:
+    def test_two_arms_distinct_trainer_and_output_dir(self, mode: str, tmp_path: Path) -> None:
         m = _stage2b()
         tw, tu = m.arm_trainer("w", mode), m.arm_trainer("u", mode)
         assert tw != tu
-        dw, du = m.arm_output_dir(tw), m.arm_output_dir(tu)
+        dw = m.arm_output_dir(tw, results_root=tmp_path)
+        du = m.arm_output_dir(tu, results_root=tmp_path)
         assert dw != du
         # 任一臂目录不是另一臂的前缀/子目录（checkpoint 路径不重叠）
         assert du not in dw.parents and dw not in du.parents
@@ -60,7 +61,9 @@ class TestArmTrainerMapping:
         m = _stage2b()
         p = tmp_path / "m.json"
         p.write_text(json.dumps({"manifest_sha256": "ab" * 32}), encoding="utf-8")
-        rec = m._arm_record({"exit_code": 0}, p, "u", m.arm_trainer("u", "train"), 7)
+        rec = m._arm_record(
+            {"exit_code": 0}, p, "u", m.arm_trainer("u", "train"), 7, results_root=tmp_path
+        )
         assert rec["arm"] == "u" and rec["trainer"] == "nnUNetTrainer_BDIdentity"
         assert rec["weight_manifest_sha256"] == "ab" * 32 and rec["seed"] == 7
         assert rec["output_dir"].endswith("nnUNetTrainer_BDIdentity__nnUNetPlans__3d_lowres")
