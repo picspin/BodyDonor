@@ -46,6 +46,9 @@ def test_results_root_overrides_output_dir_and_env(tmp_path: Path, monkeypatch) 
     )
     seen: dict = {}
     monkeypatch.setattr(m, "require_lock", lambda: None)
+    # tmp 根 ≠ 冻结 output_dir：冻结核对另有 test_e1c_launch_guard 覆盖，此处只测覆盖接线
+    monkeypatch.setattr(m, "frozen_mismatches", lambda a, p=None: [])
+    monkeypatch.setattr(m, "prelaunch_failures", lambda: [])
     monkeypatch.setattr(
         m,
         "subprocess_run",

@@ -39,6 +39,7 @@ from bodydonor.e1b_trainer import (  # noqa: E402
     BD_MANIFEST_VERSION,
     check_arm_manifest,
     load_manifest_checked,
+    require_frozen_launch,
     seed_everything,
     weights_for_batch,
 )
@@ -144,7 +145,9 @@ class nnUNetTrainer_BDWeighted(nnUNetTrainer):  # noqa: N801 — nnU-Net trainer
         return self._bd_manifest
 
     def initialize(self):
-        """BD_SEED 设了即在建网络（权重初始化）前固定种子（e1c W/U 同种子）。"""
+        """BD_SEED 设了即在建网络（权重初始化）前固定种子（e1c W/U 同种子）。
+        全预算（1000 epoch）须带包装核对标记（e1c U1，防绕过冻结配置）。"""
+        require_frozen_launch(self.num_epochs, os.environ)
         raw = os.environ.get("BD_SEED", "")
         if raw:
             seed_everything(int(raw))

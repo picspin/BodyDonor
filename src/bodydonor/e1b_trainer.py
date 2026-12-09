@@ -31,6 +31,10 @@ BD_WEIGHTED_LOSS_CLS_NAME = "BDWeightedDeepSupervisionWrapper"
 # 与 config/e1c_frozen_config.yaml arms.w.manifest_sha256 一致（测试断言）。
 E1C_W_MANIFEST_SHA256 = "98ff4d5c46a5a38b549593039cac8adbbfec6ae7760342319c03a00ab19f0f4f"
 
+# e1c 冻结配置 config/e1c_frozen_config.yaml 的文件 sha256（U1：训练入口核对；
+# 改配置即破冻结，入口拒绝启动）。
+E1C_FROZEN_CONFIG_SHA256 = "0ae1c71109bda98f266c27e79abd9f963f2e747f56213a38542a86571ce36315"
+
 
 def file_sha256(path: Path) -> str:
     """文件 sha256（64 hex）。"""
@@ -216,6 +220,23 @@ def seed_everything(seed: int) -> None:
     torch.backends.cudnn.benchmark = False
 
 
+def require_frozen_launch(num_epochs: int, env: Any) -> None:
+    """e1c U1 trainer 侧：全预算（≥1000 epoch）BD trainer 必须经
+    run_nnunet_stage2b train（冻结配置 + prelaunch 核对通过后设
+    BD_E1C_FROZEN_CHECKED=冻结配置 sha）启动；直跑 nnUNetv2_train 即拒绝。
+    5 epoch 冒烟变体不受限。"""
+    if num_epochs < 1000:
+        return
+    got = env.get("BD_E1C_FROZEN_CHECKED", "")
+    if got != E1C_FROZEN_CONFIG_SHA256:
+        raise RuntimeError(
+            f"BD_E1C_FROZEN_CHECKED 期望 {E1C_FROZEN_CONFIG_SHA256[:16]}… "
+            f"实际 {got[:16] or '(未设)'}"
+            "：e1c 全训须经 scripts/run_nnunet_stage2b.py train 启动（冻结配置 + "
+            "e1c_prelaunch_check 核对），拒绝绕过"
+        )
+
+
 def write_run_manifest(
     path: Path,
     *,
@@ -252,6 +273,7 @@ def write_run_manifest(
 __all__ = [
     "BD_MANIFEST_VERSION",
     "BD_WEIGHTED_LOSS_CLS_NAME",
+    "E1C_FROZEN_CONFIG_SHA256",
     "E1C_W_MANIFEST_SHA256",
     "check_arm_manifest",
     "file_sha256",
@@ -259,6 +281,7 @@ __all__ = [
     "load_manifest_checked_doc",
     "manifest_content_sha256",
     "manifest_is_identity",
+    "require_frozen_launch",
     "seed_everything",
     "weights_for_batch",
     "weights_for_case",

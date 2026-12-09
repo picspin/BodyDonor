@@ -26,6 +26,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -83,6 +84,108 @@ def arm_output_dir(trainer: str, configuration: str = "3d_lowres",
     root = Path(results_root) if results_root else Path(NNUNET_ENV["nnUNet_results"])
     return (root / "Dataset501_BodyDonorDistill"
             / f"{trainer}__nnUNetPlans__{configuration}")
+
+
+FROZEN_CFG = PROJECT_ROOT / "config" / "e1c_frozen_config.yaml"
+
+
+def _mismatch(item: str, want, got) -> str:
+    return f"{item}: 期望 {want} 实际 {got}"
+
+
+def frozen_mismatches(args: argparse.Namespace, cfg_path: Path = FROZEN_CFG) -> list[str]:
+    """e1c U1：train 参数 + 真实输入文件 vs 冻结配置，返回不一致项（空 = 一致）。
+
+    核对：配置文件 sha pin、种子、初始化、预算、train/calib/gate 的 n+case_ids_hash
+    （从真实文件重算）、本臂 manifest 文件/内容哈希、results-root 推导的输出目录。
+    """
+    import yaml
+
+    from bodydonor.e1b_trainer import E1C_FROZEN_CONFIG_SHA256, manifest_content_sha256
+    from bodydonor.holdout import case_ids_hash, load_holdout
+
+    bad: list[str] = []
+    cfg_sha = hashlib.sha256(Path(cfg_path).read_bytes()).hexdigest()
+    if cfg_sha != E1C_FROZEN_CONFIG_SHA256:
+        bad.append(_mismatch("frozen_config_sha256", E1C_FROZEN_CONFIG_SHA256, cfg_sha))
+    c = yaml.safe_load(Path(cfg_path).read_text(encoding="utf-8"))
+
+    if args.seed != c["initialization"]["seed"]:
+        bad.append(_mismatch("seed", c["initialization"]["seed"], args.seed))
+    # 本入口只做同种子随机初始化（从不传 -pretrained_weights）
+    if c["initialization"]["mode"] != "random_same_seed":
+        bad.append(_mismatch("initialization", "random_same_seed", c["initialization"]["mode"]))
+    # trainer 类固定 1000 epoch；配置与命令行都须等于它
+    if c["budget"]["epochs"] != 1000 or args.epochs != c["budget"]["epochs"]:
+        bad.append(_mismatch("budget.epochs", 1000,
+                             f"config={c['budget']['epochs']} --epochs={args.epochs}"))
+
+    sp = c["splits"]
+    preproc = Path(NNUNET_ENV["nnUNet_preprocessed"]) / sp["train"]["dataset"]
+    fold = json.loads((preproc / "splits_final.json").read_text())[sp["train"]["nnunet_fold"]]
+    ids = {
+        "train": fold["train"] + fold["val"],
+        "calib": json.loads((PROJECT_ROOT / sp["calib"]["file"]).read_text())["case_ids"],
+        "gate": [e.case_id for e in load_holdout(PROJECT_ROOT / sp["gate"]["file"])],
+    }
+    for k, v in ids.items():
+        want = (sp[k]["n"], sp[k]["case_ids_hash"])
+        got = (len(v), case_ids_hash(v))
+        if got != want:
+            bad.append(_mismatch(f"splits.{k}", f"n={want[0]} hash={want[1]}",
+                                 f"n={got[0]} hash={got[1]}"))
+
+    a = c["arms"][args.arm]
+    if args.weight_manifest is None:
+        bad.append(_mismatch("weight_manifest", a["manifest"], None))
+    else:
+        mp = Path(args.weight_manifest)
+        file_sha = hashlib.sha256(mp.read_bytes()).hexdigest() if mp.exists() else "(缺失)"
+        if file_sha != a["file_sha256"]:
+            bad.append(_mismatch(f"arms.{args.arm}.file_sha256", a["file_sha256"], file_sha))
+        try:
+            content = manifest_content_sha256(json.loads(mp.read_text(encoding="utf-8")))
+        except (OSError, ValueError) as e:
+            content = f"(不可读 {type(e).__name__})"
+        if content != a["manifest_sha256"]:
+            bad.append(_mismatch(f"arms.{args.arm}.manifest_sha256", a["manifest_sha256"],
+                                 content))
+    want_out = Path(a["output_dir"]).expanduser()
+    try:
+        got_out = arm_output_dir(arm_trainer(args.arm, "train"), results_root=args.results_root)
+    except ValueError as e:
+        got_out = str(e)
+    if got_out != want_out:
+        bad.append(_mismatch(f"arms.{args.arm}.output_dir", want_out, got_out))
+    return bad
+
+
+def _frozen_sha() -> str:
+    from bodydonor.e1b_trainer import E1C_FROZEN_CONFIG_SHA256
+
+    return E1C_FROZEN_CONFIG_SHA256
+
+
+def _prelaunch_module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "e1c_prelaunch_check_stage2b", PROJECT_ROOT / "scripts" / "e1c_prelaunch_check.py"
+    )
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def prelaunch_failures() -> list[str]:
+    """e1c U1：跑 scripts/e1c_prelaunch_check.checks（与其 main 同一份检查），返回 FAIL 项名。"""
+    import yaml
+
+    m = _prelaunch_module()
+    res = m.checks(yaml.safe_load(m.CFG.read_text(encoding="utf-8")))
+    for name, ok, ev in res:
+        print(f"[prelaunch] {'PASS' if ok else 'FAIL'}  {name}  {ev}", flush=True)
+    return [name for name, ok, _ in res if not ok]
 
 
 def _weighted_env(manifest: Path, arm: str, seed: int | None) -> dict:
@@ -297,7 +400,6 @@ def cmd_short_train(args: argparse.Namespace) -> int:
 
 
 def cmd_train(args: argparse.Namespace) -> int:
-    require_lock()
     epochs = args.epochs
     # 标准 1000-epoch trainer 的类名就是 nnUNetTrainer（num_epochs=1000 默认）；
     # nnUNetTrainer_Nepochs 变体只有 5epochs 等短训版（1000epochs 类不存在，
@@ -308,6 +410,16 @@ def cmd_train(args: argparse.Namespace) -> int:
             f"--epochs {epochs} 不受支持：标准 trainer 类名 nnUNetTrainer 固定 "
             "1000 epochs（短训用 short-train 子命令的 nnUNetTrainer_5epochs）"
         )
+    # e1c U1：冻结配置核对 + prelaunch check，任一不过拒绝启动（抢锁前）
+    bad = frozen_mismatches(args)
+    if bad:
+        raise SystemExit("[stage2b] e1c 冻结配置核对不通过，拒绝启动：\n  - "
+                         + "\n  - ".join(bad))
+    failed = prelaunch_failures()
+    if failed:
+        raise SystemExit(f"[stage2b] e1c prelaunch check 未通过（FAIL: {', '.join(failed)}），"
+                         "拒绝启动")
+    require_lock()
     cmd = [str(NNUNET_PY), "-m", "nnunetv2.run.run_training",
            "Dataset501_BodyDonorDistill", "3d_lowres", "0"]
     env_extra = {}
@@ -316,6 +428,7 @@ def cmd_train(args: argparse.Namespace) -> int:
         # --weight-manifest：-tr <臂 trainer> + 环境变量传 manifest 路径
         trainer_name = arm_trainer(args.arm, "train")
         env_extra = _weighted_env(args.weight_manifest, args.arm, args.seed)
+    env_extra["BD_E1C_FROZEN_CHECKED"] = _frozen_sha()
     cmd += ["-tr", trainer_name]
     if args.results_root:
         env_extra["nnUNet_results"] = str(args.results_root)
