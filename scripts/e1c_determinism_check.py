@@ -21,31 +21,41 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path.home() / "data/BodyDonor"
-os.environ["nnUNet_raw"] = str(DATA / "nnUNet_raw")
-os.environ["nnUNet_preprocessed"] = str(DATA / "nnUNet_preprocessed")
-os.environ["nnUNet_results"] = tempfile.mkdtemp(prefix="e1c-det-")
-os.environ["nnUNet_compile"] = "false"
-os.environ["nnUNet_n_proc_DA"] = "0"
-for p in (ROOT / "src", ROOT / "scripts"):
-    sys.path.insert(0, str(p))
-
-import torch  # noqa: E402
-from batchgenerators.utilities.file_and_folder_operations import load_json  # noqa: E402
-from nnunet_trainers.nnunet_trainer_bd_weighted import nnUNetTrainer_BDWeighted  # noqa: E402
-
-from bodydonor.e1b_trainer import seed_everything  # noqa: E402
-from bodydonor.gpu_lock import acquire  # noqa: E402
-
 PRE = DATA / "nnUNet_preprocessed/Dataset501_BodyDonorDistill"
 
 
+def _setup_env() -> None:
+    """只在作为脚本运行时调用：nnU-Net 外部 trainer 发现会 import scripts/ 全部模块，
+    模块顶层改 environ 会劫持训练进程（2026-12-10 W 臂写进 /tmp 事故）。"""
+    os.environ["nnUNet_raw"] = str(DATA / "nnUNet_raw")
+    os.environ["nnUNet_preprocessed"] = str(DATA / "nnUNet_preprocessed")
+    os.environ["nnUNet_results"] = tempfile.mkdtemp(prefix="e1c-det-")
+    os.environ["nnUNet_compile"] = "false"
+    os.environ["nnUNet_n_proc_DA"] = "0"
+    for p in (ROOT / "src", ROOT / "scripts"):
+        sys.path.insert(0, str(p))
+
+
 def run_once(manifest: Path, seed: int, steps: int) -> list[float]:
+    # 懒导入：nnUNet_* 须在 import nnunetv2 前设好（_setup_env），且不让 trainer 类
+    # 出现在本模块命名空间（否则发现机制会在本模块"找到"它）
+    import torch
+    from batchgenerators.utilities.file_and_folder_operations import load_json
+
+    # 5epochs 变体：loss/train_step 与全训类同一实现，只差 num_epochs；全训类 initialize
+    # 要求包装设的 BD_E1C_FROZEN_CHECKED（U1），本检查不伪造该标记
+    from nnunet_trainers.nnunet_trainer_bd_weighted import (
+        nnUNetTrainer_BDWeighted5epochs as Trainer,
+    )
+
+    from bodydonor.e1b_trainer import seed_everything
+
     os.environ["BD_WEIGHT_MANIFEST"] = str(manifest)
     os.environ["BD_SEED"] = str(seed)
     plans = load_json(str(PRE / "nnUNetPlans.json"))
     plans["continue_training"] = False  # nnUNetTrainer.__init__ 会 pop 此键
-    tr = nnUNetTrainer_BDWeighted(plans, "3d_lowres", 0, load_json(str(PRE / "dataset.json")),
-                                  torch.device("cuda"))
+    tr = Trainer(plans, "3d_lowres", 0, load_json(str(PRE / "dataset.json")),
+                 torch.device("cuda"))
     tr.initialize()  # BD_SEED → seed_everything 在建网络前
     seed_everything(seed)  # 数据加载/增强前再固定一次（建网络消耗的 RNG 两次相同，冗余但无害）
     tr.dataloader_train, _ = tr.get_dataloaders()
@@ -63,6 +73,9 @@ def main() -> int:
     ap.add_argument("--steps", type=int, default=50)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
+    _setup_env()
+    from bodydonor.gpu_lock import acquire
+
     lock = acquire(DATA / ".gpu.lock", reason="batch", task="nnunet",
                    job_id=f"e1c-det-{os.getpid()}", wait=30)
     if lock is None:
