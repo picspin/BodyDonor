@@ -237,6 +237,33 @@ def require_frozen_launch(num_epochs: int, env: Any) -> None:
         )
 
 
+E1C_RESULTS_ROOT_ENV = "BD_E1C_EXPECTED_RESULTS_ROOT"
+
+
+def require_expected_results_root(
+    output_folder: str | None, env: Any, num_epochs: int | None = None
+) -> None:
+    """e1c 全训修复：trainer 实际输出位置必须在包装经专用通道
+    BD_E1C_EXPECTED_RESULTS_ROOT 传入的 results root 之下（= --results-root，train 时已
+    与冻结配置 output_dir 核对）。不走普通 nnUNet_results——那正是被 scripts/ 模块顶层
+    赋值劫持的通道（2026-12-10 W 臂写进 /tmp）。未设期望根：全预算（≥1000 epoch）拒绝，
+    冒烟/直接实例化放行。"""
+    want = env.get(E1C_RESULTS_ROOT_ENV, "")
+    if not want:
+        if num_epochs is not None and num_epochs >= 1000:
+            raise RuntimeError(
+                f"{E1C_RESULTS_ROOT_ENV} 未设：e1c 全训须经 scripts/run_nnunet_stage2b.py "
+                "train --results-root 启动，拒绝在未核对的位置训练"
+            )
+        return
+    root = Path(want).expanduser().resolve()
+    got = Path(output_folder).expanduser().resolve() if output_folder else None
+    if got is None or not got.is_relative_to(root):
+        raise RuntimeError(
+            f"{E1C_RESULTS_ROOT_ENV} 期望输出在 {root} 之下，实际 {got or '(未设 nnUNet_results)'}"
+            "：nnUNet_results 被改写（检查 scripts/ 模块导入副作用），拒绝训练"
+        )
+
 def write_run_manifest(
     path: Path,
     *,

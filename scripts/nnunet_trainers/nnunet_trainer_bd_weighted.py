@@ -39,6 +39,7 @@ from bodydonor.e1b_trainer import (  # noqa: E402
     BD_MANIFEST_VERSION,
     check_arm_manifest,
     load_manifest_checked,
+    require_expected_results_root,
     require_frozen_launch,
     seed_everything,
     weights_for_batch,
@@ -120,6 +121,8 @@ class nnUNetTrainer_BDWeighted(nnUNetTrainer):  # noqa: N801 — nnU-Net trainer
 
     def __init__(self, plans: dict, configuration: str, fold: int, dataset_json: dict,
                  device: torch.device = DEFAULT_DEVICE):
+        # 输出根核对须在 super().__init__ 建目录/写日志之前（错位置不留任何产物）
+        require_expected_results_root(os.environ.get("nnUNet_results"), os.environ)  # noqa: SIM112
         super().__init__(plans, configuration, fold, dataset_json, device)
         self._bd_manifest = None
         self._bd_manifest_path = None
@@ -148,6 +151,7 @@ class nnUNetTrainer_BDWeighted(nnUNetTrainer):  # noqa: N801 — nnU-Net trainer
         """BD_SEED 设了即在建网络（权重初始化）前固定种子（e1c W/U 同种子）。
         全预算（1000 epoch）须带包装核对标记（e1c U1，防绕过冻结配置）。"""
         require_frozen_launch(self.num_epochs, os.environ)
+        require_expected_results_root(self.output_folder, os.environ, self.num_epochs)
         raw = os.environ.get("BD_SEED", "")
         if raw:
             seed_everything(int(raw))

@@ -398,6 +398,8 @@ def cmd_short_train(args: argparse.Namespace) -> int:
     else:
         cmd += ["-tr", "nnUNetTrainer_5epochs"]
     env_extra["nnUNet_results"] = str(args.results_root)
+    # 专用通道：trainer 侧断言输出在此根下（防 nnUNet_results 被导入副作用改写）
+    env_extra["BD_E1C_EXPECTED_RESULTS_ROOT"] = str(args.results_root)
     print(f"[stage2b] 短训命令：{' '.join(cmd)}", flush=True)
     rec = subprocess_run(cmd, "short-train", env_extra=env_extra)
     rec_out = dict(rec)
@@ -443,6 +445,8 @@ def cmd_train(args: argparse.Namespace) -> int:
     env_extra["BD_E1C_FROZEN_CHECKED"] = _frozen_sha()
     cmd += ["-tr", trainer_name]
     env_extra["nnUNet_results"] = str(args.results_root)
+    # 专用通道：trainer 侧断言输出在此根下（防 nnUNet_results 被导入副作用改写）
+    env_extra["BD_E1C_EXPECTED_RESULTS_ROOT"] = str(args.results_root)
     print(f"[stage2b] 正式训练命令：{' '.join(cmd)}", flush=True)
     print(f"[stage2b] 启动时间：{time.strftime('%Y-%m-%d %H:%M:%S %z')}", flush=True)
     rec = subprocess_run(cmd, "train", env_extra=env_extra)

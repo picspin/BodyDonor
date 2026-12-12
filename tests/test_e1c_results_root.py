@@ -76,6 +76,8 @@ def test_short_train_with_results_root_passes(tmp_path: Path, monkeypatch) -> No
     assert m.cmd_short_train(args) == 0
     assert seen["env"]["nnUNet_results"] == str(tmp_path)
     assert seen["rec"]["output_dir"].startswith(str(tmp_path))
+    # 全训修复：期望根走专用通道，trainer 侧据此断言（不靠可被导入副作用改写的 nnUNet_results）
+    assert seen["env"]["BD_E1C_EXPECTED_RESULTS_ROOT"] == str(tmp_path)
 
 
 def test_results_root_overrides_output_dir_and_env(tmp_path: Path, monkeypatch) -> None:
@@ -101,6 +103,7 @@ def test_results_root_overrides_output_dir_and_env(tmp_path: Path, monkeypatch) 
     )
     assert m.cmd_train(args) == 0
     assert seen["nnUNet_results"] == str(tmp_path) and seen["BD_SEED"] == "12345"
+    assert seen["BD_E1C_EXPECTED_RESULTS_ROOT"] == str(tmp_path)
     assert seen["rec"]["output_dir"] == str(out)
 
 
