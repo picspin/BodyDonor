@@ -183,12 +183,12 @@ def _prelaunch_module():
     return m
 
 
-def prelaunch_failures() -> list[str]:
+def prelaunch_failures(arm: str | None = None) -> list[str]:
     """e1c U1：跑 scripts/e1c_prelaunch_check.checks（与其 main 同一份检查），返回 FAIL 项名。"""
     import yaml
 
     m = _prelaunch_module()
-    res = m.checks(yaml.safe_load(m.CFG.read_text(encoding="utf-8")))
+    res = m.checks(yaml.safe_load(m.CFG.read_text(encoding="utf-8")), arm=arm)
     for name, ok, ev in res:
         print(f"[prelaunch] {'PASS' if ok else 'FAIL'}  {name}  {ev}", flush=True)
     return [name for name, ok, _ in res if not ok]
@@ -429,7 +429,7 @@ def cmd_train(args: argparse.Namespace) -> int:
     if bad:
         raise SystemExit("[stage2b] e1c 冻结配置核对不通过，拒绝启动：\n  - "
                          + "\n  - ".join(bad))
-    failed = prelaunch_failures()
+    failed = prelaunch_failures(args.arm)
     if failed:
         raise SystemExit(f"[stage2b] e1c prelaunch check 未通过（FAIL: {', '.join(failed)}），"
                          "拒绝启动")

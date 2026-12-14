@@ -37,7 +37,10 @@ def _mod(name: str, path: Path):
     return m
 
 
-def checks(c: dict) -> list[tuple[str, bool, str]]:
+def checks(c: dict, arm: str | None = None) -> list[tuple[str, bool, str]]:
+    # arm=None：两臂启动前独立预检（两臂都须空）；arm="w"/"u"：顺序执行时只校验将启动的臂
+    if arm not in (None, "w", "u"):
+        raise ValueError(f"arm 须为 None/'w'/'u'，实际 {arm!r}")
     from bodydonor.e1b_trainer import (
         E1C_W_MANIFEST_SHA256,
         check_arm_manifest,
@@ -161,7 +164,7 @@ def checks(c: dict) -> list[tuple[str, bool, str]]:
             )
             for a in ("w", "u")
         }
-        return all(st.values()), str(st)
+        return all(st[a] for a in ((arm,) if arm else ("w", "u"))), f"arm={arm} {st}"
 
     add("arms.new_dirs_exist_empty", new_dirs_empty)
 
@@ -281,8 +284,10 @@ def checks(c: dict) -> list[tuple[str, bool, str]]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--json", type=Path, default=None)
+    ap.add_argument("--arm", choices=("w", "u"), default=None,
+                    help="只校验将启动臂的新目录为空（顺序执行）；不传=两臂都校验")
     args = ap.parse_args()
-    res = checks(yaml.safe_load(CFG.read_text(encoding="utf-8")))
+    res = checks(yaml.safe_load(CFG.read_text(encoding="utf-8")), arm=args.arm)
     for name, ok, ev in res:
         print(f"{'PASS' if ok else 'FAIL'}  {name}  {ev}")
     n_fail = sum(not ok for _, ok, _ in res)

@@ -91,7 +91,7 @@ def test_results_root_overrides_output_dir_and_env(tmp_path: Path, monkeypatch) 
     monkeypatch.setattr(m, "require_lock", lambda: None)
     # tmp 根 ≠ 冻结 output_dir：冻结核对另有 test_e1c_launch_guard 覆盖，此处只测覆盖接线
     monkeypatch.setattr(m, "frozen_mismatches", lambda a, p=None: [])
-    monkeypatch.setattr(m, "prelaunch_failures", lambda: [])
+    monkeypatch.setattr(m, "prelaunch_failures", lambda arm=None: [])
     monkeypatch.setattr(
         m,
         "subprocess_run",
@@ -143,10 +143,11 @@ def test_inventory_records_legacy_dirs() -> None:
 
 @pytest.mark.local_artifacts
 def test_new_output_dirs_exist_and_empty() -> None:
+    # 依赖当前训练状态（顺序执行）：W 已完成→非空，U 待启动→空；U 完成后需再更新。
     c = yaml.safe_load((ROOT / "config/e1c_frozen_config.yaml").read_text(encoding="utf-8"))
-    for arm in ("w", "u"):
-        d = Path(c["arms"][arm]["output_dir"]).expanduser()
-        assert d.is_dir() and not any(d.iterdir()), d
+    w, u = (Path(c["arms"][a]["output_dir"]).expanduser() for a in ("w", "u"))
+    assert w.is_dir() and any(w.iterdir()), w
+    assert u.is_dir() and not any(u.iterdir()), u
 
 
 @pytest.mark.local_artifacts
