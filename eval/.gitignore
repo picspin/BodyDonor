@@ -19,3 +19,9 @@
 !build_holdout.py
 !evaluate_holdout.py
 !evaluate_student_holdout.py
+# e1c 门禁 W/U 对照评估（驱动 + 逐格原始计数 + 汇总；协调方独立复算依据）
+!e1c_gate_eval.py
+!e1c_gate_eval_per_cell.json
+!e1c_gate_eval_summary.json
+!e1c_gate_eval_per_cell_best.json
+!e1c_gate_eval_summary_best.json

@@ -247,19 +247,19 @@ def student_predict(image_path: Path, case_id: str) -> Path:
 
 
 def split_pred(pred_path: Path, image_path: Path, case_id: str,
-               dataset_labels: dict[int, str]) -> Path:
+               dataset_labels: dict[int, str], out_dir: Path | None = None) -> Path:
     """预测单标签体（值 1-15）拆成每类一个 NIfTI（文件名 = TS 类名）。
 
     affine 与原图一致（assert_affine_match 守卫，dice 前同守卫）；orthofix
     case（输入是 header 正交化副本）守卫基准与写回 affine 都用修正后
     affine（与 pred 输出一致，偏差 1.13e-4 mm > 1e-4 容差，不能用原图值）。
-    返回拆分目录 STUDENT_DIR/<case>/。
+    返回拆分目录 STUDENT_DIR/<case>/（out_dir 给出时用它：e1c 按臂隔离）。
     """
     import nibabel as nib
 
     from bodydonor.nifti_geom import assert_affine_match
 
-    out_dir = STUDENT_DIR / case_id
+    out_dir = out_dir if out_dir is not None else STUDENT_DIR / case_id
     if out_dir.exists() and any(out_dir.glob("*.nii.gz")):
         return out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
