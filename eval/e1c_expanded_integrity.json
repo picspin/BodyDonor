@@ -1,0 +1,11666 @@
+{
+ "n": 218,
+ "n_ok": 218,
+ "download_failed": [],
+ "anomalous": {},
+ "label_value_coverage": {
+  "Tr": {
+   "n_cases": 127,
+   "cases_with_value": {
+    "1": 126,
+    "2": 127,
+    "3": 126,
+    "4": 120,
+    "5": 126,
+    "6": 127,
+    "7": 126,
+    "8": 127,
+    "9": 127,
+    "10": 127,
+    "11": 127,
+    "12": 127,
+    "13": 127,
+    "14": 125,
+    "15": 123
+   },
+   "union_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  "Va": {
+   "n_cases": 91,
+   "cases_with_value": {
+    "1": 91,
+    "2": 89,
+    "3": 91,
+    "4": 85,
+    "5": 91,
+    "6": 91,
+    "7": 90,
+    "8": 91,
+    "9": 91,
+    "10": 91,
+    "11": 91,
+    "12": 91,
+    "13": 90,
+    "14": 91,
+    "15": 90
+   },
+   "union_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  }
+ },
+ "note": "标签异常只记录不剔除；剔除按冻结协议停止条件在推理段执行",
+ "cases": [
+  {
+   "case_id": "amos_0008",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 49146410,
+   "label_bytes": 175621,
+   "image_sha256": "e3ed0f4d7b1fcd1b785ffdb233750cc35eff9714fa724b07122dd625a9c85461",
+   "label_sha256": "d8b0db714910271f2054f14c16cb6fbdb886c1d9f919052bc13fe7c97feb7726",
+   "image_shape": [
+    768,
+    768,
+    101
+   ],
+   "label_shape": [
+    768,
+    768,
+    101
+   ],
+   "image_spacing": [
+    0.6158854365348816,
+    0.6158854365348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6158854365348816,
+    0.6158854365348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0013",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 18077696,
+   "label_bytes": 91674,
+   "image_sha256": "eb32b1d2f7a705ca9cbb3af3576edc98405657f95fc8fc1f90b8b8614936aba2",
+   "label_sha256": "be43249607c0284f3aceccc500d3d79a7fac514aba3ca4175fb369f09278c414",
+   "image_shape": [
+    512,
+    512,
+    82
+   ],
+   "label_shape": [
+    512,
+    512,
+    82
+   ],
+   "image_spacing": [
+    0.781000018119812,
+    0.781000018119812,
+    5.0
+   ],
+   "label_spacing": [
+    0.781000018119812,
+    0.781000018119812,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0018",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 22978263,
+   "label_bytes": 101871,
+   "image_sha256": "1104d2d3ca471091b86a3cde9b7067004962475659e35e0f014a91fdbe3b1c8c",
+   "label_sha256": "9ac4f7dfee4eeff862567cbdfca2b6870cac04773b8719769064bb5cfa49df6b",
+   "image_shape": [
+    512,
+    512,
+    104
+   ],
+   "label_shape": [
+    512,
+    512,
+    104
+   ],
+   "image_spacing": [
+    0.8460000157356262,
+    0.8460000157356262,
+    5.0
+   ],
+   "label_spacing": [
+    0.8460000157356262,
+    0.8460000157356262,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0022",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 52078881,
+   "label_bytes": 185988,
+   "image_sha256": "232066680621d48fd48bd08a981828a2339ee9bdfd12e8b39a98ba4950e8c117",
+   "label_sha256": "9bff41550ba80c86764ca4babc40aa093b7e5aeaddaa7e5aec433c24cae3bdbe",
+   "image_shape": [
+    768,
+    768,
+    104
+   ],
+   "label_shape": [
+    768,
+    768,
+    104
+   ],
+   "image_spacing": [
+    0.5833333134651184,
+    0.5833333134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5833333134651184,
+    0.5833333134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0032",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 25958941,
+   "label_bytes": 112288,
+   "image_sha256": "9c7ce2bcf106d5ffc8ecee4ce67277a1944cb0fc4e1775facc529ae1accf78e0",
+   "label_sha256": "43a40699643472f971fbdf4c420bb6b663464fed44b5f678576a59eccb9adf39",
+   "image_shape": [
+    512,
+    512,
+    115
+   ],
+   "label_shape": [
+    512,
+    512,
+    115
+   ],
+   "image_spacing": [
+    0.9269999861717224,
+    0.9269999861717224,
+    5.0
+   ],
+   "label_spacing": [
+    0.9269999861717224,
+    0.9269999861717224,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0034",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 23276025,
+   "label_bytes": 99516,
+   "image_sha256": "9acfb16d1a5c21495646022900310a776613a69ea310bc65f1eb424160fa2e61",
+   "label_sha256": "59c47e535734de81f25ec5bc799cf0260310f68cd81d791cac6deb9db16f9727",
+   "image_shape": [
+    512,
+    512,
+    103
+   ],
+   "label_shape": [
+    512,
+    512,
+    103
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0040",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 23390735,
+   "label_bytes": 112510,
+   "image_sha256": "adc229c697c44f663288104ea5ec7fc974da108ba25ebe0cb74c640e1c8611aa",
+   "label_sha256": "d5ccb3c9798aef2c60b710cdebad33bc395bc4d30b6eb637d0d7b4505509696c",
+   "image_shape": [
+    512,
+    512,
+    100
+   ],
+   "label_shape": [
+    512,
+    512,
+    100
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0041",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 17973536,
+   "label_bytes": 63520,
+   "image_sha256": "80b1001c8227d5c5df84f88344fa73ca8ab68334a6e0f9c733d4a4e28d8c42ad",
+   "label_sha256": "083b2012acf6b33ab4ba0eba5f8e1bf5525e618451c5399592b3f7270ddf2221",
+   "image_shape": [
+    512,
+    512,
+    82
+   ],
+   "label_shape": [
+    512,
+    512,
+    82
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0051",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 20784473,
+   "label_bytes": 95368,
+   "image_sha256": "2060f9b4522638dad4a2cdd52adf445911313623cd3e6ded37163708d0642736",
+   "label_sha256": "31528bb31304a69c213dc3215918682f99b309bc1cb0462ada3acca89a074bcd",
+   "image_shape": [
+    512,
+    512,
+    90
+   ],
+   "label_shape": [
+    512,
+    512,
+    90
+   ],
+   "image_spacing": [
+    0.7739999890327454,
+    0.7739999890327454,
+    5.0
+   ],
+   "label_spacing": [
+    0.7739999890327454,
+    0.7739999890327454,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0056",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 47368803,
+   "label_bytes": 193250,
+   "image_sha256": "a3a4e8f1e5aed76ed380e8f3f1355b11eb1dedad6470d65fbd7151c5b51e9ce5",
+   "label_sha256": "40347659dda046c65723ed98a28acd9e57616cbbf5a5d2558530d1eac0746a26",
+   "image_shape": [
+    768,
+    768,
+    95
+   ],
+   "label_shape": [
+    768,
+    768,
+    95
+   ],
+   "image_spacing": [
+    0.5794270634651184,
+    0.5794270634651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5794270634651184,
+    0.5794270634651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4,
+    13
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0061",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 18026868,
+   "label_bytes": 86986,
+   "image_sha256": "c586205452604566eaf22daae1c1a7a17a22eb48e49acccbc50bf89aab11011a",
+   "label_sha256": "addcba2e1b890bd0846e55076bede18a62d33f15d22c191c3a723288a0cffabf",
+   "image_shape": [
+    512,
+    512,
+    78
+   ],
+   "label_shape": [
+    512,
+    512,
+    78
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0063",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 23937374,
+   "label_bytes": 111998,
+   "image_sha256": "08c205212231fb353576e4861b0e69272563609f8faed60102e32264d12ff3a0",
+   "label_sha256": "8df9e73d0f474db04041e9cacbf7b078e085f169b842855d5cb667d0ed0cfe66",
+   "image_shape": [
+    512,
+    512,
+    112
+   ],
+   "label_shape": [
+    512,
+    512,
+    112
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0070",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 63034581,
+   "label_bytes": 227725,
+   "image_sha256": "d07cb22b8c061a07beb4039551c3bf5e3d6dbdb0f49226345b3329da4f05c4de",
+   "label_sha256": "a2f7534cb3e53c582bd73f68a926d83afd5839cd45a889693afbc89a219f107e",
+   "image_shape": [
+    768,
+    768,
+    103
+   ],
+   "label_shape": [
+    768,
+    768,
+    103
+   ],
+   "image_spacing": [
+    0.5234375,
+    0.5234375,
+    5.0
+   ],
+   "label_spacing": [
+    0.5234375,
+    0.5234375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0073",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 19998473,
+   "label_bytes": 88900,
+   "image_sha256": "3cf72824aaa0128111f7e074736cd34d86665ec9d38961bf8353170594c9aeae",
+   "label_sha256": "b67279ca00bf0e94182bfe69595c48de32e2444058d7e45170da8de39a1b9ebe",
+   "image_shape": [
+    512,
+    512,
+    91
+   ],
+   "label_shape": [
+    512,
+    512,
+    91
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0085",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 28134877,
+   "label_bytes": 120491,
+   "image_sha256": "3248cd7f9b79fa8bd6c6ebfbca429682b227bd76843047514258732eb08109d9",
+   "label_sha256": "6a33be78fba890ebcc975ef0ce4e15c04c7b0e52a110c5b9786504665d1edeb0",
+   "image_shape": [
+    512,
+    512,
+    124
+   ],
+   "label_shape": [
+    512,
+    512,
+    124
+   ],
+   "image_spacing": [
+    0.7020000219345093,
+    0.7020000219345093,
+    5.0
+   ],
+   "label_spacing": [
+    0.7020000219345093,
+    0.7020000219345093,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0087",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 20048265,
+   "label_bytes": 89749,
+   "image_sha256": "979f2a6e6588608fe904df18928ddab25746bf80075d29c6fed28dd5ff38d90a",
+   "label_sha256": "0cf6a5028a9a8c04ce01e9c8198a3dde5c32c1ec79dd68223ea3acbeee3d97e2",
+   "image_shape": [
+    512,
+    512,
+    87
+   ],
+   "label_shape": [
+    512,
+    512,
+    87
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0090",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 19748438,
+   "label_bytes": 92547,
+   "image_sha256": "d9333e566aa76561e8803cc7667ef1be55ac495a95cc901182aa121873d80380",
+   "label_sha256": "c89f118657b30afee206b828f019fa079c9e6235e42ccb63a35f81a0a8e5d8f3",
+   "image_shape": [
+    512,
+    512,
+    96
+   ],
+   "label_shape": [
+    512,
+    512,
+    96
+   ],
+   "image_spacing": [
+    1.0369999408721924,
+    1.0369999408721924,
+    5.0
+   ],
+   "label_spacing": [
+    1.0369999408721924,
+    1.0369999408721924,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0106",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 45650775,
+   "label_bytes": 125538,
+   "image_sha256": "0373fa7179f3649ece0b8912357478397b2139528104a28462fca719c400bf3f",
+   "label_sha256": "00e6453500c449a1c7e4bb0766a34b4435a6eefb5d91011315bc3578698645da",
+   "image_shape": [
+    768,
+    768,
+    105
+   ],
+   "label_shape": [
+    768,
+    768,
+    105
+   ],
+   "image_spacing": [
+    0.6458333134651184,
+    0.6458333134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.6458333134651184,
+    0.6458333134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0108",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 24190043,
+   "label_bytes": 125150,
+   "image_sha256": "c3aa89ed356c01169a419e7f97cb4504dd0c22a89c59cbda77a8a3570e309e9a",
+   "label_sha256": "c015392ee47b2449e2b828ac369b2a0187ffea8453eb10d7e8ab66bd9899057f",
+   "image_shape": [
+    512,
+    512,
+    111
+   ],
+   "label_shape": [
+    512,
+    512,
+    111
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0112",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 45918686,
+   "label_bytes": 122380,
+   "image_sha256": "7446291c62029d872e8718e94737f4b0b289ef0b8b02cc2a46d8561426945cee",
+   "label_sha256": "1d2cf33bb0bcd08c4d6997dc37a80b31fcd1a3c61d88f4ffa2b8f7110e6d5bf1",
+   "image_shape": [
+    768,
+    768,
+    100
+   ],
+   "label_shape": [
+    768,
+    768,
+    100
+   ],
+   "image_spacing": [
+    0.6184895634651184,
+    0.6184895634651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.6184895634651184,
+    0.6184895634651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    2
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0113",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 42005140,
+   "label_bytes": 178506,
+   "image_sha256": "126a2728930f8c6857c9b395b9007b2c04f1d690ad1d4175c886264dae27a947",
+   "label_sha256": "47fba9303c23fabb4024ee5e0f9da673986f4308b2311067ab9cfbad0c068ea8",
+   "image_shape": [
+    768,
+    768,
+    91
+   ],
+   "label_shape": [
+    768,
+    768,
+    91
+   ],
+   "image_spacing": [
+    0.6471354365348816,
+    0.6471354365348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6471354365348816,
+    0.6471354365348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0115",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 45156882,
+   "label_bytes": 187257,
+   "image_sha256": "d8bb2c856f8e400a6e5e2a8b2a73301413d7931e3a3ced1983e6b1912c0443fa",
+   "label_sha256": "05c50c0c10c673b43281215764c0ea872ca467d8435c31547a3ba48f4ff74848",
+   "image_shape": [
+    768,
+    768,
+    88
+   ],
+   "label_shape": [
+    768,
+    768,
+    88
+   ],
+   "image_spacing": [
+    0.47265625,
+    0.47265625,
+    5.0
+   ],
+   "label_spacing": [
+    0.47265625,
+    0.47265625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    1
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0116",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 26461949,
+   "label_bytes": 110468,
+   "image_sha256": "f406dcce1069e9dccd2697e7136a525f127a3fe31315fe0be0ef5237db90d5f2",
+   "label_sha256": "99efd28afa7dd0bdeb64249f625e79039cae28beeacc6447269e8ef0bbf61d85",
+   "image_shape": [
+    512,
+    512,
+    126
+   ],
+   "label_shape": [
+    512,
+    512,
+    126
+   ],
+   "image_spacing": [
+    0.9070000052452087,
+    0.9070000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.9070000052452087,
+    0.9070000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0118",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 18662843,
+   "label_bytes": 87394,
+   "image_sha256": "1dd5e14afc4463b344a47b828bde41e25fdb635f71f1c481722a379070162977",
+   "label_sha256": "364fdd2ed0a2d08018628972be376ebb8be9f1462be898e9dbbf2bb97e476e74",
+   "image_shape": [
+    512,
+    512,
+    84
+   ],
+   "label_shape": [
+    512,
+    512,
+    84
+   ],
+   "image_spacing": [
+    0.8539999723434448,
+    0.8539999723434448,
+    5.0
+   ],
+   "label_spacing": [
+    0.8539999723434448,
+    0.8539999723434448,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0121",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 26476478,
+   "label_bytes": 103915,
+   "image_sha256": "9300cf39077cc15e5be9a0cfebf988996cdecb6830564dcded265e051e031fed",
+   "label_sha256": "a1431f4791d09d4d65fbc4515d0faeb69d6901656914490847a481b2dc5b8bb9",
+   "image_shape": [
+    512,
+    512,
+    120
+   ],
+   "label_shape": [
+    512,
+    512,
+    120
+   ],
+   "image_spacing": [
+    0.9459999799728394,
+    0.9459999799728394,
+    5.0
+   ],
+   "label_spacing": [
+    0.9459999799728394,
+    0.9459999799728394,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0123",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 25064578,
+   "label_bytes": 121633,
+   "image_sha256": "1bc931313a00edea298cff067e830e5ddaa73a8af8fe3352c74734daf2239363",
+   "label_sha256": "a21c96178b55d4663f2556dd270b9bd3eda241d001b97c9e1c0c8f6891888941",
+   "image_shape": [
+    512,
+    512,
+    112
+   ],
+   "label_shape": [
+    512,
+    512,
+    112
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0124",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 29091820,
+   "label_bytes": 127392,
+   "image_sha256": "5e297e3af3243da69c31083621aa6218d858354fd37473aa5052413953f63c78",
+   "label_sha256": "c5269394fced0d1b51391a8fa7f91899ff5d5c9458e4a8eb735b54cd74a9ffbe",
+   "image_shape": [
+    512,
+    512,
+    140
+   ],
+   "label_shape": [
+    512,
+    512,
+    140
+   ],
+   "image_spacing": [
+    0.9490000009536743,
+    0.9490000009536743,
+    5.0
+   ],
+   "label_spacing": [
+    0.9490000009536743,
+    0.9490000009536743,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0125",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 52651528,
+   "label_bytes": 224025,
+   "image_sha256": "6f77a1d81eb6fa59b21fc227efc95ee51450ba9088a2ec0010734986a55630c3",
+   "label_sha256": "c3560ef77d6726fcdebe3a9ff4e27c00aaae4048d48e160dda59d0ce51a3baf7",
+   "image_shape": [
+    768,
+    768,
+    105
+   ],
+   "label_shape": [
+    768,
+    768,
+    105
+   ],
+   "image_spacing": [
+    0.5546875,
+    0.5546875,
+    5.0
+   ],
+   "label_spacing": [
+    0.5546875,
+    0.5546875,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0126",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 27393670,
+   "label_bytes": 122636,
+   "image_sha256": "c28c5d2df0d5c1a2e31337b56c5435d5991df44ac3acb64548bf2477a7664c6f",
+   "label_sha256": "c23d695a3e1e3b1828b203fa1bdf3f6df7a3e1c1e3f5e21a3c426814f4bcd265",
+   "image_shape": [
+    512,
+    512,
+    120
+   ],
+   "label_shape": [
+    512,
+    512,
+    120
+   ],
+   "image_spacing": [
+    0.6890000104904175,
+    0.6890000104904175,
+    5.0
+   ],
+   "label_spacing": [
+    0.6890000104904175,
+    0.6890000104904175,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0127",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 16875440,
+   "label_bytes": 83190,
+   "image_sha256": "790b314d6dd39fd648e9bd7af0768686eee6efc0fb4bc7528d69b7fda35458a1",
+   "label_sha256": "98210ce6d28654bde606f3d05348a1ade8754fe576bd27817c4b0eddb45340c9",
+   "image_shape": [
+    512,
+    512,
+    77
+   ],
+   "label_shape": [
+    512,
+    512,
+    77
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0128",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 55363072,
+   "label_bytes": 215338,
+   "image_sha256": "999962bf529a623f1bdaf8a5c254acdbb40846731a96a16ec8cb5d15a3c9653e",
+   "label_sha256": "74d62ce5db8fee8bbebbef3cad31358f2349a6f74e098c94eb88156c3e255c1e",
+   "image_shape": [
+    768,
+    768,
+    99
+   ],
+   "label_shape": [
+    768,
+    768,
+    99
+   ],
+   "image_spacing": [
+    0.52734375,
+    0.52734375,
+    5.0
+   ],
+   "label_spacing": [
+    0.52734375,
+    0.52734375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0129",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 29298120,
+   "label_bytes": 120210,
+   "image_sha256": "350e1d16ebd7cdeca79b7e27e8dcb96fc470d17680c3f5278875e09d93fe6fd9",
+   "label_sha256": "910eb35921266b77abaa851c6d77ae03271a991d377e04d7b5eb13d14d89257e",
+   "image_shape": [
+    512,
+    512,
+    124
+   ],
+   "label_shape": [
+    512,
+    512,
+    124
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0131",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 53950352,
+   "label_bytes": 205858,
+   "image_sha256": "5945d7105286da50bcd8a40ccbc7a2eb039b8a28e961bf7415b712236e4ffbc4",
+   "label_sha256": "a4e98a7586f595f9db12ed923724548b96e26e5bec5ecf5550d5d6d3216fb11e",
+   "image_shape": [
+    768,
+    768,
+    112
+   ],
+   "label_shape": [
+    768,
+    768,
+    112
+   ],
+   "image_spacing": [
+    0.6510416865348816,
+    0.6510416865348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6510416865348816,
+    0.6510416865348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0132",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 27393965,
+   "label_bytes": 72277,
+   "image_sha256": "c3b32580a73cf782a50012359b0da220a2af2da882106008ba8ac8ff143a7067",
+   "label_sha256": "69b890928879301fcdc595301b87fe37f5bb3da7d23f53974967710f9881540a",
+   "image_shape": [
+    512,
+    512,
+    131
+   ],
+   "label_shape": [
+    512,
+    512,
+    131
+   ],
+   "image_spacing": [
+    0.9610000252723694,
+    0.9610000252723694,
+    5.0
+   ],
+   "label_spacing": [
+    0.9610000252723694,
+    0.9610000252723694,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0133",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 36546287,
+   "label_bytes": 143914,
+   "image_sha256": "d1e59bcb51710e02fd18a872cad2b4c14b196489d6f77c984a47427434c2fb86",
+   "label_sha256": "f8b364b90e9d2b437e85e792445c71310d929173a30750f24d1b017b5bb28791",
+   "image_shape": [
+    768,
+    768,
+    68
+   ],
+   "label_shape": [
+    768,
+    768,
+    68
+   ],
+   "image_spacing": [
+    0.453125,
+    0.453125,
+    5.0
+   ],
+   "label_spacing": [
+    0.453125,
+    0.453125,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0134",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 24373401,
+   "label_bytes": 103267,
+   "image_sha256": "71ade720ade6e1266ba07e7108e1351b18dcbb4fcc8b61283c1636a57504e548",
+   "label_sha256": "de670ed557f3d63281629539be7d3230d7a58bd0cd624c01ad550c32eb08c524",
+   "image_shape": [
+    512,
+    512,
+    109
+   ],
+   "label_shape": [
+    512,
+    512,
+    109
+   ],
+   "image_spacing": [
+    0.8539999723434448,
+    0.8539999723434448,
+    5.0
+   ],
+   "label_spacing": [
+    0.8539999723434448,
+    0.8539999723434448,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "label_missing_classes": [
+    14,
+    15
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0135",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 29055709,
+   "label_bytes": 120709,
+   "image_sha256": "fc6e2e56d620504b7418f6e6f59d99cf42406b6a19fa15f3ff014210d6a7df7f",
+   "label_sha256": "d36c667342fe51ffbfd65c59b9f1e7512147d7c150b74f20cdccc6cba17e210e",
+   "image_shape": [
+    512,
+    512,
+    131
+   ],
+   "label_shape": [
+    512,
+    512,
+    131
+   ],
+   "image_spacing": [
+    0.9879999756813049,
+    0.9879999756813049,
+    5.0
+   ],
+   "label_spacing": [
+    0.9879999756813049,
+    0.9879999756813049,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0137",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 27058903,
+   "label_bytes": 111981,
+   "image_sha256": "d29356acf7c0cd3cfda1f567c4e5921f19db046d055ebfb347ce8989df17adca",
+   "label_sha256": "c21757ed75dc6709f0f7a890d2977f34f2425e1478980a637215a31a99e71e33",
+   "image_shape": [
+    512,
+    512,
+    134
+   ],
+   "label_shape": [
+    512,
+    512,
+    134
+   ],
+   "image_spacing": [
+    1.0219999551773071,
+    1.0219999551773071,
+    5.0
+   ],
+   "label_spacing": [
+    1.0219999551773071,
+    1.0219999551773071,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0140",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 48813534,
+   "label_bytes": 204186,
+   "image_sha256": "47d0294eb563547f19d0b24d28d7b71d2d268b834945ba2395c982edccb4d29d",
+   "label_sha256": "5c6b0e1b1209cc76985e015f0704704a2529c7d22149f69978c7e013b422164e",
+   "image_shape": [
+    768,
+    768,
+    103
+   ],
+   "label_shape": [
+    768,
+    768,
+    103
+   ],
+   "image_spacing": [
+    0.5989583134651184,
+    0.5989583134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5989583134651184,
+    0.5989583134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0141",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 20122553,
+   "label_bytes": 88445,
+   "image_sha256": "8850f4cadfb724049c42640f3d1567c808eceaa3856c81167fbedce82204cb64",
+   "label_sha256": "ecbb99a7ed1d333e25df09fff5e85abb3b79539ca41599900cb5252f0f46e376",
+   "image_shape": [
+    512,
+    512,
+    89
+   ],
+   "label_shape": [
+    512,
+    512,
+    89
+   ],
+   "image_spacing": [
+    0.8999999761581421,
+    0.8999999761581421,
+    5.0
+   ],
+   "label_spacing": [
+    0.8999999761581421,
+    0.8999999761581421,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0142",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 45657567,
+   "label_bytes": 168352,
+   "image_sha256": "a91b3f1d99181abec663598248bd53adb023fc2e1b912bf448e9a7751021bef0",
+   "label_sha256": "3ab83ede6c71b9aa8bc429b20eb9ab42cd76fe23fec267386f2417c371ca6724",
+   "image_shape": [
+    768,
+    768,
+    94
+   ],
+   "label_shape": [
+    768,
+    768,
+    94
+   ],
+   "image_spacing": [
+    0.6080729365348816,
+    0.6080729365348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6080729365348816,
+    0.6080729365348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    3
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0144",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 29983945,
+   "label_bytes": 84719,
+   "image_sha256": "68353c3e92895196649c825cebc73ce1ee127fa167d6944c494bcdbe63ad162c",
+   "label_sha256": "5062d401234b47875be6686f2bc6da1e97824accee8690fe2cf8b5ff93b8ca03",
+   "image_shape": [
+    512,
+    512,
+    135
+   ],
+   "label_shape": [
+    512,
+    512,
+    135
+   ],
+   "image_spacing": [
+    0.8460000157356262,
+    0.8460000157356262,
+    5.0
+   ],
+   "label_spacing": [
+    0.8460000157356262,
+    0.8460000157356262,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0147",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 22531011,
+   "label_bytes": 103532,
+   "image_sha256": "95533a3000ebc3b4c3964502e79ad803bfba19a2be8548e88ed0812c47305fdb",
+   "label_sha256": "10e1e9ad29ba8761e653fafd6cb52b8a601c3f74c5ca7ee69b11d82b56b010da",
+   "image_shape": [
+    512,
+    512,
+    95
+   ],
+   "label_shape": [
+    512,
+    512,
+    95
+   ],
+   "image_spacing": [
+    0.777999997138977,
+    0.777999997138977,
+    5.0
+   ],
+   "label_spacing": [
+    0.777999997138977,
+    0.777999997138977,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0149",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 21961085,
+   "label_bytes": 107914,
+   "image_sha256": "54784c3d706148a2583af67972d6d420280238d92ce35e87353730a8dc9c4dac",
+   "label_sha256": "2be8e9a2f420283219f59bacea1607a4d6776bcd4f34660ada034a8727b06f5a",
+   "image_shape": [
+    512,
+    512,
+    97
+   ],
+   "label_shape": [
+    512,
+    512,
+    97
+   ],
+   "image_spacing": [
+    0.9039999842643738,
+    0.9039999842643738,
+    5.0
+   ],
+   "label_spacing": [
+    0.9039999842643738,
+    0.9039999842643738,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0150",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 43420408,
+   "label_bytes": 192251,
+   "image_sha256": "52c4666e041a61707482f2cf1cd445827b69bb42c3bcc7085eb08db5816622f8",
+   "label_sha256": "447575354e8ff7c9355b64e9d4fd278bd979f8217f49ceb07fc70c4f2a02a865",
+   "image_shape": [
+    768,
+    768,
+    99
+   ],
+   "label_shape": [
+    768,
+    768,
+    99
+   ],
+   "image_spacing": [
+    0.6432291865348816,
+    0.6432291865348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6432291865348816,
+    0.6432291865348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0152",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 17641650,
+   "label_bytes": 88392,
+   "image_sha256": "91af7ff69e19ec724fe6ec9e20c7a1c8cb8f198612a2afee66fe7366f846541f",
+   "label_sha256": "41f8de3a90b5dd6d269ed41a7c756220e349b7a72d46cd02aa223ef7e15631d1",
+   "image_shape": [
+    512,
+    512,
+    79
+   ],
+   "label_shape": [
+    512,
+    512,
+    79
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0153",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 20380167,
+   "label_bytes": 103594,
+   "image_sha256": "6165ad9b2eca08e855166a0636074170ba59ab4f529ca9394b4a63db0946e2e0",
+   "label_sha256": "462aff10a059e054ef3fb109b3e500d48e7c9de0620ff668f58f6e7ddcf1bb81",
+   "image_shape": [
+    512,
+    512,
+    93
+   ],
+   "label_shape": [
+    512,
+    512,
+    93
+   ],
+   "image_spacing": [
+    0.8080000281333923,
+    0.8080000281333923,
+    5.0
+   ],
+   "label_spacing": [
+    0.8080000281333923,
+    0.8080000281333923,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "label_missing_classes": [
+    14,
+    15
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0154",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 19388204,
+   "label_bytes": 99053,
+   "image_sha256": "a73b027bc210e43a67db0d1dd473e93dc15ff995f52b438231b67e5610fdd4cb",
+   "label_sha256": "6ad9e2351513692b2dbf6bfabd20cd993a7764d840a0e43b63e580ae9d2bcfc9",
+   "image_shape": [
+    512,
+    512,
+    88
+   ],
+   "label_shape": [
+    512,
+    512,
+    88
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0155",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 28593532,
+   "label_bytes": 90486,
+   "image_sha256": "113e9bf979e6911ac9b632b5b337e942846519ea6c0afc7f4a32ffb6cf6d8a4c",
+   "label_sha256": "e162dd19eb6b067bad346f80cd55f45772d5f23521ad2796e1d26ac8aec5a9c7",
+   "image_shape": [
+    512,
+    512,
+    131
+   ],
+   "label_shape": [
+    512,
+    512,
+    131
+   ],
+   "image_spacing": [
+    0.8659999966621399,
+    0.8659999966621399,
+    5.0
+   ],
+   "label_spacing": [
+    0.8659999966621399,
+    0.8659999966621399,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0157",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 21108711,
+   "label_bytes": 66800,
+   "image_sha256": "449f1e9513f034d17cdcf1682511806099d91c7aa8ef74bef99f3b7bbac3e5da",
+   "label_sha256": "33a35fd4ce3e009a14e00cc1021dfffa20b38bde045433e12c24c7c2b22f3921",
+   "image_shape": [
+    512,
+    512,
+    96
+   ],
+   "label_shape": [
+    512,
+    512,
+    96
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0158",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 19782563,
+   "label_bytes": 111112,
+   "image_sha256": "f40245eef728a9540cb5a338011903d2a7f5af8db6f858f6574b397981a66361",
+   "label_sha256": "4d40f3a6b9a5ea63ef8b6b58bfd6dece11a90ce64bf91fc55a1b12473312dbae",
+   "image_shape": [
+    512,
+    512,
+    90
+   ],
+   "label_shape": [
+    512,
+    512,
+    90
+   ],
+   "image_spacing": [
+    0.781000018119812,
+    0.781000018119812,
+    5.0
+   ],
+   "label_spacing": [
+    0.781000018119812,
+    0.781000018119812,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "label_missing_classes": [
+    15
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0159",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 29803622,
+   "label_bytes": 146341,
+   "image_sha256": "3094b033c7420698c3c5a45fbb47512375a854b33fcd5db974597a119829631d",
+   "label_sha256": "9e84088a8fec874ee2ca83a72f135a6c26925787f6a33cbd60ffb0933614af41",
+   "image_shape": [
+    512,
+    512,
+    133
+   ],
+   "label_shape": [
+    512,
+    512,
+    133
+   ],
+   "image_spacing": [
+    0.8309999704360962,
+    0.8309999704360962,
+    5.0
+   ],
+   "label_spacing": [
+    0.8309999704360962,
+    0.8309999704360962,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0160",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 18084510,
+   "label_bytes": 80521,
+   "image_sha256": "0898d3ffbb8634d007e66c1e2334986fe6e06732c8da8a3e861b0eac38afb385",
+   "label_sha256": "3080035bdc4421f7b074feebe8848452a872c459873dbec3568334e69dc14e12",
+   "image_shape": [
+    512,
+    512,
+    85
+   ],
+   "label_shape": [
+    512,
+    512,
+    85
+   ],
+   "image_spacing": [
+    0.8690000176429749,
+    0.8690000176429749,
+    5.0
+   ],
+   "label_spacing": [
+    0.8690000176429749,
+    0.8690000176429749,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0161",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 24014351,
+   "label_bytes": 107060,
+   "image_sha256": "1ef47350317e1085b4fa05672f0d4141f1236e83939731e6fffa3bc45bd8814b",
+   "label_sha256": "4ced4d2ec8c5c96a333ab7e065218c25d291149c79f2bc9b2959b7db3ac752d9",
+   "image_shape": [
+    512,
+    512,
+    114
+   ],
+   "label_shape": [
+    512,
+    512,
+    114
+   ],
+   "image_spacing": [
+    0.8579999804496765,
+    0.8579999804496765,
+    5.0
+   ],
+   "label_spacing": [
+    0.8579999804496765,
+    0.8579999804496765,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0162",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 18216391,
+   "label_bytes": 98149,
+   "image_sha256": "a11e3867a4627c6daad34d0ff02167b3edc0f0ec231b36f748a567dc115fdc8c",
+   "label_sha256": "d05a02984b4d0cb6b8109fccfb8770c13be08fc895462d6a8c599da0be5b646f",
+   "image_shape": [
+    512,
+    512,
+    78
+   ],
+   "label_shape": [
+    512,
+    512,
+    78
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0166",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 18452310,
+   "label_bytes": 89788,
+   "image_sha256": "4bbf8c3d350f949190d6daa89bbf32038bd261a95755f356ed6c69df419f2ecf",
+   "label_sha256": "9557b6f617d451a04b543a849ed1e4cc281f0a681df3f3fb6efeaab0866c6b2b",
+   "image_shape": [
+    512,
+    512,
+    81
+   ],
+   "label_shape": [
+    512,
+    512,
+    81
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0170",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 27992830,
+   "label_bytes": 111354,
+   "image_sha256": "54d448052753e83389e61eff8cf2f56668a58274af9fb1ce90fc54e2989d31ad",
+   "label_sha256": "3763c0e1811d4b837265f6e03aae516596e1e7819ae9b9ea4473fb9baf35b950",
+   "image_shape": [
+    512,
+    512,
+    124
+   ],
+   "label_shape": [
+    512,
+    512,
+    124
+   ],
+   "image_spacing": [
+    0.8849999904632568,
+    0.8849999904632568,
+    5.0
+   ],
+   "label_spacing": [
+    0.8849999904632568,
+    0.8849999904632568,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0171",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 46964512,
+   "label_bytes": 170074,
+   "image_sha256": "965054651a40119f298ab5f6c64180f4285f48e935669becd004bf4155729bc2",
+   "label_sha256": "9dd32e725392c5340e80a151a3caa7765b7e6ec44fb63a82fdeb7d5ea91b0822",
+   "image_shape": [
+    768,
+    768,
+    97
+   ],
+   "label_shape": [
+    768,
+    768,
+    97
+   ],
+   "image_spacing": [
+    0.6510416865348816,
+    0.6510416865348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6510416865348816,
+    0.6510416865348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0172",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 48373507,
+   "label_bytes": 192101,
+   "image_sha256": "73edc7611d245f9d646685ef38adc41229b9fe3bfad912066ecb88b521863583",
+   "label_sha256": "36e8578c4ed276591a572ff7d12df2f6fed0effff7faa6b605bddb558e9afa10",
+   "image_shape": [
+    768,
+    768,
+    95
+   ],
+   "label_shape": [
+    768,
+    768,
+    95
+   ],
+   "image_spacing": [
+    0.5833333134651184,
+    0.5833333134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5833333134651184,
+    0.5833333134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0174",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 27567426,
+   "label_bytes": 83050,
+   "image_sha256": "a11a3a086ac9377c677b6114f6cd323225b31a337318b15d67d6072eb9233ae7",
+   "label_sha256": "379c416b20991a62767df5e8be7fb7145ef965953e0841fc411ad57bcbae8abe",
+   "image_shape": [
+    512,
+    512,
+    132
+   ],
+   "label_shape": [
+    512,
+    512,
+    132
+   ],
+   "image_spacing": [
+    0.9800000190734863,
+    0.9800000190734863,
+    5.0
+   ],
+   "label_spacing": [
+    0.9800000190734863,
+    0.9800000190734863,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0175",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 28552102,
+   "label_bytes": 116811,
+   "image_sha256": "d48d26c695b27a4d509fb23f2f8059d5e76d243b924fc4fd0a555e44e9cc1b2d",
+   "label_sha256": "e47652bbae77bcf8a2c1a08538b6ccb861ed04b93137387783c57de20cbb7224",
+   "image_shape": [
+    512,
+    512,
+    126
+   ],
+   "label_shape": [
+    512,
+    512,
+    126
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0176",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 26473568,
+   "label_bytes": 77815,
+   "image_sha256": "a999b5a3abbc42352af670ecad7ba1a74626c0b369c72a8ad103dc192824df83",
+   "label_sha256": "7cf1284aaf2c1b9919d85e3c90b20fbb8d8a471c1883e0810dcb6dea1635fe56",
+   "image_shape": [
+    512,
+    512,
+    123
+   ],
+   "label_shape": [
+    512,
+    512,
+    123
+   ],
+   "image_spacing": [
+    0.7509999871253967,
+    0.7509999871253967,
+    5.0
+   ],
+   "label_spacing": [
+    0.7509999871253967,
+    0.7509999871253967,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0179",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 30237298,
+   "label_bytes": 125610,
+   "image_sha256": "e45d47c3cd0c1639c33b7392a50fb620c2318a6c10d9ee26d1780b7cd3eba4f1",
+   "label_sha256": "57b50c07e3588c4d88f0d4bfa93d07662e744526e986a49c3c0f14359b402e69",
+   "image_shape": [
+    512,
+    512,
+    134
+   ],
+   "label_shape": [
+    512,
+    512,
+    134
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0180",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 45649711,
+   "label_bytes": 170303,
+   "image_sha256": "00d8421fbcc60016cd3df06b14eca1721ba4cf3f0eeee2543cc5d52371f85765",
+   "label_sha256": "6b5fffe9ab4bba474fd0a5e16389d2ff364b2f0d2678d8be241ddaf3b13e9bbf",
+   "image_shape": [
+    768,
+    768,
+    85
+   ],
+   "label_shape": [
+    768,
+    768,
+    85
+   ],
+   "image_spacing": [
+    0.5377604365348816,
+    0.5377604365348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.5377604365348816,
+    0.5377604365348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0181",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 25548686,
+   "label_bytes": 107376,
+   "image_sha256": "c85daa672561c5c82107d45f90ab689ee464c7c7b51d7e97780b708d375ea6da",
+   "label_sha256": "b1d2749ae78c3889cf42ab89e84e2f1cbff09ded5a1d0e98c24972c5130bad30",
+   "image_shape": [
+    512,
+    512,
+    118
+   ],
+   "label_shape": [
+    512,
+    512,
+    118
+   ],
+   "image_spacing": [
+    0.8659999966621399,
+    0.8659999966621399,
+    5.0
+   ],
+   "label_spacing": [
+    0.8659999966621399,
+    0.8659999966621399,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    7
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0184",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 21001613,
+   "label_bytes": 92434,
+   "image_sha256": "23e8cfb562522c58b81618f728a62c861a4b2c7a396eba2bb656db443cb8624b",
+   "label_sha256": "7490180f59bd27683941508c7dda1a7c79ec9fa8c971868a045cbdc9081bd6ff",
+   "image_shape": [
+    512,
+    512,
+    97
+   ],
+   "label_shape": [
+    512,
+    512,
+    97
+   ],
+   "image_spacing": [
+    0.8270000219345093,
+    0.8270000219345093,
+    5.0
+   ],
+   "label_spacing": [
+    0.8270000219345093,
+    0.8270000219345093,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0186",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 46229087,
+   "label_bytes": 176007,
+   "image_sha256": "43ca4850ac5ef69edd7a0e9adea608584841a97026361b1ed49fec919b766cbe",
+   "label_sha256": "a2db77530bfc7de6538a4483758887938e2cdff70a650a519c81c3db6239f413",
+   "image_shape": [
+    768,
+    768,
+    85
+   ],
+   "label_shape": [
+    768,
+    768,
+    85
+   ],
+   "image_spacing": [
+    0.4661458432674408,
+    0.4661458432674408,
+    5.0
+   ],
+   "label_spacing": [
+    0.4661458432674408,
+    0.4661458432674408,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0188",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 27524598,
+   "label_bytes": 116448,
+   "image_sha256": "5703b3db27a0deecd260fa4819984606cfa19e1f07cc882d8c123bef1d4ef276",
+   "label_sha256": "f59d53fe46dd16c7e8fb11b195c880eeafc1187964d13c306a06a00ccc991a19",
+   "image_shape": [
+    512,
+    512,
+    123
+   ],
+   "label_shape": [
+    512,
+    512,
+    123
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0189",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 45507411,
+   "label_bytes": 138624,
+   "image_sha256": "b28d9078c9eb0627dd061ae7b2a7390199797795c2db71b52f50390c592e7a5b",
+   "label_sha256": "417dec02f36f08281b266f18ccd24c5d8952df2887f84c893bd0593d723a4369",
+   "image_shape": [
+    768,
+    768,
+    89
+   ],
+   "label_shape": [
+    768,
+    768,
+    89
+   ],
+   "image_spacing": [
+    0.4791666567325592,
+    0.4791666567325592,
+    5.0
+   ],
+   "label_spacing": [
+    0.4791666567325592,
+    0.4791666567325592,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0190",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 28546981,
+   "label_bytes": 116885,
+   "image_sha256": "b8fc092bb53662c2e3a2b2bb5a9ccb1f35a83e0b68659eb1e8ac459ea570e0ad",
+   "label_sha256": "b4c9b53f751f7ff77393329f9d536dba53f5417e0440045b50c4a19fec1093c0",
+   "image_shape": [
+    512,
+    512,
+    133
+   ],
+   "label_shape": [
+    512,
+    512,
+    133
+   ],
+   "image_spacing": [
+    0.7929999828338623,
+    0.7929999828338623,
+    5.0
+   ],
+   "label_spacing": [
+    0.7929999828338623,
+    0.7929999828338623,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0191",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 55426591,
+   "label_bytes": 148980,
+   "image_sha256": "04e6917ae596725f38ff6fa895ef0db36ec41b2a68da0b752df8398837158751",
+   "label_sha256": "c46859309c922306e88cfc19e9af10334628512920ebbe703cf6b466df110161",
+   "image_shape": [
+    768,
+    768,
+    94
+   ],
+   "label_shape": [
+    768,
+    768,
+    94
+   ],
+   "image_spacing": [
+    0.5078125,
+    0.5078125,
+    5.0
+   ],
+   "label_spacing": [
+    0.5078125,
+    0.5078125,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0192",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 26671312,
+   "label_bytes": 102324,
+   "image_sha256": "4823a8c4f9557890aff10bb1d121d164a4d66483b7338461e239a306b1ee859e",
+   "label_sha256": "bb117e73c52aacc19cc12a9a8ba3d186adafb649738812b3dc691aa4af24fc9c",
+   "image_shape": [
+    512,
+    512,
+    123
+   ],
+   "label_shape": [
+    512,
+    512,
+    123
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0193",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 25032948,
+   "label_bytes": 116046,
+   "image_sha256": "df6fdef5c4cc73de853d05976412162294e68455b4ed3fe3bd4c87162fef7c9b",
+   "label_sha256": "22833ecfd2091475a0457dc885fd6610f178e5d545c6681710d06f45293186d0",
+   "image_shape": [
+    512,
+    512,
+    116
+   ],
+   "label_shape": [
+    512,
+    512,
+    116
+   ],
+   "image_spacing": [
+    0.8849999904632568,
+    0.8849999904632568,
+    5.0
+   ],
+   "label_spacing": [
+    0.8849999904632568,
+    0.8849999904632568,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0194",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 36262017,
+   "label_bytes": 93557,
+   "image_sha256": "a204b66e589055e2c66fd25cd291fe4acfe854c82165c39d4979185981ee6a31",
+   "label_sha256": "91e628aa43d344c2b490d90f9339817f3f26d7efa0e2e0ab97f8ca8e1bfba403",
+   "image_shape": [
+    768,
+    768,
+    74
+   ],
+   "label_shape": [
+    768,
+    768,
+    74
+   ],
+   "image_spacing": [
+    0.5338541865348816,
+    0.5338541865348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.5338541865348816,
+    0.5338541865348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0195",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 28495274,
+   "label_bytes": 115899,
+   "image_sha256": "43b5f168d3dc147f914e6e3068bc7c1d6bc46a3d3a04d65c3c268313663e5c02",
+   "label_sha256": "b7a3c58b324d699c68ff56b08d70e6da6052fb5ab470895973a00cfd503ee7dc",
+   "image_shape": [
+    512,
+    512,
+    134
+   ],
+   "label_shape": [
+    512,
+    512,
+    134
+   ],
+   "image_spacing": [
+    0.953000009059906,
+    0.953000009059906,
+    5.0
+   ],
+   "label_spacing": [
+    0.953000009059906,
+    0.953000009059906,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0196",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 19368057,
+   "label_bytes": 94428,
+   "image_sha256": "dfcdd8e4a0198305ea628b962159e1dd48b338f52d3b734a3fb33d128728b57f",
+   "label_sha256": "e826260717e9f28e9663b78bcacdce962d0e87d3f10c7970f270ae9b6de82bcb",
+   "image_shape": [
+    512,
+    512,
+    89
+   ],
+   "label_shape": [
+    512,
+    512,
+    89
+   ],
+   "image_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "label_spacing": [
+    0.7820000052452087,
+    0.7820000052452087,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0197",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 32273615,
+   "label_bytes": 155353,
+   "image_sha256": "6f196b178bcd65179077bbef858c2a2cf5c9078b541ad8946b963989da81a99b",
+   "label_sha256": "383ebe0d75af6f00bd0f6debe1ccc8065d31f9ff319b486244ee5f2df8998a0a",
+   "image_shape": [
+    512,
+    512,
+    138
+   ],
+   "label_shape": [
+    512,
+    512,
+    138
+   ],
+   "image_spacing": [
+    0.6710000038146973,
+    0.6710000038146973,
+    5.0
+   ],
+   "label_spacing": [
+    0.6710000038146973,
+    0.6710000038146973,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0198",
+   "site": "center",
+   "manufacturer": "TOSHIBA",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 18061105,
+   "label_bytes": 92019,
+   "image_sha256": "cdc7edce9f930176e865b1affda07ec8fd8971b40897da4ae9483c752091b68b",
+   "label_sha256": "77a108606810b3ebd5c4f1eecf38f850ea28d7749a493008c5ed4f9c044fcfaf",
+   "image_shape": [
+    512,
+    512,
+    81
+   ],
+   "label_shape": [
+    512,
+    512,
+    81
+   ],
+   "image_spacing": [
+    0.8809999823570251,
+    0.8809999823570251,
+    5.0
+   ],
+   "label_spacing": [
+    0.8809999823570251,
+    0.8809999823570251,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0199",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 51977760,
+   "label_bytes": 182041,
+   "image_sha256": "93028187b3bf9731975c289224f94ff43ec61af81f288a74e139b3455d3f8ddd",
+   "label_sha256": "95801606c35f115284b6d697c3e62e95a3740c4e8143c7c90e2f7fe59eb84614",
+   "image_shape": [
+    768,
+    768,
+    95
+   ],
+   "label_shape": [
+    768,
+    768,
+    95
+   ],
+   "image_spacing": [
+    0.5286458134651184,
+    0.5286458134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5286458134651184,
+    0.5286458134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0202",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 20677236,
+   "label_bytes": 83218,
+   "image_sha256": "ad983649398ce40cae7ba15a6e2ec35e66ea44ff4ca9a677bcd40918281bd0fb",
+   "label_sha256": "5ae1d2a1d3b13607f36fb5e7ec0a1872fa2d20db6cf7491200da07240385268e",
+   "image_shape": [
+    512,
+    512,
+    88
+   ],
+   "label_shape": [
+    512,
+    512,
+    88
+   ],
+   "image_spacing": [
+    0.7695310115814209,
+    0.7695310115814209,
+    5.0
+   ],
+   "label_spacing": [
+    0.7695310115814209,
+    0.7695310115814209,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0203",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 66599432,
+   "label_bytes": 291684,
+   "image_sha256": "1e10537ee4fca4b901e1d3904c277a13ded19ba7ebc1e93845935bb4f42eba84",
+   "label_sha256": "9201f7be06a210693f1de7adae31220ee7f7536065b708502bfc36af6cf09111",
+   "image_shape": [
+    512,
+    512,
+    236
+   ],
+   "label_shape": [
+    512,
+    512,
+    236
+   ],
+   "image_spacing": [
+    0.658203125,
+    0.658203125,
+    2.0
+   ],
+   "label_spacing": [
+    0.658203125,
+    0.658203125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0204",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 59636985,
+   "label_bytes": 271914,
+   "image_sha256": "64ca601fb18ac40bd1014dbb35b3285f0e1fe953f7ca64ac38f486f075d1c08d",
+   "label_sha256": "16e96d0c4979c9f5370ff2bb5c645f22ec7b69019f2af67d39df6835727e87c2",
+   "image_shape": [
+    512,
+    512,
+    208
+   ],
+   "label_shape": [
+    512,
+    512,
+    208
+   ],
+   "image_spacing": [
+    0.658203125,
+    0.658203125,
+    2.0
+   ],
+   "label_spacing": [
+    0.658203125,
+    0.658203125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0206",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 90151935,
+   "label_bytes": 347702,
+   "image_sha256": "f3597bc13fe6e60c9f1295b05ea11b9fda2c510a959fdb55611f27267c3ed036",
+   "label_sha256": "b5b6521db61521063da671bd98d4ab65f6e2b95cf26a3385fe6f32287dd91c29",
+   "image_shape": [
+    512,
+    512,
+    302
+   ],
+   "label_shape": [
+    512,
+    512,
+    302
+   ],
+   "image_spacing": [
+    0.611328125,
+    0.611328125,
+    2.0
+   ],
+   "label_spacing": [
+    0.611328125,
+    0.611328125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0208",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 59480688,
+   "label_bytes": 217850,
+   "image_sha256": "a9aec2ae67c9af1e637ea925cb185a6ef8ff9c8f40d5895d84df1c6aa02c5434",
+   "label_sha256": "e9c746153d3d35de95cd83711301af0028ea1fcc98ff929a3b405784c95272f6",
+   "image_shape": [
+    512,
+    512,
+    206
+   ],
+   "label_shape": [
+    512,
+    512,
+    206
+   ],
+   "image_spacing": [
+    0.640625,
+    0.640625,
+    2.0
+   ],
+   "label_spacing": [
+    0.640625,
+    0.640625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0212",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 60489318,
+   "label_bytes": 315388,
+   "image_sha256": "7f7e8c35dae7d1fcc67e414c008c8b60e9006a8af5674655f4ca41befdddaaec",
+   "label_sha256": "35c866b8c337c4c6add98dd82998ee075ce622eca28ed55ba34457b3f38def2f",
+   "image_shape": [
+    512,
+    512,
+    215
+   ],
+   "label_shape": [
+    512,
+    512,
+    215
+   ],
+   "image_spacing": [
+    0.544921875,
+    0.544921875,
+    2.0
+   ],
+   "label_spacing": [
+    0.544921875,
+    0.544921875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0214",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 87863743,
+   "label_bytes": 336306,
+   "image_sha256": "a2e053178ba20b11fad3aa0462de99c613d81c767d3f77f9ca9c300c638535d0",
+   "label_sha256": "c8806bdaf4b2cd4dce591ee42e93941133b993d2af3582d6b913899c76dadc31",
+   "image_shape": [
+    512,
+    512,
+    333
+   ],
+   "label_shape": [
+    512,
+    512,
+    333
+   ],
+   "image_spacing": [
+    0.8515625,
+    0.8515625,
+    2.0
+   ],
+   "label_spacing": [
+    0.8515625,
+    0.8515625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0215",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 65166725,
+   "label_bytes": 272881,
+   "image_sha256": "f1a404aad3828ef4b51fb4fa02978e077598ba9a406726428c964030090f6f14",
+   "label_sha256": "caa213cf58c3f6bf931c690158a93730c8a381cb6fbaafd5962263e70bc44d63",
+   "image_shape": [
+    512,
+    512,
+    222
+   ],
+   "label_shape": [
+    512,
+    512,
+    222
+   ],
+   "image_spacing": [
+    0.69140625,
+    0.69140625,
+    2.0
+   ],
+   "label_spacing": [
+    0.69140625,
+    0.69140625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0216",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 69428688,
+   "label_bytes": 295529,
+   "image_sha256": "452785833aa8d5b0f753c97ccd321507bf77690c0c3885e7084f5de6629b004a",
+   "label_sha256": "832c041a6ab724105ea6947f895c1ca26c6ac88cd71c475285cec43fb79788e1",
+   "image_shape": [
+    512,
+    512,
+    242
+   ],
+   "label_shape": [
+    512,
+    512,
+    242
+   ],
+   "image_spacing": [
+    0.658203125,
+    0.658203125,
+    2.0
+   ],
+   "label_spacing": [
+    0.658203125,
+    0.658203125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0217",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 89965049,
+   "label_bytes": 333914,
+   "image_sha256": "37ffbca24e3f2d253fc53e2b8604a004716b389dd17de0bdf40e75ac5104f853",
+   "label_sha256": "755244475b2bed237411f0c10462eb92c710c6f2e65d8364de3d262bb7c03b09",
+   "image_shape": [
+    512,
+    512,
+    306
+   ],
+   "label_shape": [
+    512,
+    512,
+    306
+   ],
+   "image_spacing": [
+    0.6875,
+    0.6875,
+    2.0
+   ],
+   "label_spacing": [
+    0.6875,
+    0.6875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0218",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 41409843,
+   "label_bytes": 159687,
+   "image_sha256": "c12a25838bdb06c0081e35f4dd3808092c66ea4e3233114abb6e653d65c0d2a5",
+   "label_sha256": "3638664dfba0c936256940e1ff1e6aec4fa3bfc8a55e3bb23f52b26866a33c5a",
+   "image_shape": [
+    512,
+    512,
+    173
+   ],
+   "label_shape": [
+    512,
+    512,
+    173
+   ],
+   "image_spacing": [
+    0.7558590173721313,
+    0.7558590173721313,
+    2.5
+   ],
+   "label_spacing": [
+    0.7558590173721313,
+    0.7558590173721313,
+    2.5
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0223",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 61127229,
+   "label_bytes": 228191,
+   "image_sha256": "b7fa8bd3b637e0187da5e1293dbb632845e9c27f8fb7bbe2a247b550238334a5",
+   "label_sha256": "95d000b37ae22fcb29a368b564246da19c06e6da2b63a54bedb8baeaff34b8f1",
+   "image_shape": [
+    512,
+    512,
+    206
+   ],
+   "label_shape": [
+    512,
+    512,
+    206
+   ],
+   "image_spacing": [
+    0.650390625,
+    0.650390625,
+    2.0
+   ],
+   "label_spacing": [
+    0.650390625,
+    0.650390625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0224",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 61424596,
+   "label_bytes": 251095,
+   "image_sha256": "9381583da12fb040e13a428b7d1e1d4e46cb7c7ef1a1813099e5d89c43b2c5d9",
+   "label_sha256": "b3903b9a5a3fff1276fe4d2beb4ec9a7cc334cc4e4d5097b04c7d448e8bbf530",
+   "image_shape": [
+    512,
+    512,
+    212
+   ],
+   "label_shape": [
+    512,
+    512,
+    212
+   ],
+   "image_spacing": [
+    0.673828125,
+    0.673828125,
+    2.0
+   ],
+   "label_spacing": [
+    0.673828125,
+    0.673828125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0225",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 63479226,
+   "label_bytes": 265391,
+   "image_sha256": "4317438a656c5d315ce91a76627a645d169fd2d129fcd790311c4bf593b398ba",
+   "label_sha256": "1fd9182e151caf688b6730c38f38c45285843142701251612019e0744b8c700e",
+   "image_shape": [
+    512,
+    512,
+    214
+   ],
+   "label_shape": [
+    512,
+    512,
+    214
+   ],
+   "image_spacing": [
+    0.564453125,
+    0.564453125,
+    2.0
+   ],
+   "label_spacing": [
+    0.564453125,
+    0.564453125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "label_missing_classes": [
+    15
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0226",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 89312096,
+   "label_bytes": 345046,
+   "image_sha256": "e0a6468e148ed3837f16bb501470d2f6f29d92a9646c383ac3a5eb210d055439",
+   "label_sha256": "2f7a7a47674aea22bea72819b166bb9fcf9bdffbb911435f336cb9a07d23d2b7",
+   "image_shape": [
+    512,
+    512,
+    303
+   ],
+   "label_shape": [
+    512,
+    512,
+    303
+   ],
+   "image_spacing": [
+    0.6171875,
+    0.6171875,
+    2.0
+   ],
+   "label_spacing": [
+    0.6171875,
+    0.6171875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0228",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 87948382,
+   "label_bytes": 258266,
+   "image_sha256": "d1cf354ff2642175e685d44d5fdd1e8c9423f4bc44f1e96363f9025645501b62",
+   "label_sha256": "19c75e0463d987b085bad89b136cbfcd93486e0f8de57d2f98b65c4d58bc5f58",
+   "image_shape": [
+    512,
+    512,
+    297
+   ],
+   "label_shape": [
+    512,
+    512,
+    297
+   ],
+   "image_spacing": [
+    0.681640625,
+    0.681640625,
+    2.0
+   ],
+   "label_spacing": [
+    0.681640625,
+    0.681640625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0230",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 56980059,
+   "label_bytes": 259992,
+   "image_sha256": "68c07a4f4fa4d7741290a623b4d394e07eb5d2b3480fde41e84d3f9a548982b2",
+   "label_sha256": "27ea3881c5a5bd78f0637386ee29bc78e43078ed07f4743182dd8c53357f3127",
+   "image_shape": [
+    512,
+    512,
+    202
+   ],
+   "label_shape": [
+    512,
+    512,
+    202
+   ],
+   "image_spacing": [
+    0.65625,
+    0.65625,
+    2.0
+   ],
+   "label_spacing": [
+    0.65625,
+    0.65625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0231",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 22383565,
+   "label_bytes": 108511,
+   "image_sha256": "a3a93f9cde2d7e9ff92c0b0e739c41450b2b42a6bcca46a5bef0de2198be42df",
+   "label_sha256": "1ec88f3cf3724bb6e6e4d6658db8dd41b31764b5b83c4ca2e547ece4a3ffe371",
+   "image_shape": [
+    512,
+    512,
+    93
+   ],
+   "label_shape": [
+    512,
+    512,
+    93
+   ],
+   "image_spacing": [
+    0.7675780057907104,
+    0.7675780057907104,
+    5.0
+   ],
+   "label_spacing": [
+    0.7675780057907104,
+    0.7675780057907104,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0233",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 89640254,
+   "label_bytes": 254158,
+   "image_sha256": "e34a8fd95491ae16e73628ad977d97a7c9df8030628f995d9834dfc9e41bf19d",
+   "label_sha256": "39dfe4a2cb1822d35f280b9968ca46c58d333ed0ab37679d281283c9fc6da224",
+   "image_shape": [
+    512,
+    512,
+    307
+   ],
+   "label_shape": [
+    512,
+    512,
+    307
+   ],
+   "image_spacing": [
+    0.705078125,
+    0.705078125,
+    2.0
+   ],
+   "label_spacing": [
+    0.705078125,
+    0.705078125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0235",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 57213157,
+   "label_bytes": 265287,
+   "image_sha256": "d7c504ed4404509ac3a3f47825288de3f17df589c30bdb3b0166a8f8e70f7753",
+   "label_sha256": "ce1f602cc74deff3461a9d382a7e8b9c5c884273a96ff2496102c9aa1a579e25",
+   "image_shape": [
+    512,
+    512,
+    197
+   ],
+   "label_shape": [
+    512,
+    512,
+    197
+   ],
+   "image_spacing": [
+    0.6875,
+    0.6875,
+    2.0
+   ],
+   "label_spacing": [
+    0.6875,
+    0.6875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0237",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 85661249,
+   "label_bytes": 347513,
+   "image_sha256": "1b27fe560b8deb3b88f47aaff8ef95d73cc486b9324e68fe5ea06b9e3d1b0561",
+   "label_sha256": "e5ec95fa48e1889dcc7b1f93c7a94426493d624e41c0f65d36d086bff520ca0f",
+   "image_shape": [
+    512,
+    512,
+    294
+   ],
+   "label_shape": [
+    512,
+    512,
+    294
+   ],
+   "image_spacing": [
+    0.65625,
+    0.65625,
+    2.0
+   ],
+   "label_spacing": [
+    0.65625,
+    0.65625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0238",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 60996624,
+   "label_bytes": 316024,
+   "image_sha256": "e1e8c18c99c61347b5ab889e372fd1b3772fcb0c63b8935c8f999d220f404d51",
+   "label_sha256": "c43230e88604578b9bf8814e9ccde093e14d60fff753be88896e643135d72a4d",
+   "image_shape": [
+    512,
+    512,
+    213
+   ],
+   "label_shape": [
+    512,
+    512,
+    213
+   ],
+   "image_spacing": [
+    0.765625,
+    0.765625,
+    2.0
+   ],
+   "label_spacing": [
+    0.765625,
+    0.765625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0239",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 84568123,
+   "label_bytes": 291329,
+   "image_sha256": "f627a1b4303ab0a1eed8039ccc84d381c032ef583c522b6f3e62b9ae72418c63",
+   "label_sha256": "420b8c69a607f4688a17d957fa049379aeb600609a4465ff1d850d48e44fc27e",
+   "image_shape": [
+    512,
+    512,
+    292
+   ],
+   "label_shape": [
+    512,
+    512,
+    292
+   ],
+   "image_spacing": [
+    0.66796875,
+    0.66796875,
+    2.0
+   ],
+   "label_spacing": [
+    0.66796875,
+    0.66796875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0242",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 71482111,
+   "label_bytes": 323374,
+   "image_sha256": "4876851b866d1a6d3fcd89f87eb4d24f252a8c876fae93a9f729e4dff298f3f4",
+   "label_sha256": "2ddfa80002d6519dfcfee50069ff445af8e90a503b3ca61a35036994449718da",
+   "image_shape": [
+    512,
+    512,
+    243
+   ],
+   "label_shape": [
+    512,
+    512,
+    243
+   ],
+   "image_spacing": [
+    0.646484375,
+    0.646484375,
+    2.0
+   ],
+   "label_spacing": [
+    0.646484375,
+    0.646484375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0244",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 86381368,
+   "label_bytes": 239865,
+   "image_sha256": "a9982262eea0421852f13c0186a755264c7be57d48c9ed674d29fbcfbb4da4d2",
+   "label_sha256": "798f0d46b34b8ba61ea1fc6dc82b7df01c5688b77bd51f7ef65fc0df91eb5931",
+   "image_shape": [
+    512,
+    512,
+    305
+   ],
+   "label_shape": [
+    512,
+    512,
+    305
+   ],
+   "image_spacing": [
+    0.767578125,
+    0.767578125,
+    2.0
+   ],
+   "label_spacing": [
+    0.767578125,
+    0.767578125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0245",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 53087571,
+   "label_bytes": 199322,
+   "image_sha256": "52fcc4cd8c35d139b7433cefd1bbb1229a764ed01f4e1ca716082e30b529f832",
+   "label_sha256": "9fa4e0b602c0da8159e3eb4ef54fd63a752ee4d95dc899eaad2ef7d8deb0ca16",
+   "image_shape": [
+    512,
+    512,
+    221
+   ],
+   "label_shape": [
+    512,
+    512,
+    221
+   ],
+   "image_spacing": [
+    0.8125,
+    0.8125,
+    2.5
+   ],
+   "label_spacing": [
+    0.8125,
+    0.8125,
+    2.5
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0247",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 92151635,
+   "label_bytes": 248325,
+   "image_sha256": "f8fc210a81e4d473ed090aa7cf8c5e957e9e28ccb19820b48f53d2e8653dadbc",
+   "label_sha256": "eebb237a0c95e06486b64ab19efa8dd6f65f86fe9940930abacb351fed4b7c70",
+   "image_shape": [
+    512,
+    512,
+    314
+   ],
+   "label_shape": [
+    512,
+    512,
+    314
+   ],
+   "image_spacing": [
+    0.6484375,
+    0.6484375,
+    2.0
+   ],
+   "label_spacing": [
+    0.6484375,
+    0.6484375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "label_missing_classes": [
+    15
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0248",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 74055297,
+   "label_bytes": 295572,
+   "image_sha256": "e8ae47549601b71533b63a1998c42f567ab5e0e73bbe4d38aee4235120ca8cb8",
+   "label_sha256": "f3287bf7b7fe159b3f36f7f7520b9b20d381b6002aac279e56304b874b5ece0f",
+   "image_shape": [
+    512,
+    512,
+    245
+   ],
+   "label_shape": [
+    512,
+    512,
+    245
+   ],
+   "image_spacing": [
+    0.689453125,
+    0.689453125,
+    2.0
+   ],
+   "label_spacing": [
+    0.689453125,
+    0.689453125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0249",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 86620544,
+   "label_bytes": 331291,
+   "image_sha256": "82125630c45c600479785294c15a378f2d21df911454825853f191114534915f",
+   "label_sha256": "351f3e01ab88d79021ae7a16f803c8c9f2a9b0668d1fb9558764936469ea8eb3",
+   "image_shape": [
+    512,
+    512,
+    298
+   ],
+   "label_shape": [
+    512,
+    512,
+    298
+   ],
+   "image_spacing": [
+    0.6328125,
+    0.6328125,
+    2.0
+   ],
+   "label_spacing": [
+    0.6328125,
+    0.6328125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0250",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 81497422,
+   "label_bytes": 233432,
+   "image_sha256": "128e8cbc2864fda73cd5ae77ca038208e5e1d921663685c2de1b4b8cc247590a",
+   "label_sha256": "d5af6c6df640ff2de13f57f144a1b908b75db18f089d510d32720c1d127e0140",
+   "image_shape": [
+    512,
+    512,
+    284
+   ],
+   "label_shape": [
+    512,
+    512,
+    284
+   ],
+   "image_spacing": [
+    0.607421875,
+    0.607421875,
+    2.0
+   ],
+   "label_spacing": [
+    0.607421875,
+    0.607421875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0254",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 34338483,
+   "label_bytes": 131452,
+   "image_sha256": "c15fa184fd8292cd20c9475a7d51e80898169625cd504434c597418d879f2605",
+   "label_sha256": "49787031f6240f7a7a40669d43ab9913e88376578f5ff1d2a9a23f848c76aaca",
+   "image_shape": [
+    512,
+    512,
+    124
+   ],
+   "label_shape": [
+    512,
+    512,
+    124
+   ],
+   "image_spacing": [
+    0.59765625,
+    0.59765625,
+    5.0
+   ],
+   "label_spacing": [
+    0.59765625,
+    0.59765625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0255",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 79474684,
+   "label_bytes": 308147,
+   "image_sha256": "55018760fd0cd7363d2f81b39a14c807f173df99bc6fb7ae4176d9d4d52220c8",
+   "label_sha256": "3e509c9622116176d75cc4b5b6a7b270b84e90970137a201e1f6ddd72e2e158c",
+   "image_shape": [
+    512,
+    512,
+    276
+   ],
+   "label_shape": [
+    512,
+    512,
+    276
+   ],
+   "image_spacing": [
+    0.751953125,
+    0.751953125,
+    2.0
+   ],
+   "label_spacing": [
+    0.751953125,
+    0.751953125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0257",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 27760025,
+   "label_bytes": 146436,
+   "image_sha256": "3f06294740e274cc7dc046e8fa7a83e331ff3559fb20c29743dc6f3bf440fbc5",
+   "label_sha256": "6660ff7781c8d230df82da104e11235ae76e75c3a111be0f45b21e41ed8f072b",
+   "image_shape": [
+    512,
+    512,
+    101
+   ],
+   "label_shape": [
+    512,
+    512,
+    101
+   ],
+   "image_spacing": [
+    0.72265625,
+    0.72265625,
+    5.0
+   ],
+   "label_spacing": [
+    0.72265625,
+    0.72265625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0258",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 34037970,
+   "label_bytes": 147340,
+   "image_sha256": "b691ce23a0318c70971878eb28a3f12bfebfe23d09fa7670148968d59399fb65",
+   "label_sha256": "c79ded0ce46e5d4b8132da47d188583e5fb27284fd63e17afea9e8d61325d8cd",
+   "image_shape": [
+    512,
+    512,
+    122
+   ],
+   "label_shape": [
+    512,
+    512,
+    122
+   ],
+   "image_spacing": [
+    0.61328125,
+    0.61328125,
+    5.0
+   ],
+   "label_spacing": [
+    0.61328125,
+    0.61328125,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0259",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 16622488,
+   "label_bytes": 103971,
+   "image_sha256": "9c613016a98e62605a97439f28b30423aa0df74d61420b699a051e61af484106",
+   "label_sha256": "26702eb2cd9c06f19b0aa6abe1ef84a2fb0e14c0be78cd9cf9ac3094b61648cc",
+   "image_shape": [
+    512,
+    512,
+    78
+   ],
+   "label_shape": [
+    512,
+    512,
+    78
+   ],
+   "image_spacing": [
+    0.6523439884185791,
+    0.6523439884185791,
+    5.0
+   ],
+   "label_spacing": [
+    0.6523439884185791,
+    0.6523439884185791,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0263",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 34723943,
+   "label_bytes": 156019,
+   "image_sha256": "bbb2a0e3200a79533279c4b106eb0b6a49348bbe8730636e4e9f9c168ea0751f",
+   "label_sha256": "5b352a746d1e899b3dcef6c48889309b26bf7a58e69ed298758746a67da5990e",
+   "image_shape": [
+    512,
+    512,
+    122
+   ],
+   "label_shape": [
+    512,
+    512,
+    122
+   ],
+   "image_spacing": [
+    0.67578125,
+    0.67578125,
+    5.0
+   ],
+   "label_spacing": [
+    0.67578125,
+    0.67578125,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0264",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 67486129,
+   "label_bytes": 283054,
+   "image_sha256": "9484a9080a80bf3ef88847a0e334106cf94a17fdbd9ee5bd5364ddc30105e24b",
+   "label_sha256": "96612acaf994758b22f8f66aa4de33555b534be771fa6266e1c5ccb0f7ef93a1",
+   "image_shape": [
+    512,
+    512,
+    234
+   ],
+   "label_shape": [
+    512,
+    512,
+    234
+   ],
+   "image_spacing": [
+    0.728515625,
+    0.728515625,
+    2.0
+   ],
+   "label_spacing": [
+    0.728515625,
+    0.728515625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0268",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 56316164,
+   "label_bytes": 333990,
+   "image_sha256": "c67546ce9a4b914fe775ff933426ec3fff3d8a768da51099886720e0c3b5cf80",
+   "label_sha256": "67b4869186f259de1307b0dad68e8d5ff5683b882b9f6b3d8ff0ad418d25d9c8",
+   "image_shape": [
+    512,
+    512,
+    191
+   ],
+   "label_shape": [
+    512,
+    512,
+    191
+   ],
+   "image_spacing": [
+    0.6484375,
+    0.6484375,
+    2.0
+   ],
+   "label_spacing": [
+    0.6484375,
+    0.6484375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0272",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 58179532,
+   "label_bytes": 295842,
+   "image_sha256": "864fb802245a589cb31e49702e2f1dcb610631bc7bafdb0eb8bb943f69f42808",
+   "label_sha256": "c15d042fc6dc2ad9b5c7143921ea621b37f5e962cbc69b140dc040b0d2d8582c",
+   "image_shape": [
+    512,
+    512,
+    192
+   ],
+   "label_shape": [
+    512,
+    512,
+    192
+   ],
+   "image_spacing": [
+    0.62890625,
+    0.62890625,
+    2.0
+   ],
+   "label_spacing": [
+    0.62890625,
+    0.62890625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0273",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 67878625,
+   "label_bytes": 284614,
+   "image_sha256": "38c8665f400454d6d71627ac5da27ef9f1895ea82c4d1c05d5c93aa8b4c99abf",
+   "label_sha256": "d46af44144385aa85567c6dd563fe2f93a66b9e32e4d5b1db04b472cf7013383",
+   "image_shape": [
+    512,
+    512,
+    244
+   ],
+   "label_shape": [
+    512,
+    512,
+    244
+   ],
+   "image_spacing": [
+    0.75,
+    0.75,
+    2.0
+   ],
+   "label_spacing": [
+    0.75,
+    0.75,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0274",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 84401711,
+   "label_bytes": 325903,
+   "image_sha256": "2cf746cb58d410218de44df619110b54e27f7142ae59914d0963e42861e31d7e",
+   "label_sha256": "b5b4fd5d07eeb1d09f453242b72f9cd7d78ede33486e3eda9a5242ce03b1ecf7",
+   "image_shape": [
+    512,
+    512,
+    291
+   ],
+   "label_shape": [
+    512,
+    512,
+    291
+   ],
+   "image_spacing": [
+    0.6875,
+    0.6875,
+    2.0
+   ],
+   "label_spacing": [
+    0.6875,
+    0.6875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0276",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 54605125,
+   "label_bytes": 266871,
+   "image_sha256": "46ba32cb5bfb2ee5a50503c775e72f66b972198cae5e8b8691c9c20cf669d425",
+   "label_sha256": "720ec6f71804da8909ab3bb1c9b393f7308b84f76f6eae759fba93f9fb855c25",
+   "image_shape": [
+    512,
+    512,
+    192
+   ],
+   "label_shape": [
+    512,
+    512,
+    192
+   ],
+   "image_spacing": [
+    0.611328125,
+    0.611328125,
+    2.0
+   ],
+   "label_spacing": [
+    0.611328125,
+    0.611328125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0278",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 70925916,
+   "label_bytes": 301686,
+   "image_sha256": "65929606522bfe79adcf76b3aa21a1782273b58524ad2ae2c2611cee27ed7044",
+   "label_sha256": "86d015a052479ad34459cb8e5045eb67a724992210fd5690322771ebcbed401b",
+   "image_shape": [
+    512,
+    512,
+    232
+   ],
+   "label_shape": [
+    512,
+    512,
+    232
+   ],
+   "image_spacing": [
+    0.693359375,
+    0.693359375,
+    2.0
+   ],
+   "label_spacing": [
+    0.693359375,
+    0.693359375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0279",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 83445854,
+   "label_bytes": 409679,
+   "image_sha256": "642f7f8b153ee485a73ee200f3054680a2f8bd5928d5ee42fa4f7058970388c1",
+   "label_sha256": "d16ccf8e9183d67245980108bab83d38a3c9db68dad5ac922e8205e642b82980",
+   "image_shape": [
+    512,
+    512,
+    353
+   ],
+   "label_shape": [
+    512,
+    512,
+    353
+   ],
+   "image_spacing": [
+    0.703125,
+    0.703125,
+    1.25
+   ],
+   "label_spacing": [
+    0.703125,
+    0.703125,
+    1.25
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0281",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 56390715,
+   "label_bytes": 263638,
+   "image_sha256": "d67f5c383c4e5ad52c2ca23b8ce3a6beb268176701296f24c4ad3fa9f9c6f97c",
+   "label_sha256": "90fc4e31969a8ab17a422bf063791a411c06fce13f6d6ea58f4af7e5856b40b6",
+   "image_shape": [
+    512,
+    512,
+    205
+   ],
+   "label_shape": [
+    512,
+    512,
+    205
+   ],
+   "image_spacing": [
+    0.5703125,
+    0.5703125,
+    2.0
+   ],
+   "label_spacing": [
+    0.5703125,
+    0.5703125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0282",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 73173278,
+   "label_bytes": 304493,
+   "image_sha256": "5cae85beb7bbdb90e42c469f5918da34591b5aaa5e55fcaae4c4adbd0857922b",
+   "label_sha256": "657938ad1e59c4a473d1c8f2cd013c19d86ad087a34b395872269cb86f4ae41f",
+   "image_shape": [
+    512,
+    512,
+    265
+   ],
+   "label_shape": [
+    512,
+    512,
+    265
+   ],
+   "image_spacing": [
+    0.787109375,
+    0.787109375,
+    2.0
+   ],
+   "label_spacing": [
+    0.787109375,
+    0.787109375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0283",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 63156988,
+   "label_bytes": 286736,
+   "image_sha256": "b5dbb5d7a07c0a787b070c65b42edaa2d409ef0354b03a0b916dda06f8cd08f8",
+   "label_sha256": "30b86793d9da6e5f6f10fc9670521bac828e7d99fae57e1cc73cf2fcf41df064",
+   "image_shape": [
+    512,
+    512,
+    218
+   ],
+   "label_shape": [
+    512,
+    512,
+    218
+   ],
+   "image_spacing": [
+    0.626953125,
+    0.626953125,
+    2.0
+   ],
+   "label_spacing": [
+    0.626953125,
+    0.626953125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0284",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 54609228,
+   "label_bytes": 189816,
+   "image_sha256": "80dd64d5e258413558d4bf8cf86adcb5de7bdcfb55107b310516ccdbd0563280",
+   "label_sha256": "54b8c13f10c53e0a402f8f69c011f87f6529c5662dabc6aadf759aa0f26a5ecd",
+   "image_shape": [
+    512,
+    512,
+    192
+   ],
+   "label_shape": [
+    512,
+    512,
+    192
+   ],
+   "image_spacing": [
+    0.658203125,
+    0.658203125,
+    2.0
+   ],
+   "label_spacing": [
+    0.658203125,
+    0.658203125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0286",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 67926922,
+   "label_bytes": 210767,
+   "image_sha256": "ed800242906f657724086101168ac398a8f7ba01e7ff4d49e0b868926482fe1f",
+   "label_sha256": "0d2e79ee337ec5848f8eb24fa07806b170303461f763cee2bd65772687af4609",
+   "image_shape": [
+    512,
+    512,
+    231
+   ],
+   "label_shape": [
+    512,
+    512,
+    231
+   ],
+   "image_spacing": [
+    0.703125,
+    0.703125,
+    2.0
+   ],
+   "label_spacing": [
+    0.703125,
+    0.703125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0287",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 81987671,
+   "label_bytes": 275732,
+   "image_sha256": "a1b83f771babc7b455b201a2bab35fac8cd6f83dc5ba1445695b62f7eb325c51",
+   "label_sha256": "848a583b7f590da59198d411f5c1fb5eb0634ac7aa3fe76a798a502f041bcd36",
+   "image_shape": [
+    512,
+    512,
+    353
+   ],
+   "label_shape": [
+    512,
+    512,
+    353
+   ],
+   "image_spacing": [
+    0.9765620231628418,
+    0.9765620231628418,
+    1.25
+   ],
+   "label_spacing": [
+    0.9765620231628418,
+    0.9765620231628418,
+    1.25
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0288",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 31898640,
+   "label_bytes": 136087,
+   "image_sha256": "ed848ba1c60f510d6651d6d9bf1df9c80afc15325545c7b33a6f3f85bce2eecc",
+   "label_sha256": "ddfdef4c028959bf755be054d0c52e08792ed0f0ea114d1ef5ba4a156c285bbc",
+   "image_shape": [
+    512,
+    512,
+    131
+   ],
+   "label_shape": [
+    512,
+    512,
+    131
+   ],
+   "image_spacing": [
+    0.7460939884185791,
+    0.7460939884185791,
+    5.0
+   ],
+   "label_spacing": [
+    0.7460939884185791,
+    0.7460939884185791,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0289",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 62285248,
+   "label_bytes": 205688,
+   "image_sha256": "f34824158c0d0b6cfffc4acd250b727831fecc3724e6a9701ab6efc72a0b899d",
+   "label_sha256": "15483817ae25206395b25b184e797e4b282ac05937ab6e319740737162602041",
+   "image_shape": [
+    512,
+    512,
+    219
+   ],
+   "label_shape": [
+    512,
+    512,
+    219
+   ],
+   "image_spacing": [
+    0.693359375,
+    0.693359375,
+    2.0
+   ],
+   "label_spacing": [
+    0.693359375,
+    0.693359375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0290",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 58323617,
+   "label_bytes": 205460,
+   "image_sha256": "03625f98805788d699c09c7a8151e529eac6e46d3388ebbbd4fc0d97e9d6796b",
+   "label_sha256": "03541cf82dc40b69c9a186c31c0d9cf0d1f2136676c3d038ea203ef6ebde8a08",
+   "image_shape": [
+    512,
+    512,
+    207
+   ],
+   "label_shape": [
+    512,
+    512,
+    207
+   ],
+   "image_spacing": [
+    0.58984375,
+    0.58984375,
+    2.0
+   ],
+   "label_spacing": [
+    0.58984375,
+    0.58984375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0292",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 23719612,
+   "label_bytes": 92136,
+   "image_sha256": "06df4c804c96cfa8b6289807afb25df3da48e84474cd3a945a8e06d34974306c",
+   "label_sha256": "64fc5bacb2c197715ea2c435feca36ebf53cb86dee540b815fdea153979d9ddc",
+   "image_shape": [
+    512,
+    512,
+    87
+   ],
+   "label_shape": [
+    512,
+    512,
+    87
+   ],
+   "image_spacing": [
+    0.693359375,
+    0.693359375,
+    5.0
+   ],
+   "label_spacing": [
+    0.693359375,
+    0.693359375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0293",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 74817459,
+   "label_bytes": 293162,
+   "image_sha256": "c0b4de6c17c8f88c26eec5d8537254d404d1c55b393a895f3069b85e5c17d49e",
+   "label_sha256": "26b812e00cd9dcad82afaa48fb926139b656560944fd38ef164e592f3b9015ac",
+   "image_shape": [
+    512,
+    512,
+    252
+   ],
+   "label_shape": [
+    512,
+    512,
+    252
+   ],
+   "image_spacing": [
+    0.66796875,
+    0.66796875,
+    2.0
+   ],
+   "label_spacing": [
+    0.66796875,
+    0.66796875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0294",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 70513646,
+   "label_bytes": 328424,
+   "image_sha256": "933d89f0dd58d2e2c467cb94659afbeb7fc484f87dce66e4265464dbc7047ab5",
+   "label_sha256": "f27cfa64396cbc4036e2d21d9385d32de2167c32df76e4456e034691284b6940",
+   "image_shape": [
+    512,
+    512,
+    239
+   ],
+   "label_shape": [
+    512,
+    512,
+    239
+   ],
+   "image_spacing": [
+    0.677734375,
+    0.677734375,
+    2.0
+   ],
+   "label_spacing": [
+    0.677734375,
+    0.677734375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0296",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 44510623,
+   "label_bytes": 180094,
+   "image_sha256": "6c72e73161ccc85b754d6b6e5cb81a1cf1c68af22ded260c96054ad18f1f454b",
+   "label_sha256": "00394949011ac3d24d9c34e60d36cfd5b2bddc47728bedfaf3a06e792a552313",
+   "image_shape": [
+    512,
+    512,
+    187
+   ],
+   "label_shape": [
+    512,
+    512,
+    187
+   ],
+   "image_spacing": [
+    0.7949219942092896,
+    0.7949219942092896,
+    2.5
+   ],
+   "label_spacing": [
+    0.7949219942092896,
+    0.7949219942092896,
+    2.5
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0297",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 96998442,
+   "label_bytes": 362614,
+   "image_sha256": "203133651d3038149646016b47c226d6c8964d8f3451caddfc656c2e03c3ca6c",
+   "label_sha256": "0e91c108b0043f9f30c0d4a88da11ac1ab3334bbd07f4a732522947eaa42f119",
+   "image_shape": [
+    512,
+    512,
+    345
+   ],
+   "label_shape": [
+    512,
+    512,
+    345
+   ],
+   "image_spacing": [
+    0.76953125,
+    0.76953125,
+    2.0
+   ],
+   "label_spacing": [
+    0.76953125,
+    0.76953125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0299",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 40081700,
+   "label_bytes": 167029,
+   "image_sha256": "92cb6283a9673d606d5885a02fae2e2d7473b72f6a95a706268ff07a4118bb06",
+   "label_sha256": "6a28deb4f346c946b6767aa1580d277162c6916c7f29324591be42c98a02b409",
+   "image_shape": [
+    512,
+    512,
+    163
+   ],
+   "label_shape": [
+    512,
+    512,
+    163
+   ],
+   "image_spacing": [
+    0.7792969942092896,
+    0.7792969942092896,
+    2.5
+   ],
+   "label_spacing": [
+    0.7792969942092896,
+    0.7792969942092896,
+    2.5
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0301",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 46852424,
+   "label_bytes": 224720,
+   "image_sha256": "3ee6881e7db8c7fd52924de6b74f79a899a02739423d02016053de68527deaab",
+   "label_sha256": "c804fdd385251aa375d7c3b49fc060005ed72b8ca0365232035aeb17f38a3217",
+   "image_shape": [
+    512,
+    512,
+    191
+   ],
+   "label_shape": [
+    512,
+    512,
+    191
+   ],
+   "image_spacing": [
+    0.7460939884185791,
+    0.7460939884185791,
+    2.5
+   ],
+   "label_spacing": [
+    0.7460939884185791,
+    0.7460939884185791,
+    2.5
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0302",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 23360279,
+   "label_bytes": 101984,
+   "image_sha256": "41637d736c034c250591c8eb33ae6876783d97bd3c1e8333ae32791d9b62f07e",
+   "label_sha256": "a4d0d60d141a8aed96837ac9ffc2e0d19d27b313e13d6bd19bbbcfbafe58f087",
+   "image_shape": [
+    512,
+    512,
+    86
+   ],
+   "label_shape": [
+    512,
+    512,
+    86
+   ],
+   "image_spacing": [
+    0.6171875,
+    0.6171875,
+    5.0
+   ],
+   "label_spacing": [
+    0.6171875,
+    0.6171875,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0304",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 50057274,
+   "label_bytes": 180540,
+   "image_sha256": "4315a3233f0755d446db33992e8fe1f2bb1e3882c7d8b562e5a51385ae4488a6",
+   "label_sha256": "7628cd82d35d77f34642af56db1ed7627f00bbc751ec773b20abe6cfed3d37b9",
+   "image_shape": [
+    512,
+    512,
+    175
+   ],
+   "label_shape": [
+    512,
+    512,
+    175
+   ],
+   "image_spacing": [
+    0.64453125,
+    0.64453125,
+    2.0
+   ],
+   "label_spacing": [
+    0.64453125,
+    0.64453125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0307",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 73255502,
+   "label_bytes": 310170,
+   "image_sha256": "1fbfc5b54a513070644b60977b57c638f2a95c97bf8d9152416b8754b1907aa7",
+   "label_sha256": "cc9c5786f5a5e7a600add6f7e4c53770a032490ba84464ba7564f7332aec8225",
+   "image_shape": [
+    512,
+    512,
+    251
+   ],
+   "label_shape": [
+    512,
+    512,
+    251
+   ],
+   "image_spacing": [
+    0.671875,
+    0.671875,
+    2.0
+   ],
+   "label_spacing": [
+    0.671875,
+    0.671875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0308",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 23361901,
+   "label_bytes": 88003,
+   "image_sha256": "258b931690a917b7f07903250e04b9cb82b7d1dca9a06932c21afefaa790f9b3",
+   "label_sha256": "319a327ac428953d5b96dbf5a7e00c3d9422425d2743a9d52ce4c53798586e26",
+   "image_shape": [
+    512,
+    512,
+    84
+   ],
+   "label_shape": [
+    512,
+    512,
+    84
+   ],
+   "image_spacing": [
+    0.62890625,
+    0.62890625,
+    5.0
+   ],
+   "label_spacing": [
+    0.62890625,
+    0.62890625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0309",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 66917971,
+   "label_bytes": 211707,
+   "image_sha256": "b56b020dbfee016985ef3508db4ed905a7c02ad91b89a6e0be95a9ed5b22f8d1",
+   "label_sha256": "29fea8b7ffc6d743fc13e364dd95caeede830ce692d3a92e1bfd8527e07fdc44",
+   "image_shape": [
+    512,
+    512,
+    235
+   ],
+   "label_shape": [
+    512,
+    512,
+    235
+   ],
+   "image_spacing": [
+    0.70703125,
+    0.70703125,
+    2.0
+   ],
+   "label_spacing": [
+    0.70703125,
+    0.70703125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0310",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 83754001,
+   "label_bytes": 255290,
+   "image_sha256": "dd49a148d4a0589e23c3b2c87795bb654f8d63c031fd14f41fa55143fe36731f",
+   "label_sha256": "0abb7431a6af24e4f33d26ccf3721edd4c7a8f5f3861f13e3b8c5c6e0380df48",
+   "image_shape": [
+    512,
+    512,
+    280
+   ],
+   "label_shape": [
+    512,
+    512,
+    280
+   ],
+   "image_spacing": [
+    0.66796875,
+    0.66796875,
+    2.0
+   ],
+   "label_spacing": [
+    0.66796875,
+    0.66796875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0311",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 59793776,
+   "label_bytes": 249697,
+   "image_sha256": "9a5ad5c3f6852a4044d8a0b639c57a4ed41bd47def0ff1a63b9151564162ebca",
+   "label_sha256": "96dfaa8d0e5cd030893d0e9c1b6c81fb5b741e8c06c7e03546b6b126d7ca694a",
+   "image_shape": [
+    512,
+    512,
+    198
+   ],
+   "label_shape": [
+    512,
+    512,
+    198
+   ],
+   "image_spacing": [
+    0.591796875,
+    0.591796875,
+    2.0
+   ],
+   "label_spacing": [
+    0.591796875,
+    0.591796875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    7
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0313",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 66322896,
+   "label_bytes": 210979,
+   "image_sha256": "697d76f895bc9508a7aaea9ab1174942fb4468f9e7269822865fe3be9d69b22f",
+   "label_sha256": "bc48e997bdf9b267d102908b4006098df00a1133b8fac5159746a961d655fc77",
+   "image_shape": [
+    512,
+    512,
+    230
+   ],
+   "label_shape": [
+    512,
+    512,
+    230
+   ],
+   "image_spacing": [
+    0.724609375,
+    0.724609375,
+    2.0
+   ],
+   "label_spacing": [
+    0.724609375,
+    0.724609375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0316",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 63518781,
+   "label_bytes": 278631,
+   "image_sha256": "0ab2ab809373b80b28f91688a14196ade82e36724a7123e496aaccc04d1e8e5f",
+   "label_sha256": "4972d25bd0845667e8740ef9b75532066a08cdd79de6739a1a9dfb6d76ee70bf",
+   "image_shape": [
+    512,
+    512,
+    225
+   ],
+   "label_shape": [
+    512,
+    512,
+    225
+   ],
+   "image_spacing": [
+    0.744140625,
+    0.744140625,
+    2.0
+   ],
+   "label_spacing": [
+    0.744140625,
+    0.744140625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0317",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 60876267,
+   "label_bytes": 312159,
+   "image_sha256": "d32972ea72f64668ccd4eeb48c41bfe9bdc94b1c0eedc75e27bcc075bac13c52",
+   "label_sha256": "eeb8d6f9e071ada7878383e7b464c61b46368adbce0c8acb149e989af8796381",
+   "image_shape": [
+    512,
+    512,
+    218
+   ],
+   "label_shape": [
+    512,
+    512,
+    218
+   ],
+   "image_spacing": [
+    0.615234375,
+    0.615234375,
+    2.0
+   ],
+   "label_spacing": [
+    0.615234375,
+    0.615234375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0318",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 25063651,
+   "label_bytes": 108475,
+   "image_sha256": "9087411715ff7a773ffc79b23d65a2142821035caef60e7c4a4ffd61df115576",
+   "label_sha256": "180753cbd6cc213c858a8540cb6f57607fbbb75460d4257f50912b27ec2ebea7",
+   "image_shape": [
+    512,
+    512,
+    89
+   ],
+   "label_shape": [
+    512,
+    512,
+    89
+   ],
+   "image_spacing": [
+    0.6484375,
+    0.6484375,
+    5.0
+   ],
+   "label_spacing": [
+    0.6484375,
+    0.6484375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0320",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 95905919,
+   "label_bytes": 399992,
+   "image_sha256": "49e81c9dbe493d72806b523c898b411b4905b048c8fdb2d21639dd725f651646",
+   "label_sha256": "a2c1a72ffe9c68080f2f72d50daad3ea6c214feb17673f602bc8b957dfcbacba",
+   "image_shape": [
+    512,
+    512,
+    322
+   ],
+   "label_shape": [
+    512,
+    512,
+    322
+   ],
+   "image_spacing": [
+    0.625,
+    0.625,
+    2.0
+   ],
+   "label_spacing": [
+    0.625,
+    0.625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0321",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 53775110,
+   "label_bytes": 226352,
+   "image_sha256": "647e67304efd3e82eec2e78c6a91170a85572fed7ca2841ce305817cae767e54",
+   "label_sha256": "1c9972d5385d95181d2f697e5a0863b566f9e1d4c59ce3d14983ba83f3ba8ea6",
+   "image_shape": [
+    512,
+    512,
+    192
+   ],
+   "label_shape": [
+    512,
+    512,
+    192
+   ],
+   "image_spacing": [
+    0.71875,
+    0.71875,
+    2.0
+   ],
+   "label_spacing": [
+    0.71875,
+    0.71875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0323",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 64841285,
+   "label_bytes": 190582,
+   "image_sha256": "ad10fd83c2aaba1020a46f56812bc350a97b7cd73f6ad5f128b67c008fa10b9f",
+   "label_sha256": "934faede4fdbda0cda298fc37a74fa55ca608f5b1dfc4c4bcb475a046c652028",
+   "image_shape": [
+    512,
+    512,
+    221
+   ],
+   "label_shape": [
+    512,
+    512,
+    221
+   ],
+   "image_spacing": [
+    0.685546875,
+    0.685546875,
+    2.0
+   ],
+   "label_spacing": [
+    0.685546875,
+    0.685546875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    2
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0325",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 57478096,
+   "label_bytes": 199865,
+   "image_sha256": "dbd964c93a2d74019fe6600667aad6338898fcdd3f3920056dfa0f501b95fb9b",
+   "label_sha256": "02cf76b275ee56657fd55052439ac6b22693a76a03276c4a8ae3d6253885156d",
+   "image_shape": [
+    512,
+    512,
+    207
+   ],
+   "label_shape": [
+    512,
+    512,
+    207
+   ],
+   "image_spacing": [
+    0.771484375,
+    0.771484375,
+    2.0
+   ],
+   "label_spacing": [
+    0.771484375,
+    0.771484375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0326",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 30918814,
+   "label_bytes": 149339,
+   "image_sha256": "a59d55165a6c84c943facef55590a2420fc229ec2646a0347de95a824b820a3e",
+   "label_sha256": "8d949ceced92ebf66ea263caf12c07424cd92c84dae791dde4dfb0127dc99d79",
+   "image_shape": [
+    512,
+    512,
+    116
+   ],
+   "label_shape": [
+    512,
+    512,
+    116
+   ],
+   "image_spacing": [
+    0.5859375,
+    0.5859375,
+    5.0
+   ],
+   "label_spacing": [
+    0.5859375,
+    0.5859375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0328",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 36792214,
+   "label_bytes": 105476,
+   "image_sha256": "ea5ef959b225a0f0e9abe3bc5d87212a1cb23b2541f1a39118f2e77ab3ade13f",
+   "label_sha256": "26bc845ff65ec8b6af4673a7cb3423c51b7153a38ab502e173fe4206f8180faf",
+   "image_shape": [
+    512,
+    512,
+    128
+   ],
+   "label_shape": [
+    512,
+    512,
+    128
+   ],
+   "image_spacing": [
+    0.6796875,
+    0.6796875,
+    5.0
+   ],
+   "label_spacing": [
+    0.6796875,
+    0.6796875,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0330",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 24682484,
+   "label_bytes": 117371,
+   "image_sha256": "1f4c25c265f85aa9294c7a40bc2bfb2cd9f28aa79a18583e1555849527cdfd56",
+   "label_sha256": "4f66a6b80c668c2c5618a0f1315cf5b986b3de0ac2bfc0c781d4004434120529",
+   "image_shape": [
+    512,
+    512,
+    92
+   ],
+   "label_shape": [
+    512,
+    512,
+    92
+   ],
+   "image_spacing": [
+    0.62109375,
+    0.62109375,
+    5.0
+   ],
+   "label_spacing": [
+    0.62109375,
+    0.62109375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0332",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 65289104,
+   "label_bytes": 285839,
+   "image_sha256": "a2ebeef6eab4837915ae080641ded4254c846e3b2aebe0cc76e696be43763c45",
+   "label_sha256": "b39a857c1ec44aa5df43d80e5206a44fec2c5c9e0952c458e5e94e9fed440812",
+   "image_shape": [
+    512,
+    512,
+    228
+   ],
+   "label_shape": [
+    512,
+    512,
+    228
+   ],
+   "image_spacing": [
+    0.68359375,
+    0.68359375,
+    2.0
+   ],
+   "label_spacing": [
+    0.68359375,
+    0.68359375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0333",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 58195657,
+   "label_bytes": 241985,
+   "image_sha256": "c528bb51ff51851ea8f8890304d208abe1a2cdeefc20e8e4ae474ae5219edc31",
+   "label_sha256": "5f32d5288e36342d7e0c86bd1e7db9e1337dc4b92f33cc09f9876b543b9a4f21",
+   "image_shape": [
+    512,
+    512,
+    204
+   ],
+   "label_shape": [
+    512,
+    512,
+    204
+   ],
+   "image_spacing": [
+    0.69921875,
+    0.69921875,
+    2.0
+   ],
+   "label_spacing": [
+    0.69921875,
+    0.69921875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0334",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 33488922,
+   "label_bytes": 143228,
+   "image_sha256": "e82168a20959af66d9285197165689a76259cd3a81cfa174317de39c402e4b10",
+   "label_sha256": "b656be1da757a3a38c83dd45c65df1ed53d5eeb54a370800a094adc623704455",
+   "image_shape": [
+    512,
+    512,
+    118
+   ],
+   "label_shape": [
+    512,
+    512,
+    118
+   ],
+   "image_spacing": [
+    0.544921875,
+    0.544921875,
+    5.0
+   ],
+   "label_spacing": [
+    0.544921875,
+    0.544921875,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0336",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 84792828,
+   "label_bytes": 312809,
+   "image_sha256": "661573bca1bc03543fae09b9e1c83dd20f3504404ae5678c369313e017d690dc",
+   "label_sha256": "5a7c7cbafdbadf32016f0c9ece673069e1802b8dba3bf81fa5d2a04be9faf4ad",
+   "image_shape": [
+    512,
+    512,
+    314
+   ],
+   "label_shape": [
+    512,
+    512,
+    314
+   ],
+   "image_spacing": [
+    0.79296875,
+    0.79296875,
+    2.0
+   ],
+   "label_spacing": [
+    0.79296875,
+    0.79296875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0337",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 64574110,
+   "label_bytes": 262802,
+   "image_sha256": "038b550501c0ce862bc718d90d5f8d71f2929d35e0006b72cfb7d848c2a21257",
+   "label_sha256": "a4493a94aa3eee9175a069ba284283c290d31bb35f96cb7bf9fb012fb4ae8cfc",
+   "image_shape": [
+    512,
+    512,
+    224
+   ],
+   "label_shape": [
+    512,
+    512,
+    224
+   ],
+   "image_spacing": [
+    0.748046875,
+    0.748046875,
+    2.0
+   ],
+   "label_spacing": [
+    0.748046875,
+    0.748046875,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0339",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 63630930,
+   "label_bytes": 298053,
+   "image_sha256": "e88585bd21327446391cceaa3a7494beddf08d8e56de0287fb36cf1182c09f21",
+   "label_sha256": "7a6031c0ac4a0fe2f0888ec06b67a61e6f4d01d277dedd8525c94ffb904cc89c",
+   "image_shape": [
+    512,
+    512,
+    218
+   ],
+   "label_shape": [
+    512,
+    512,
+    218
+   ],
+   "image_spacing": [
+    0.583984375,
+    0.583984375,
+    2.0
+   ],
+   "label_spacing": [
+    0.583984375,
+    0.583984375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0341",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 32388162,
+   "label_bytes": 138231,
+   "image_sha256": "beda8e3339665ebae8a8daba884216455c6caf4d3ab9ce5c70b0103f9c775480",
+   "label_sha256": "57c88f3cefe9e24912284aa30633c53a9e15c92af0587929926ca55116c84bdf",
+   "image_shape": [
+    512,
+    512,
+    121
+   ],
+   "label_shape": [
+    512,
+    512,
+    121
+   ],
+   "image_spacing": [
+    0.609375,
+    0.609375,
+    5.0
+   ],
+   "label_spacing": [
+    0.609375,
+    0.609375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0342",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 34549538,
+   "label_bytes": 106448,
+   "image_sha256": "976de57b5dfabc64ffdf53c50a582d7a64c48a387dfecf653139acdfb80c7603",
+   "label_sha256": "71c825a8551377827955e55160f05361c9da53f63fea5899aabfb768a8f2e74f",
+   "image_shape": [
+    512,
+    512,
+    122
+   ],
+   "label_shape": [
+    512,
+    512,
+    122
+   ],
+   "image_spacing": [
+    0.615234375,
+    0.615234375,
+    5.0
+   ],
+   "label_spacing": [
+    0.615234375,
+    0.615234375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0344",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 83893211,
+   "label_bytes": 230588,
+   "image_sha256": "ac5bb180d94f5ec35269f387fbe0c864c4b43f8aad2cf5750c57e53b16d77e80",
+   "label_sha256": "fc5d67811e40839c6878e16d34fc8b1cc0c271e268bd6431f2efa125a8c30f58",
+   "image_shape": [
+    512,
+    512,
+    279
+   ],
+   "label_shape": [
+    512,
+    512,
+    279
+   ],
+   "image_spacing": [
+    0.5859375,
+    0.5859375,
+    2.0
+   ],
+   "label_spacing": [
+    0.5859375,
+    0.5859375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0346",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 22133034,
+   "label_bytes": 110715,
+   "image_sha256": "a7d16119b48c0f4e06f963cc73bb2f216754852906652b4c629c9183b158148d",
+   "label_sha256": "63c9856b080382fbb0f1e8c13ac9dae6d788edc06941bdabe068dca291c2bd46",
+   "image_shape": [
+    512,
+    512,
+    78
+   ],
+   "label_shape": [
+    512,
+    512,
+    78
+   ],
+   "image_spacing": [
+    0.62109375,
+    0.62109375,
+    5.0
+   ],
+   "label_spacing": [
+    0.62109375,
+    0.62109375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0348",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 90599847,
+   "label_bytes": 347816,
+   "image_sha256": "80fac61ca70bfd23e0e2c06143409ecd29133c4ccc358fcbfddcec718ef0327d",
+   "label_sha256": "c3a575384b0cf1e42221ba4734c09213dc3b3ee2158239fe15643e0d4b1134ef",
+   "image_shape": [
+    512,
+    512,
+    317
+   ],
+   "label_shape": [
+    512,
+    512,
+    317
+   ],
+   "image_spacing": [
+    0.67578125,
+    0.67578125,
+    2.0
+   ],
+   "label_spacing": [
+    0.67578125,
+    0.67578125,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0349",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 27462489,
+   "label_bytes": 129309,
+   "image_sha256": "b686cf92840bf4235acdd4a22c49ae0439ac9b4eb9c480481b81795c5ff9a5aa",
+   "label_sha256": "1b36a11831dd59e55f8d847233c54fb8ce57a8cdcfd6e0bfd685d7a86f218f77",
+   "image_shape": [
+    512,
+    512,
+    100
+   ],
+   "label_shape": [
+    512,
+    512,
+    100
+   ],
+   "image_spacing": [
+    0.703125,
+    0.703125,
+    5.0
+   ],
+   "label_spacing": [
+    0.703125,
+    0.703125,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0350",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 69033224,
+   "label_bytes": 298941,
+   "image_sha256": "3a43a2f8b855fdec28f5fe143beac04674e5b51d83a6da10f8c431c28773bb2c",
+   "label_sha256": "88b20b6df7ce65c85ab86a9e2d18e298cedbac724679c70d7a797df36583923f",
+   "image_shape": [
+    512,
+    512,
+    237
+   ],
+   "label_shape": [
+    512,
+    512,
+    237
+   ],
+   "image_spacing": [
+    0.62109375,
+    0.62109375,
+    2.0
+   ],
+   "label_spacing": [
+    0.62109375,
+    0.62109375,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0351",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 81499139,
+   "label_bytes": 432162,
+   "image_sha256": "854854d749a59c2d9edea28556b8d1151f24ad89b9a0b221eb9c699813398534",
+   "label_sha256": "a2420e867539d7666f154f8820d5ed57a19cf6e914b2957fee3800c21d13fb80",
+   "image_shape": [
+    512,
+    512,
+    341
+   ],
+   "label_shape": [
+    512,
+    512,
+    341
+   ],
+   "image_spacing": [
+    0.703125,
+    0.703125,
+    1.25
+   ],
+   "label_spacing": [
+    0.703125,
+    0.703125,
+    1.25
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0352",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 24262797,
+   "label_bytes": 119107,
+   "image_sha256": "bb9ca789facbcf8f58631b0f790ff7923f8952a2d879a081a504360ac64e560c",
+   "label_sha256": "b3b1d01e552c1fde2dc30b796b8b36c534d3eeee38f66154971bb945a27ed03f",
+   "image_shape": [
+    512,
+    512,
+    88
+   ],
+   "label_shape": [
+    512,
+    512,
+    88
+   ],
+   "image_spacing": [
+    0.6953125,
+    0.6953125,
+    5.0
+   ],
+   "label_spacing": [
+    0.6953125,
+    0.6953125,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0353",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 65336743,
+   "label_bytes": 310348,
+   "image_sha256": "10d481082e66ba4acc7105fbf8fa13ad53add92e65ffe0c169d2a3dce452bb79",
+   "label_sha256": "bcbdfc4b115e7cf1e02e4fde3fc4b4e1858e2703aacdddad1dce78d0d76f4acd",
+   "image_shape": [
+    512,
+    512,
+    217
+   ],
+   "label_shape": [
+    512,
+    512,
+    217
+   ],
+   "image_spacing": [
+    0.650390625,
+    0.650390625,
+    2.0
+   ],
+   "label_spacing": [
+    0.650390625,
+    0.650390625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0356",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 33448919,
+   "label_bytes": 128534,
+   "image_sha256": "cd9dff2d6d94046a5673207d5e43ee7a7bd81b4e9179283772450a53df58cfe5",
+   "label_sha256": "9df1e356dc3f62f64a9ec60ea061ed74761d9dfb23c23b688b04a46ae5e318a0",
+   "image_shape": [
+    512,
+    512,
+    143
+   ],
+   "label_shape": [
+    512,
+    512,
+    143
+   ],
+   "image_spacing": [
+    0.703125,
+    0.703125,
+    2.5
+   ],
+   "label_spacing": [
+    0.703125,
+    0.703125,
+    2.5
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0357",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 88565491,
+   "label_bytes": 260162,
+   "image_sha256": "48600b87532095f1e0530e777edaec6979b2a1bafc1cde297111b06dea2c1c26",
+   "label_sha256": "41d8a864d8ec0724c4a35dee26a9a102ec7138529bb6ccf9be3cae74ad6c89a0",
+   "image_shape": [
+    512,
+    512,
+    306
+   ],
+   "label_shape": [
+    512,
+    512,
+    306
+   ],
+   "image_spacing": [
+    0.619140625,
+    0.619140625,
+    2.0
+   ],
+   "label_spacing": [
+    0.619140625,
+    0.619140625,
+    2.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0358",
+   "site": "people",
+   "manufacturer": "SIEMENS",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 74803419,
+   "label_bytes": 427475,
+   "image_sha256": "7396e93a8c6cedfc662c09ea5b9931e67341a91b0e6f6e808cc17d8a122dc305",
+   "label_sha256": "7a5109302b9ad0be158ecfc6bed71641ac4d9bce8ac7ce9ccbd616c3b14e5477",
+   "image_shape": [
+    512,
+    512,
+    321
+   ],
+   "label_shape": [
+    512,
+    512,
+    321
+   ],
+   "image_spacing": [
+    0.6191409826278687,
+    0.6191409826278687,
+    1.25
+   ],
+   "label_spacing": [
+    0.6191409826278687,
+    0.6191409826278687,
+    1.25
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0361",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 49550472,
+   "label_bytes": 175542,
+   "image_sha256": "a06dc8ff9772df4ba586a86d3b38755449a34794a926d78b1b9adfdceebb0b00",
+   "label_sha256": "668ff873176f82b9f8db0904150e5c2f97fca8a241f642e68fb2e6319f057b31",
+   "image_shape": [
+    768,
+    768,
+    84
+   ],
+   "label_shape": [
+    768,
+    768,
+    84
+   ],
+   "image_spacing": [
+    0.52734375,
+    0.52734375,
+    5.0
+   ],
+   "label_spacing": [
+    0.52734375,
+    0.52734375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0362",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 50316432,
+   "label_bytes": 204502,
+   "image_sha256": "2318040632adcbea7faea06967686d399d15afd17fe8e542f34a95b9a36c7959",
+   "label_sha256": "f489cb9be72269b1d9710b36fe8c97cea0508a4978ac83bd551e4825a9ed7083",
+   "image_shape": [
+    768,
+    768,
+    106
+   ],
+   "label_shape": [
+    768,
+    768,
+    106
+   ],
+   "image_spacing": [
+    0.6497395634651184,
+    0.6497395634651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.6497395634651184,
+    0.6497395634651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0363",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 41205206,
+   "label_bytes": 104836,
+   "image_sha256": "c6077670f162cd7867b461f4e5df4f9c6ee68298e841d0e31b3d7adea160ea89",
+   "label_sha256": "a0cc2f30d6a5ec87ac29387f0338ccad64c4e7bcdef68503cb1c62a13dc839bb",
+   "image_shape": [
+    768,
+    768,
+    79
+   ],
+   "label_shape": [
+    768,
+    768,
+    79
+   ],
+   "image_spacing": [
+    0.5078125,
+    0.5078125,
+    5.0
+   ],
+   "label_spacing": [
+    0.5078125,
+    0.5078125,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0364",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 59208930,
+   "label_bytes": 148352,
+   "image_sha256": "258482b6c6cdfd1211647044d0be44e7d3dc3073d37dc48767212bd2b1b6d263",
+   "label_sha256": "a6db1ef1baf97370c4b0b81a0552af786d0d320cc7ba770451f9c4156de016c3",
+   "image_shape": [
+    768,
+    768,
+    100
+   ],
+   "label_shape": [
+    768,
+    768,
+    100
+   ],
+   "image_spacing": [
+    0.48046875,
+    0.48046875,
+    5.0
+   ],
+   "label_spacing": [
+    0.48046875,
+    0.48046875,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0365",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 47555195,
+   "label_bytes": 114998,
+   "image_sha256": "b847fbffab9eb2ceaa3c7d15e943380487e3475d85a59fefee6eb7232564586e",
+   "label_sha256": "66ed2cf25849da440d037dcb947986e501e6b572059613a736c696c908a63d98",
+   "image_shape": [
+    768,
+    768,
+    96
+   ],
+   "label_shape": [
+    768,
+    768,
+    96
+   ],
+   "image_spacing": [
+    0.6015625,
+    0.6015625,
+    5.0
+   ],
+   "label_spacing": [
+    0.6015625,
+    0.6015625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0366",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 45049972,
+   "label_bytes": 167240,
+   "image_sha256": "702712981a65b4718cd2707bf24e22160db85807659095a3fdd9c5563b44e789",
+   "label_sha256": "ff4253bc7c4bea346be7bafdfe2f09a1863b2e4456c1ec82a9259b9929f556ec",
+   "image_shape": [
+    768,
+    768,
+    86
+   ],
+   "label_shape": [
+    768,
+    768,
+    86
+   ],
+   "image_spacing": [
+    0.53515625,
+    0.53515625,
+    5.0
+   ],
+   "label_spacing": [
+    0.53515625,
+    0.53515625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0367",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 40368898,
+   "label_bytes": 161953,
+   "image_sha256": "9714829412083d318d9c196ea1d48789a9e75e2536e75561eb9dcdd6c0829c5c",
+   "label_sha256": "602f1534575c111b7497a2d8ecd03eedf72bcb31b646f6bfcfdb90bc2c8b1a04",
+   "image_shape": [
+    768,
+    768,
+    91
+   ],
+   "label_shape": [
+    768,
+    768,
+    91
+   ],
+   "image_spacing": [
+    0.6510416865348816,
+    0.6510416865348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6510416865348816,
+    0.6510416865348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0368",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 40526967,
+   "label_bytes": 97046,
+   "image_sha256": "3621c7f70f1f8f87b62bd277275b7400ee2849af81abe967be275e133439a5c6",
+   "label_sha256": "715635b0bf901a3d3e6bed965926f117b957311aee62b2bbad0401c9512c5563",
+   "image_shape": [
+    768,
+    768,
+    79
+   ],
+   "label_shape": [
+    768,
+    768,
+    79
+   ],
+   "image_spacing": [
+    0.56640625,
+    0.56640625,
+    5.0
+   ],
+   "label_spacing": [
+    0.56640625,
+    0.56640625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0370",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 46102003,
+   "label_bytes": 195675,
+   "image_sha256": "72138bdccc885dcea1263f3c95ee3ec8e70dae6f2157003430aa5367f9aa63ee",
+   "label_sha256": "992979afa963f970b6f57c5669ce1c2c9dd42607fd514998b10272675c6d5152",
+   "image_shape": [
+    768,
+    768,
+    101
+   ],
+   "label_shape": [
+    768,
+    768,
+    101
+   ],
+   "image_spacing": [
+    0.6458333134651184,
+    0.6458333134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.6458333134651184,
+    0.6458333134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0371",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 49646704,
+   "label_bytes": 188925,
+   "image_sha256": "ff8b220d6e64e0593e71fb5bd9dd6ba0a4e42ca45efbb85a2dedc55ea374a175",
+   "label_sha256": "383e1e7f216c17f2f5a5f59274bb86b8c776a86060590cd608887df8282f08ec",
+   "image_shape": [
+    768,
+    768,
+    90
+   ],
+   "label_shape": [
+    768,
+    768,
+    90
+   ],
+   "image_spacing": [
+    0.4973958432674408,
+    0.4973958432674408,
+    5.0
+   ],
+   "label_spacing": [
+    0.4973958432674408,
+    0.4973958432674408,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0372",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 52271256,
+   "label_bytes": 133064,
+   "image_sha256": "172cc372220c315d2dcbe8cd2c4a0bf4281b53dc73ebb7fdab11d8eba3d5e210",
+   "label_sha256": "ff30ac8178de84e6ed55546326e73b38a0e98a33078db36de13b192d135c2066",
+   "image_shape": [
+    768,
+    768,
+    97
+   ],
+   "label_shape": [
+    768,
+    768,
+    97
+   ],
+   "image_spacing": [
+    0.5807291865348816,
+    0.5807291865348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.5807291865348816,
+    0.5807291865348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0373",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 46226674,
+   "label_bytes": 191313,
+   "image_sha256": "460d5cafd95083a5bd3cab7d44af19433d41af878bfff08d8fcf606a7a942fa7",
+   "label_sha256": "c032dd36b6ddb6b4f09e2c9bb9f1636fac9e2bd83a75d785b36722aaabb06422",
+   "image_shape": [
+    768,
+    768,
+    93
+   ],
+   "label_shape": [
+    768,
+    768,
+    93
+   ],
+   "image_spacing": [
+    0.6158854365348816,
+    0.6158854365348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6158854365348816,
+    0.6158854365348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0374",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 37294875,
+   "label_bytes": 163929,
+   "image_sha256": "5feb69adb579fccead546f8037fcb679ea0f3c1138df90fc7edf393233ff4eb2",
+   "label_sha256": "a6e58a7ead41da1c88db39790893a7662bf8a774e49c1b1446fa1fb8e646cbb4",
+   "image_shape": [
+    768,
+    768,
+    83
+   ],
+   "label_shape": [
+    768,
+    768,
+    83
+   ],
+   "image_spacing": [
+    0.640625,
+    0.640625,
+    5.0
+   ],
+   "label_spacing": [
+    0.640625,
+    0.640625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0376",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 39958384,
+   "label_bytes": 151644,
+   "image_sha256": "bcb72774fa9af3faa225deef2afac28ac38eb5b57c1571a8ba840a0cb7a62b97",
+   "label_sha256": "0631155f98f4940e8b1dd359fa70986b47b3caf37b3118375c7c44a86c19fd10",
+   "image_shape": [
+    768,
+    768,
+    81
+   ],
+   "label_shape": [
+    768,
+    768,
+    81
+   ],
+   "image_spacing": [
+    0.54296875,
+    0.54296875,
+    5.0
+   ],
+   "label_spacing": [
+    0.54296875,
+    0.54296875,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    5
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0377",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 50106352,
+   "label_bytes": 181120,
+   "image_sha256": "51ec2dbc3018516ba4ee81daee732a351b474f51cd608499a65da71037dfd62a",
+   "label_sha256": "4825a8e03b06d4b1aa9bddb7dab6b47e44f8d9f3276e6a73d9c8c59f4e30f172",
+   "image_shape": [
+    768,
+    768,
+    92
+   ],
+   "label_shape": [
+    768,
+    768,
+    92
+   ],
+   "image_spacing": [
+    0.4479166567325592,
+    0.4479166567325592,
+    5.0
+   ],
+   "label_spacing": [
+    0.4479166567325592,
+    0.4479166567325592,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0378",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 45436084,
+   "label_bytes": 186360,
+   "image_sha256": "4778bc252fc341f4e1e4b4822cd8d06aefacc677ad190d2b5646e8fabcead18b",
+   "label_sha256": "197b8a47d000945ccfa76a2c75b4acf91d3253d1a23d4df70767f7dd56b28127",
+   "image_shape": [
+    768,
+    768,
+    96
+   ],
+   "label_shape": [
+    768,
+    768,
+    96
+   ],
+   "image_spacing": [
+    0.6328125,
+    0.6328125,
+    5.0
+   ],
+   "label_spacing": [
+    0.6328125,
+    0.6328125,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0379",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 53737414,
+   "label_bytes": 202028,
+   "image_sha256": "e90e21816f0f7e4e11de8a75ab2f6d56a922907800b83a705ae0e168c8734ab0",
+   "label_sha256": "0bcbcabc1440f7147aaf728de9deb2a9e24a8a9e252185e3123c7f272e065ac4",
+   "image_shape": [
+    768,
+    768,
+    100
+   ],
+   "label_shape": [
+    768,
+    768,
+    100
+   ],
+   "image_spacing": [
+    0.6080729365348816,
+    0.6080729365348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6080729365348816,
+    0.6080729365348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0380",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 47694091,
+   "label_bytes": 172954,
+   "image_sha256": "6ccb8113ef6209fcf7bcd93a16d511d02d473f3000b3ec1e08be89377b09695f",
+   "label_sha256": "77058f9167067f3865520276127576b0c54e893550b67466d218dbe690bf3849",
+   "image_shape": [
+    768,
+    768,
+    93
+   ],
+   "label_shape": [
+    768,
+    768,
+    93
+   ],
+   "image_spacing": [
+    0.6067708134651184,
+    0.6067708134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.6067708134651184,
+    0.6067708134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0381",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 37862450,
+   "label_bytes": 158613,
+   "image_sha256": "4720dc60a15ee8fee5779dbf495e1a81b865035fb7463e975deae586bc809c74",
+   "label_sha256": "ba9d7497c135edcfbd7d94d23a03c5777b6d5b4b7ecd69fd4792225ea08f8475",
+   "image_shape": [
+    768,
+    768,
+    83
+   ],
+   "label_shape": [
+    768,
+    768,
+    83
+   ],
+   "image_spacing": [
+    0.6458333134651184,
+    0.6458333134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.6458333134651184,
+    0.6458333134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0383",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 49351572,
+   "label_bytes": 177606,
+   "image_sha256": "16ed6b241baafdb9eba1eeb030065905aa36c20bd34a89088fd4355d5d0413ce",
+   "label_sha256": "b782184b70f4902e890ff425293cf87ba6e7003d733c6f74841bfd20919d7296",
+   "image_shape": [
+    768,
+    768,
+    97
+   ],
+   "label_shape": [
+    768,
+    768,
+    97
+   ],
+   "image_spacing": [
+    0.60546875,
+    0.60546875,
+    5.0
+   ],
+   "label_spacing": [
+    0.60546875,
+    0.60546875,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0384",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 49461289,
+   "label_bytes": 203219,
+   "image_sha256": "a24319d7b8823c99850ba29cfea3610d7aa770c260a94c70f8806e53d1a5bfcd",
+   "label_sha256": "12bf2843279d9c061035cf9ff276060f53366b0f133b6d058c8db634d0174840",
+   "image_shape": [
+    768,
+    768,
+    94
+   ],
+   "label_shape": [
+    768,
+    768,
+    94
+   ],
+   "image_spacing": [
+    0.4622395932674408,
+    0.4622395932674408,
+    5.0
+   ],
+   "label_spacing": [
+    0.4622395932674408,
+    0.4622395932674408,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0385",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 42210467,
+   "label_bytes": 167650,
+   "image_sha256": "be68ff1618426de5a6312ebf33b3f758682007cac2d00e7e7cbf0f7ecca67f4d",
+   "label_sha256": "cf7a4846caccbc5c849ed6b167973690dc66289a31bde870f052f75ee171a2a4",
+   "image_shape": [
+    768,
+    768,
+    89
+   ],
+   "label_shape": [
+    768,
+    768,
+    89
+   ],
+   "image_spacing": [
+    0.6497395634651184,
+    0.6497395634651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.6497395634651184,
+    0.6497395634651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0387",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 55667037,
+   "label_bytes": 198404,
+   "image_sha256": "352d38eaec09c7650f374e0d7bb01ccbde100cc345fd23e92c19edee985df82b",
+   "label_sha256": "b82a46133554e1261d6c674c06c9594416032ec284205574d621e499691c9de3",
+   "image_shape": [
+    768,
+    768,
+    105
+   ],
+   "label_shape": [
+    768,
+    768,
+    105
+   ],
+   "image_spacing": [
+    0.58203125,
+    0.58203125,
+    5.0
+   ],
+   "label_spacing": [
+    0.58203125,
+    0.58203125,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0388",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 44920675,
+   "label_bytes": 177773,
+   "image_sha256": "c52d9ee54e901acca930c422e36d2032ca60619fd7d7e951984b9048c6c440b1",
+   "label_sha256": "063ebfeff61c1a7dc53c04d8f77a1c3b0dbfb213a4a4dd920747fca27f02ac3d",
+   "image_shape": [
+    768,
+    768,
+    82
+   ],
+   "label_shape": [
+    768,
+    768,
+    82
+   ],
+   "image_spacing": [
+    0.4817708432674408,
+    0.4817708432674408,
+    5.0
+   ],
+   "label_spacing": [
+    0.4817708432674408,
+    0.4817708432674408,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0390",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 46363141,
+   "label_bytes": 176746,
+   "image_sha256": "f4bce81fd29d2fbd9e64f6865abafb4d579523862676200509de46018fbdbc4f",
+   "label_sha256": "643a73c794c012a17d0fe5ab2081b3a0df79f6957ae0b896ae47bc29756efee6",
+   "image_shape": [
+    768,
+    768,
+    99
+   ],
+   "label_shape": [
+    768,
+    768,
+    99
+   ],
+   "image_spacing": [
+    0.62109375,
+    0.62109375,
+    5.0
+   ],
+   "label_spacing": [
+    0.62109375,
+    0.62109375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0391",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 18213452,
+   "label_bytes": 89989,
+   "image_sha256": "3de8c89f731edd63a18f797f57418847bcaa2550e55f52e697ff449dbeb292a9",
+   "label_sha256": "9b537487c047327b8000aca6c51f2f257224191f45cbfa9456e3cbefa99846eb",
+   "image_shape": [
+    512,
+    512,
+    83
+   ],
+   "label_shape": [
+    512,
+    512,
+    83
+   ],
+   "image_spacing": [
+    0.97265625,
+    0.97265625,
+    5.0
+   ],
+   "label_spacing": [
+    0.97265625,
+    0.97265625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0392",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 43102338,
+   "label_bytes": 174233,
+   "image_sha256": "472521416101b1aae1529fda6173ef452282dad352df9ff08a9d8cd83e6356a3",
+   "label_sha256": "bb1b6cb43fcf73335a82c0d38859b57e8199c077885afd330f02f1f0ce443bcd",
+   "image_shape": [
+    768,
+    768,
+    85
+   ],
+   "label_shape": [
+    768,
+    768,
+    85
+   ],
+   "image_spacing": [
+    0.5364583134651184,
+    0.5364583134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5364583134651184,
+    0.5364583134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0395",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 46597129,
+   "label_bytes": 188862,
+   "image_sha256": "33aed66ce140b879a07b82ff6d4f7781978e7f683719eb69c981360ad7dd4d0d",
+   "label_sha256": "5df117aff890b2a21528933ed6a0fe0a074ec7ca07a8e7470cbfbe331825d9ca",
+   "image_shape": [
+    768,
+    768,
+    83
+   ],
+   "label_shape": [
+    768,
+    768,
+    83
+   ],
+   "image_spacing": [
+    0.4622395932674408,
+    0.4622395932674408,
+    5.0
+   ],
+   "label_spacing": [
+    0.4622395932674408,
+    0.4622395932674408,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0396",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 42594375,
+   "label_bytes": 170604,
+   "image_sha256": "f80cee9be0ab652f02a64757bdea0af8829456dd5b2786377c1d09b086114004",
+   "label_sha256": "6ba1d8217897de536e64b4073b44b45699380ba324ef389ddd9dd078e2ffd61d",
+   "image_shape": [
+    768,
+    768,
+    86
+   ],
+   "label_shape": [
+    768,
+    768,
+    86
+   ],
+   "image_spacing": [
+    0.6432291865348816,
+    0.6432291865348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6432291865348816,
+    0.6432291865348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0397",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 41954533,
+   "label_bytes": 169380,
+   "image_sha256": "34bd4d2dd1f1308451361bd14df35bec16953734c2bc7265c345205d23df96b4",
+   "label_sha256": "7e5291a609eaa47e6f027c99b6db5aae3040eb22dad5e8af1b1c44a24a516335",
+   "image_shape": [
+    768,
+    768,
+    81
+   ],
+   "label_shape": [
+    768,
+    768,
+    81
+   ],
+   "image_spacing": [
+    0.51171875,
+    0.51171875,
+    5.0
+   ],
+   "label_spacing": [
+    0.51171875,
+    0.51171875,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0398",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 42044578,
+   "label_bytes": 160915,
+   "image_sha256": "737be546c58c248058e07167088cdec0f0de0ad2777f27e4b2d376e617c1e446",
+   "label_sha256": "cee2f6998b1180616b6820e89d8930d64d116d070d1029cded706ba692b02c6e",
+   "image_shape": [
+    768,
+    768,
+    82
+   ],
+   "label_shape": [
+    768,
+    768,
+    82
+   ],
+   "image_spacing": [
+    0.6276041865348816,
+    0.6276041865348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.6276041865348816,
+    0.6276041865348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0399",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 51973745,
+   "label_bytes": 137451,
+   "image_sha256": "1ac35f5010701833f37cc180d164db75b4bd21bf5f61e8ae9269909fd85676a1",
+   "label_sha256": "d9a9326428ed8540931ccc5aac251066bde6ff0cc606068cc933d5d95fe68949",
+   "image_shape": [
+    768,
+    768,
+    89
+   ],
+   "label_shape": [
+    768,
+    768,
+    89
+   ],
+   "image_spacing": [
+    0.4752604067325592,
+    0.4752604067325592,
+    5.0
+   ],
+   "label_spacing": [
+    0.4752604067325592,
+    0.4752604067325592,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint8",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0400",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 40631497,
+   "label_bytes": 153322,
+   "image_sha256": "10f043132e3cc40a6a12984e4624ac54b562d9d151eff1d39d7d1a3461287e39",
+   "label_sha256": "20c43d91a8453643387ab7aba1df9617b4adfc7ae913dee40dc0b8620a88eeea",
+   "image_shape": [
+    768,
+    768,
+    79
+   ],
+   "label_shape": [
+    768,
+    768,
+    79
+   ],
+   "image_spacing": [
+    0.4674479067325592,
+    0.4674479067325592,
+    5.0
+   ],
+   "label_spacing": [
+    0.4674479067325592,
+    0.4674479067325592,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0401",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 49388124,
+   "label_bytes": 178054,
+   "image_sha256": "9778a98fc8cfa6ccdbfed522cbeceb143ebdc2af17662e89c5a3c7c6cf260afc",
+   "label_sha256": "8b05a527f1736bb5b3950967554bc0f3492f2a981d420bcb9ed3551176dffc4b",
+   "image_shape": [
+    768,
+    768,
+    91
+   ],
+   "label_shape": [
+    768,
+    768,
+    91
+   ],
+   "image_spacing": [
+    0.5247395634651184,
+    0.5247395634651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5247395634651184,
+    0.5247395634651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0402",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 51599736,
+   "label_bytes": 187530,
+   "image_sha256": "94023f67635142117d767d4245e1efe12e3dea0649bf04cffabe9666867fc6da",
+   "label_sha256": "70e3ea568947e89ea6a4778754247a5c230302d75ae4598512df63dbba90aab3",
+   "image_shape": [
+    768,
+    768,
+    93
+   ],
+   "label_shape": [
+    768,
+    768,
+    93
+   ],
+   "image_spacing": [
+    0.5520833134651184,
+    0.5520833134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5520833134651184,
+    0.5520833134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [
+    4
+   ],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0403",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 49486821,
+   "label_bytes": 184873,
+   "image_sha256": "fa8fee606e8266a412d47a2e022805d02eab75c95e93a65e6de75cf48ce71165",
+   "label_sha256": "d977b057db842945b47a28d86cac8de78e6211ca99ba41ebc88162d9e4acbdd0",
+   "image_shape": [
+    768,
+    768,
+    87
+   ],
+   "label_shape": [
+    768,
+    768,
+    87
+   ],
+   "image_spacing": [
+    0.5625,
+    0.5625,
+    5.0
+   ],
+   "label_spacing": [
+    0.5625,
+    0.5625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0404",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 43160842,
+   "label_bytes": 164991,
+   "image_sha256": "aaf09b72de9d35887b0663aa7a3385698a005cda1d62571b2d5f9f2462780ae9",
+   "label_sha256": "fe193d2ea1e6d07d190e3bf79176eff501a93f8584676847db17421fb73c2e0a",
+   "image_shape": [
+    768,
+    768,
+    84
+   ],
+   "label_shape": [
+    768,
+    768,
+    84
+   ],
+   "image_spacing": [
+    0.53515625,
+    0.53515625,
+    5.0
+   ],
+   "label_spacing": [
+    0.53515625,
+    0.53515625,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0405",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "F",
+   "anomalies": [],
+   "image_bytes": 46673981,
+   "label_bytes": 186303,
+   "image_sha256": "776d0e5ebbc1cd94365a91b00e855205013496b2dd920beca18d647f1e6af333",
+   "label_sha256": "5c624bc1ed3ab9ec2857333b9e47acb8d002b3c6e3c0dd7d60dc675da9d7a135",
+   "image_shape": [
+    768,
+    768,
+    90
+   ],
+   "label_shape": [
+    768,
+    768,
+    90
+   ],
+   "image_spacing": [
+    0.5885416865348816,
+    0.5885416865348816,
+    5.0
+   ],
+   "label_spacing": [
+    0.5885416865348816,
+    0.5885416865348816,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0406",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 41092106,
+   "label_bytes": 161727,
+   "image_sha256": "a5263092e56b41c1a138effff5d2d1bcaea35f5a3910b53270a74370a70560c2",
+   "label_sha256": "d0a8f6a23ddbc3f9dfa15ac797b05e7464a2f5032c83c3060123dc1bf3a5f391",
+   "image_shape": [
+    768,
+    768,
+    82
+   ],
+   "label_shape": [
+    768,
+    768,
+    82
+   ],
+   "image_spacing": [
+    0.5559895634651184,
+    0.5559895634651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5559895634651184,
+    0.5559895634651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0408",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 50564085,
+   "label_bytes": 200291,
+   "image_sha256": "fc8d9186ccad5f12557266d21d45a94b40f175aa8db925f9167c908f83561786",
+   "label_sha256": "7d3e1956bb603893f0db50fb5b5ee8b296498e6ac38bd814ea8cda16b1fec55d",
+   "image_shape": [
+    768,
+    768,
+    104
+   ],
+   "label_shape": [
+    768,
+    768,
+    104
+   ],
+   "image_spacing": [
+    0.6145833134651184,
+    0.6145833134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.6145833134651184,
+    0.6145833134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  },
+  {
+   "case_id": "amos_0409",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 40638756,
+   "label_bytes": 164647,
+   "image_sha256": "9d1b35669b2f6c5a91c6aa18c2b21a8c28aaea5fda633b49cdddf5826ab43360",
+   "label_sha256": "5bc36f24e0bf17ebe3b687fab7137d1cb0516d7598bac320efe17f53b3fddacb",
+   "image_shape": [
+    768,
+    768,
+    83
+   ],
+   "label_shape": [
+    768,
+    768,
+    83
+   ],
+   "image_spacing": [
+    0.609375,
+    0.609375,
+    5.0
+   ],
+   "label_spacing": [
+    0.609375,
+    0.609375,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Va"
+  },
+  {
+   "case_id": "amos_0410",
+   "site": "center",
+   "manufacturer": "Philips",
+   "sex": "M",
+   "anomalies": [],
+   "image_bytes": 57613227,
+   "label_bytes": 233469,
+   "image_sha256": "c13b8383e5f12e76bd21d1ad17d13c48a7a4dfa29aaf8ca83ec8e88138479a19",
+   "label_sha256": "1f0f176e9c6352a3f64bfead2aa1a8fb382fec596f47b89a46a146234dcb0b1b",
+   "image_shape": [
+    768,
+    768,
+    107
+   ],
+   "label_shape": [
+    768,
+    768,
+    107
+   ],
+   "image_spacing": [
+    0.5833333134651184,
+    0.5833333134651184,
+    5.0
+   ],
+   "label_spacing": [
+    0.5833333134651184,
+    0.5833333134651184,
+    5.0
+   ],
+   "image_finite": true,
+   "label_dtype": "uint16",
+   "label_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "label_missing_classes": [],
+   "split": "Tr"
+  }
+ ]
+}
