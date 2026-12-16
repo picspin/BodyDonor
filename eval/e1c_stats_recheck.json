@@ -1,0 +1,3187 @@
+{
+ "params": {
+  "alpha": 0.05,
+  "bootstrap_B": 20000,
+  "bootstrap_seed": 20261216,
+  "bootstrap_rng": "numpy.random.default_rng",
+  "bootstrap_unit": "case (paired: W/U diff resampled as one unit)",
+  "bootstrap_ci": "percentile, np.percentile linear interpolation at 2.5/97.5",
+  "sd_ddof": 1,
+  "tol_full_precision": 1e-09,
+  "drop_case": "s0209",
+  "loo_top_k": 2,
+  "loo_report_top": 5
+ },
+ "reconcile": {
+  "final": {
+   "primary": {
+    "w": 0.8029497454793092,
+    "u": 0.8032094760255091,
+    "w_minus_u": -0.0002597305461998767,
+    "per_class": [
+     {
+      "class": "spleen",
+      "support": 29,
+      "w": 0.9431667825296159,
+      "u": 0.9292924031200619,
+      "w_minus_u": 0.01387437940955405,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "kidney_right",
+      "support": 29,
+      "w": 0.9243777622809628,
+      "u": 0.9215372076764164,
+      "w_minus_u": 0.0028405546045463526,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "kidney_left",
+      "support": 28,
+      "w": 0.928981840600391,
+      "u": 0.9288634759462819,
+      "w_minus_u": 0.00011836465410908215,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "gallbladder",
+      "support": 24,
+      "w": 0.7321471205350565,
+      "u": 0.743061880817378,
+      "w_minus_u": -0.010914760282321523,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "esophagus",
+      "support": 30,
+      "w": 0.7793021035885352,
+      "u": 0.7813273766765467,
+      "w_minus_u": -0.002025273088011481,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "liver",
+      "support": 30,
+      "w": 0.9363263925581014,
+      "u": 0.9445815583241745,
+      "w_minus_u": -0.008255165766073103,
+      "absdiff_vs_summary": 2.220446049250313e-16
+     },
+     {
+      "class": "stomach",
+      "support": 29,
+      "w": 0.8716101752492592,
+      "u": 0.8733433578069649,
+      "w_minus_u": -0.0017331825577057147,
+      "absdiff_vs_summary": 2.220446049250313e-16
+     },
+     {
+      "class": "aorta",
+      "support": 30,
+      "w": 0.90917095294488,
+      "u": 0.9204171405332661,
+      "w_minus_u": -0.011246187588386025,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "inferior_vena_cava",
+      "support": 30,
+      "w": 0.8080468763788783,
+      "u": 0.8075247867290383,
+      "w_minus_u": 0.0005220896498400185,
+      "absdiff_vs_summary": 2.220446049250313e-16
+     },
+     {
+      "class": "pancreas",
+      "support": 29,
+      "w": 0.7389640422957892,
+      "u": 0.7405165944532515,
+      "w_minus_u": -0.0015525521574623058,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "adrenal_gland_right",
+      "support": 30,
+      "w": 0.7274881921922629,
+      "u": 0.7207354124878882,
+      "w_minus_u": 0.006752779704374712,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "adrenal_gland_left",
+      "support": 30,
+      "w": 0.672293667300661,
+      "u": 0.6791257768473383,
+      "w_minus_u": -0.006832109546677345,
+      "absdiff_vs_summary": 2.220446049250313e-16
+     },
+     {
+      "class": "duodenum",
+      "support": 28,
+      "w": 0.6373309467356999,
+      "u": 0.6341494517290718,
+      "w_minus_u": 0.003181495006628121,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "urinary_bladder",
+      "support": 24,
+      "w": 0.8246434765043243,
+      "u": 0.8224795303226263,
+      "w_minus_u": 0.0021639461816980177,
+      "absdiff_vs_summary": 2.220446049250313e-16
+     },
+     {
+      "class": "prostate",
+      "support": 18,
+      "w": 0.6103958504952205,
+      "u": 0.6011861869123302,
+      "w_minus_u": 0.009209663582890326,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     }
+    ],
+    "max_absdiff_vs_summary": 2.220446049250313e-16,
+    "rounded_6dp": {
+     "expected": [
+      0.80295,
+      0.803209,
+      -0.00026
+     ],
+     "got": [
+      0.80295,
+      0.803209,
+      -0.00026
+     ],
+     "ok": true
+    }
+   },
+   "v2": {
+    "w": 0.8090025496455164,
+    "u": 0.8138801468517414,
+    "w_minus_u": -0.004877597206224937,
+    "per_class": [
+     {
+      "class": "spleen",
+      "support": 30,
+      "w": 0.9117278897786287,
+      "u": 0.9316493230160598,
+      "w_minus_u": -0.01992143323743112,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "kidney_right",
+      "support": 30,
+      "w": 0.9268985035382641,
+      "u": 0.9241526340872025,
+      "w_minus_u": 0.002745869451061589,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "kidney_left",
+      "support": 30,
+      "w": 0.9337163845603649,
+      "u": 0.9336059108831964,
+      "w_minus_u": 0.00011047367716843226,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "gallbladder",
+      "support": 30,
+      "w": 0.7857176964280452,
+      "u": 0.7611161713205691,
+      "w_minus_u": 0.024601525107476152,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "esophagus",
+      "support": 30,
+      "w": 0.7793021035885352,
+      "u": 0.7813273766765467,
+      "w_minus_u": -0.002025273088011481,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "liver",
+      "support": 30,
+      "w": 0.9363263925581014,
+      "u": 0.9445815583241745,
+      "w_minus_u": -0.008255165766073103,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "stomach",
+      "support": 30,
+      "w": 0.8425565027409506,
+      "u": 0.8442319125467327,
+      "w_minus_u": -0.0016754098057820688,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "aorta",
+      "support": 30,
+      "w": 0.90917095294488,
+      "u": 0.9204171405332661,
+      "w_minus_u": -0.011246187588386025,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "inferior_vena_cava",
+      "support": 30,
+      "w": 0.8080468763788783,
+      "u": 0.8075247867290383,
+      "w_minus_u": 0.0005220896498400185,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "pancreas",
+      "support": 30,
+      "w": 0.7476652408859296,
+      "u": 0.7491660413048097,
+      "w_minus_u": -0.0015008004188801216,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "adrenal_gland_right",
+      "support": 30,
+      "w": 0.7274881921922629,
+      "u": 0.7207354124878882,
+      "w_minus_u": 0.006752779704374712,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "adrenal_gland_left",
+      "support": 30,
+      "w": 0.672293667300661,
+      "u": 0.6791257768473383,
+      "w_minus_u": -0.006832109546677345,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "duodenum",
+      "support": 30,
+      "w": 0.6615088836199866,
+      "u": 0.658539488280467,
+      "w_minus_u": 0.002969395339519565,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "urinary_bladder",
+      "support": 30,
+      "w": 0.8263814478701261,
+      "u": 0.8246502909247677,
+      "w_minus_u": 0.0017311569453584141,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "prostate",
+      "support": 30,
+      "w": 0.6662375102971322,
+      "u": 0.7273783788140648,
+      "w_minus_u": -0.06114086851693257,
+      "absdiff_vs_summary": 0.0
+     }
+    ],
+    "max_absdiff_vs_summary": 0.0,
+    "rounded_6dp": {
+     "expected": [
+      0.809003,
+      0.81388,
+      -0.004878
+     ],
+     "got": [
+      0.809003,
+      0.81388,
+      -0.004878
+     ],
+     "ok": true
+    }
+   },
+   "report_4dp_check": [
+    {
+     "class": "spleen",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "kidney_right",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "kidney_left",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "gallbladder",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "esophagus",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "liver",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "stomach",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "aorta",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "inferior_vena_cava",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "pancreas",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "adrenal_gland_right",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "adrenal_gland_left",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "duodenum",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "urinary_bladder",
+     "primary_ok": true,
+     "v2_ok": true
+    },
+    {
+     "class": "prostate",
+     "primary_ok": true,
+     "v2_ok": true
+    }
+   ],
+   "per_case_max_absdiff_vs_summary": 0.0
+  },
+  "best": {
+   "primary": {
+    "w": 0.8023511437133106,
+    "u": 0.8033016600333039,
+    "w_minus_u": -0.000950516319993322,
+    "per_class": [
+     {
+      "class": "spleen",
+      "support": 29,
+      "w": 0.9383504089524688,
+      "u": 0.9286849360177198,
+      "w_minus_u": 0.009665472934748953,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "kidney_right",
+      "support": 29,
+      "w": 0.922893440117196,
+      "u": 0.9212852037018375,
+      "w_minus_u": 0.001608236415358455,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "kidney_left",
+      "support": 28,
+      "w": 0.9294788540906617,
+      "u": 0.9288922291404156,
+      "w_minus_u": 0.0005866249502460841,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "gallbladder",
+      "support": 24,
+      "w": 0.7316318330179629,
+      "u": 0.7423487816925646,
+      "w_minus_u": -0.010716948674601712,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "esophagus",
+      "support": 30,
+      "w": 0.780597321094771,
+      "u": 0.7817860927135332,
+      "w_minus_u": -0.0011887716187621855,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "liver",
+      "support": 30,
+      "w": 0.9347701649652359,
+      "u": 0.9451636268805604,
+      "w_minus_u": -0.010393461915324531,
+      "absdiff_vs_summary": 2.220446049250313e-16
+     },
+     {
+      "class": "stomach",
+      "support": 29,
+      "w": 0.871700304982497,
+      "u": 0.8740615356847518,
+      "w_minus_u": -0.002361230702254802,
+      "absdiff_vs_summary": 2.220446049250313e-16
+     },
+     {
+      "class": "aorta",
+      "support": 30,
+      "w": 0.909528239307556,
+      "u": 0.9204330411236511,
+      "w_minus_u": -0.0109048018160951,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "inferior_vena_cava",
+      "support": 30,
+      "w": 0.8087928381568393,
+      "u": 0.8066288842013628,
+      "w_minus_u": 0.0021639539554765275,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "pancreas",
+      "support": 29,
+      "w": 0.7394496841729411,
+      "u": 0.7401674248834952,
+      "w_minus_u": -0.0007177407105540823,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "adrenal_gland_right",
+      "support": 30,
+      "w": 0.7272855820560086,
+      "u": 0.722828644693759,
+      "w_minus_u": 0.004456937362249613,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     },
+     {
+      "class": "adrenal_gland_left",
+      "support": 30,
+      "w": 0.6714680909331886,
+      "u": 0.6762732393964955,
+      "w_minus_u": -0.00480514846330693,
+      "absdiff_vs_summary": 2.220446049250313e-16
+     },
+     {
+      "class": "duodenum",
+      "support": 28,
+      "w": 0.6400474652659571,
+      "u": 0.6345341601845412,
+      "w_minus_u": 0.005513305081415898,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "urinary_bladder",
+      "support": 24,
+      "w": 0.8232612255012879,
+      "u": 0.8228932722170494,
+      "w_minus_u": 0.00036795328423844254,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "prostate",
+      "support": 18,
+      "w": 0.6060117030850866,
+      "u": 0.6035438279678221,
+      "w_minus_u": 0.0024678751172644287,
+      "absdiff_vs_summary": 1.1102230246251565e-16
+     }
+    ],
+    "max_absdiff_vs_summary": 2.220446049250313e-16,
+    "rounded_6dp": {
+     "expected": [
+      0.802351,
+      0.803302,
+      -0.000951
+     ],
+     "got": [
+      0.802351,
+      0.803302,
+      -0.000951
+     ],
+     "ok": true
+    }
+   },
+   "v2": {
+    "w": 0.8041001542353663,
+    "u": 0.8139127041710611,
+    "w_minus_u": -0.009812549935694803,
+    "per_class": [
+     {
+      "class": "spleen",
+      "support": 30,
+      "w": 0.9070720619873865,
+      "u": 0.9310621048171293,
+      "w_minus_u": -0.023990042829742708,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "kidney_right",
+      "support": 30,
+      "w": 0.9254636587799561,
+      "u": 0.9239090302451096,
+      "w_minus_u": 0.0015546285348464473,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "kidney_left",
+      "support": 30,
+      "w": 0.9341802638179508,
+      "u": 0.9336327471977213,
+      "w_minus_u": 0.00054751662022956,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "gallbladder",
+      "support": 30,
+      "w": 0.7519721330810369,
+      "u": 0.7605456920207183,
+      "w_minus_u": -0.00857355893968137,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "esophagus",
+      "support": 30,
+      "w": 0.780597321094771,
+      "u": 0.7817860927135332,
+      "w_minus_u": -0.0011887716187621855,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "liver",
+      "support": 30,
+      "w": 0.9347701649652359,
+      "u": 0.9451636268805604,
+      "w_minus_u": -0.010393461915324531,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "stomach",
+      "support": 30,
+      "w": 0.842643628149747,
+      "u": 0.8449261511619267,
+      "w_minus_u": -0.0022825230121796825,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "aorta",
+      "support": 30,
+      "w": 0.909528239307556,
+      "u": 0.9204330411236511,
+      "w_minus_u": -0.0109048018160951,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "inferior_vena_cava",
+      "support": 30,
+      "w": 0.8087928381568393,
+      "u": 0.8066288842013628,
+      "w_minus_u": 0.0021639539554765275,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "pancreas",
+      "support": 30,
+      "w": 0.7148013613671763,
+      "u": 0.748828510720712,
+      "w_minus_u": -0.03402714935353568,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "adrenal_gland_right",
+      "support": 30,
+      "w": 0.7272855820560086,
+      "u": 0.722828644693759,
+      "w_minus_u": 0.004456937362249613,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "adrenal_gland_left",
+      "support": 30,
+      "w": 0.6714680909331886,
+      "u": 0.6762732393964955,
+      "w_minus_u": -0.00480514846330693,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "duodenum",
+      "support": 30,
+      "w": 0.6640443009148933,
+      "u": 0.6588985495055718,
+      "w_minus_u": 0.005145751409321497,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "urinary_bladder",
+      "support": 30,
+      "w": 0.825275647067697,
+      "u": 0.8249812844403063,
+      "w_minus_u": 0.0002943626273906874,
+      "absdiff_vs_summary": 0.0
+     },
+     {
+      "class": "prostate",
+      "support": 30,
+      "w": 0.6636070218510519,
+      "u": 0.7287929634473599,
+      "w_minus_u": -0.06518594159630797,
+      "absdiff_vs_summary": 0.0
+     }
+    ],
+    "max_absdiff_vs_summary": 0.0,
+    "rounded_6dp": null
+   },
+   "report_4dp_check": [
+    {
+     "row": "W best",
+     "got": [
+      0.8024,
+      0.8041
+     ],
+     "report": [
+      0.8024,
+      0.8041
+     ],
+     "ok": true
+    },
+    {
+     "row": "U best",
+     "got": [
+      0.8033,
+      0.8139
+     ],
+     "report": [
+      0.8033,
+      0.8139
+     ],
+     "ok": true
+    },
+    {
+     "row": "W−U",
+     "got": [
+      -0.001,
+      -0.0098
+     ],
+     "report": [
+      -0.001,
+      -0.0098
+     ],
+     "ok": true
+    }
+   ],
+   "per_case_max_absdiff_vs_summary": 0.0
+  }
+ },
+ "inputs": {
+  "per_cell": [
+   "eval/e1c_gate_eval_per_cell.json",
+   "eval/e1c_gate_eval_per_cell_best.json"
+  ],
+  "summary": [
+   "eval/e1c_gate_eval_summary.json",
+   "eval/e1c_gate_eval_summary_best.json"
+  ],
+  "amos_meta": "/home/gogvf/data/BodyDonor/amos22_meta/labeled_data_meta_0000_0599.csv",
+  "gate_report": "M7-E1C-GATE-EVAL-IMPL-REPORT.md",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1"
+ },
+ "reconcile_max_absdiff": 2.220446049250313e-16,
+ "reconcile_problems": [],
+ "paired_final_primary": {
+  "n": 30,
+  "mean": -0.0008673186043209033,
+  "median": 1.625681804118262e-05,
+  "sd_ddof1": 0.009350003184249974,
+  "se": 0.001707069218919614,
+  "wins_w": 15,
+  "losses_w": 15,
+  "ties": 0,
+  "t_ci95": [
+   -0.004358667172027618,
+   0.0026240299633858116
+  ],
+  "t_quantile": 2.045229642132703,
+  "df": 29,
+  "bootstrap_ci95": [
+   -0.004344674767152006,
+   0.002084910632627313
+  ],
+  "bootstrap_mean_of_means": -0.0008593377147600389,
+  "sign_test": {
+   "n_nonzero": 30,
+   "k_wins_w": 15,
+   "p_two_sided_exact": 1.0,
+   "assumption": "配对差独立、零差剔除；H0: P(W>U)=0.5（只看方向不看大小）"
+  },
+  "wilcoxon": {
+   "statistic": 216.0,
+   "p_two_sided": 0.7456546742469072,
+   "zero_method": "wilcox（零差剔除）",
+   "n_zero_diff": 0,
+   "abs_diff_ties": false,
+   "method": "exact",
+   "assumption": "配对差独立且关于中位数对称；H0: 差分布关于 0 对称"
+  },
+  "per_case": {
+   "amos_0001": {
+    "w": 0.7482128223397423,
+    "u": 0.7543418745194511,
+    "diff": -0.006129052179708827
+   },
+   "amos_0004": {
+    "w": 0.7822961827393564,
+    "u": 0.7799981160454025,
+    "diff": 0.0022980666939539374
+   },
+   "amos_0005": {
+    "w": 0.4991358630829382,
+    "u": 0.483161932857632,
+    "diff": 0.015973930225306243
+   },
+   "amos_0006": {
+    "w": 0.6704659294400194,
+    "u": 0.6719755167342361,
+    "diff": -0.0015095872942166855
+   },
+   "amos_0007": {
+    "w": 0.8512272200086398,
+    "u": 0.8504194022161607,
+    "diff": 0.0008078177924790708
+   },
+   "amos_0009": {
+    "w": 0.7723033404039399,
+    "u": 0.7790015643633558,
+    "diff": -0.006698223959415883
+   },
+   "amos_0010": {
+    "w": 0.7975486348346497,
+    "u": 0.7941770935329401,
+    "diff": 0.0033715413017095797
+   },
+   "amos_0011": {
+    "w": 0.7599537823361703,
+    "u": 0.750735169634638,
+    "diff": 0.009218612701532236
+   },
+   "amos_0014": {
+    "w": 0.7967033895153612,
+    "u": 0.795086948702801,
+    "diff": 0.0016164408125601826
+   },
+   "amos_0015": {
+    "w": 0.7652696603057108,
+    "u": 0.7685071823173097,
+    "diff": -0.0032375220115989922
+   },
+   "amos_0016": {
+    "w": 0.7229411183842316,
+    "u": 0.7239626822538827,
+    "diff": -0.001021563869651132
+   },
+   "amos_0017": {
+    "w": 0.853067197200004,
+    "u": 0.8685844574796436,
+    "diff": -0.015517260279639622
+   },
+   "amos_0019": {
+    "w": 0.8253280548337564,
+    "u": 0.8224291637538457,
+    "diff": 0.0028988910799107037
+   },
+   "amos_0021": {
+    "w": 0.7814264823976501,
+    "u": 0.7772141554466362,
+    "diff": 0.004212326951013923
+   },
+   "amos_0023": {
+    "w": 0.8117574009480322,
+    "u": 0.8136078714291818,
+    "diff": -0.001850470481149613
+   },
+   "s0045": {
+    "w": 0.9273276751073518,
+    "u": 0.9234603404760298,
+    "diff": 0.0038673346313220502
+   },
+   "s0071": {
+    "w": 0.9380010551874883,
+    "u": 0.938776359343885,
+    "diff": -0.0007753041563967056
+   },
+   "s0147": {
+    "w": 0.9316686007964343,
+    "u": 0.9332409490659399,
+    "diff": -0.0015723482695055857
+   },
+   "s0209": {
+    "w": 0.048186454380347465,
+    "u": 0.08664163838744894,
+    "diff": -0.038455184007101476
+   },
+   "s0319": {
+    "w": 0.9230597187267192,
+    "u": 0.9207101742671479,
+    "diff": 0.002349544459571362
+   },
+   "s0321": {
+    "w": 0.9063775008437653,
+    "u": 0.8977054122096114,
+    "diff": 0.008672088634153918
+   },
+   "s0338": {
+    "w": 0.7143980301164716,
+    "u": 0.7103718551363833,
+    "diff": 0.004026174980088282
+   },
+   "s0392": {
+    "w": 0.9140333512551654,
+    "u": 0.91587121391513,
+    "diff": -0.001837862659964662
+   },
+   "s0447": {
+    "w": 0.8493078873992185,
+    "u": 0.8515431972929773,
+    "diff": -0.0022353098937588634
+   },
+   "s0495": {
+    "w": 0.9298426642382364,
+    "u": 0.9372273217487334,
+    "diff": -0.007384657510496995
+   },
+   "s0556": {
+    "w": 0.9321401785424269,
+    "u": 0.9301699788854034,
+    "diff": 0.001970199657023497
+   },
+   "s0662": {
+    "w": 0.9441135087346755,
+    "u": 0.940525582443107,
+    "diff": 0.003587926291568455
+   },
+   "s0723": {
+    "w": 0.908094156545924,
+    "u": 0.9115324795730467,
+    "diff": -0.0034383230271227694
+   },
+   "s0797": {
+    "w": 0.8647295571883731,
+    "u": 0.8558106609498513,
+    "diff": 0.008918896238521823
+   },
+   "s0847": {
+    "w": 0.9126698014407356,
+    "u": 0.9208164824213502,
+    "diff": -0.008146680980614551
+   }
+  },
+  "vs_brief": {
+   "mean_4dp": true,
+   "sd_4dp": true,
+   "wins_losses": true
+  }
+ },
+ "sensitivity": {
+  "drop_s0209": {
+   "paired": {
+    "n": 29,
+    "mean": 0.0004288146854301509,
+    "median": 0.0008078177924790708,
+    "sd_ddof1": 0.006192413900555721,
+    "se": 0.0011499023933959716,
+    "wins_w": 15,
+    "losses_w": 14,
+    "ties": 0,
+    "t_ci95": [
+     -0.0019266535895696032,
+     0.002784282960429905
+    ],
+    "t_quantile": 2.0484071417952454,
+    "df": 28
+   },
+   "class_equal_primary": {
+    "w": 0.8207501290991888,
+    "u": 0.820167827237912,
+    "w_minus_u": 0.0005823018612767239
+   },
+   "class_equal_v2": {
+    "w": 0.8265960524061584,
+    "u": 0.8284589648262279,
+    "w_minus_u": -0.001862912420069529
+   }
+  },
+  "loo_ranking": [
+   {
+    "case": "s0209",
+    "loo_mean": 0.0004288146854301509,
+    "abs_change": 0.0012961332897510542,
+    "diff": -0.038455184007101476
+   },
+   {
+    "case": "amos_0005",
+    "loo_mean": -0.0014480513225839083,
+    "abs_change": 0.000580732718263005,
+    "diff": 0.015973930225306243
+   },
+   {
+    "case": "amos_0017",
+    "loo_mean": -0.0003621482017237061,
+    "abs_change": 0.0005051704025971972,
+    "diff": -0.015517260279639622
+   },
+   {
+    "case": "amos_0011",
+    "loo_mean": -0.0012151093390054943,
+    "abs_change": 0.000347790734684591,
+    "diff": 0.009218612701532236
+   },
+   {
+    "case": "s0797",
+    "loo_mean": -0.0012047742885568594,
+    "abs_change": 0.00033745568423595616,
+    "diff": 0.008918896238521823
+   },
+   {
+    "case": "s0321",
+    "loo_mean": -0.0011962636815096902,
+    "abs_change": 0.0003289450771887869,
+    "diff": 0.008672088634153918
+   },
+   {
+    "case": "s0847",
+    "loo_mean": -0.0006163061085866395,
+    "abs_change": 0.00025101249573426375,
+    "diff": -0.008146680980614551
+   },
+   {
+    "case": "s0495",
+    "loo_mean": -0.0006425827799700036,
+    "abs_change": 0.0002247358243508997,
+    "diff": -0.007384657510496995
+   },
+   {
+    "case": "amos_0009",
+    "loo_mean": -0.0006662529024210764,
+    "abs_change": 0.00020106570189982683,
+    "diff": -0.006698223959415883
+   },
+   {
+    "case": "amos_0001",
+    "loo_mean": -0.0006858795155144232,
+    "abs_change": 0.0001814390888064801,
+    "diff": -0.006129052179708827
+   },
+   {
+    "case": "amos_0021",
+    "loo_mean": -0.0010424787958841731,
+    "abs_change": 0.00017516019156326986,
+    "diff": 0.004212326951013923
+   },
+   {
+    "case": "s0338",
+    "loo_mean": -0.0010360597624039787,
+    "abs_change": 0.00016874115808307541,
+    "diff": 0.004026174980088282
+   },
+   {
+    "case": "s0045",
+    "loo_mean": -0.0010305825089982465,
+    "abs_change": 0.0001632639046773432,
+    "diff": 0.0038673346313220502
+   },
+   {
+    "case": "s0662",
+    "loo_mean": -0.0010209477386619156,
+    "abs_change": 0.00015362913434101234,
+    "diff": 0.003587926291568455
+   },
+   {
+    "case": "amos_0010",
+    "loo_mean": -0.0010134861872874716,
+    "abs_change": 0.00014616758296656835,
+    "diff": 0.0033715413017095797
+   },
+   {
+    "case": "amos_0019",
+    "loo_mean": -0.0009971879037771656,
+    "abs_change": 0.00012986929945626232,
+    "diff": 0.0028988910799107037
+   },
+   {
+    "case": "s0319",
+    "loo_mean": -0.0009782449168689125,
+    "abs_change": 0.00011092631254800919,
+    "diff": 0.002349544459571362
+   },
+   {
+    "case": "amos_0004",
+    "loo_mean": -0.0009764698215027944,
+    "abs_change": 0.00010915121718189111,
+    "diff": 0.0022980666939539374
+   },
+   {
+    "case": "s0556",
+    "loo_mean": -0.0009651640616086413,
+    "abs_change": 9.7845457287738e-05,
+    "diff": 0.001970199657023497
+   },
+   {
+    "case": "s0723",
+    "loo_mean": -0.0007786632793967011,
+    "abs_change": 8.865532492420222e-05,
+    "diff": -0.0034383230271227694
+   },
+   {
+    "case": "amos_0014",
+    "loo_mean": -0.0009529654807650786,
+    "abs_change": 8.564687644417536e-05,
+    "diff": 0.0016164408125601826
+   },
+   {
+    "case": "amos_0015",
+    "loo_mean": -0.0007855874523457968,
+    "abs_change": 8.173115197510647e-05,
+    "diff": -0.0032375220115989922
+   },
+   {
+    "case": "amos_0007",
+    "loo_mean": -0.0009250819283484886,
+    "abs_change": 5.776332402758532e-05,
+    "diff": 0.0008078177924790708
+   },
+   {
+    "case": "s0447",
+    "loo_mean": -0.0008201464908920081,
+    "abs_change": 4.717211342889513e-05,
+    "diff": -0.0022353098937588634
+   },
+   {
+    "case": "amos_0023",
+    "loo_mean": -0.0008334168154647409,
+    "abs_change": 3.3901788856162385e-05,
+    "diff": -0.001850470481149613
+   },
+   {
+    "case": "s0392",
+    "loo_mean": -0.0008338515679193944,
+    "abs_change": 3.346703640150889e-05,
+    "diff": -0.001837862659964662
+   },
+   {
+    "case": "s0147",
+    "loo_mean": -0.0008430072365559143,
+    "abs_change": 2.4311367764988986e-05,
+    "diff": -0.0015723482695055857
+   },
+   {
+    "case": "amos_0006",
+    "loo_mean": -0.0008451714081176005,
+    "abs_change": 2.2147196203302767e-05,
+    "diff": -0.0015095872942166855
+   },
+   {
+    "case": "amos_0016",
+    "loo_mean": -0.0008619998020681367,
+    "abs_change": 5.31880225276653e-06,
+    "diff": -0.001021563869651132
+   },
+   {
+    "case": "s0071",
+    "loo_mean": -0.0008704915163182894,
+    "abs_change": 3.1729119973861013e-06,
+    "diff": -0.0007753041563967056
+   }
+  ],
+  "drop_top2_loo": {
+   "dropped": [
+    "s0209",
+    "amos_0005"
+   ],
+   "paired": {
+    "n": 28,
+    "mean": -0.00012636801242256666,
+    "median": 1.625681804118262e-05,
+    "sd_ddof1": 0.0055223677198929485,
+    "se": 0.001043629402506253,
+    "wins_w": 14,
+    "losses_w": 14,
+    "ties": 0,
+    "t_ci95": [
+     -0.0022677186683809827,
+     0.002014982643535849
+    ],
+    "t_quantile": 2.0518305164802846,
+    "df": 27
+   },
+   "class_equal_primary": {
+    "w": 0.8328534668257086,
+    "u": 0.8327447901337593,
+    "w_minus_u": 0.00010867669194924989
+   }
+  },
+  "prostate": {
+   "primary": {
+    "prostate_w": 0.6103958504952205,
+    "prostate_u": 0.6011861869123302,
+    "prostate_w_minus_u": 0.009209663582890326,
+    "contribution_to_total": 0.0006139775721926884,
+    "total_w_minus_u": -0.0002597305461998767,
+    "total_without_prostate_contrib": -0.0008737081183925651,
+    "mean_over_14_other_classes_w_minus_u": -0.000936115841134796
+   },
+   "v2": {
+    "prostate_w": 0.6662375102971322,
+    "prostate_u": 0.7273783788140648,
+    "prostate_w_minus_u": -0.06114086851693257,
+    "contribution_to_total": -0.0040760579011288375,
+    "total_w_minus_u": -0.004877597206224937,
+    "total_without_prostate_contrib": -0.0008015393050960998,
+    "mean_over_14_other_classes_w_minus_u": -0.0008587921126030272
+   },
+   "gt_absent_cells_total": 32,
+   "gt_absent_prostate_cells": 12,
+   "prostate_fp_in_gt_absent": {
+    "w": [
+     "s0321",
+     "s0495",
+     "s0797"
+    ],
+    "u": [
+     "s0495"
+    ]
+   },
+   "all_fp_in_gt_absent": {
+    "w": [
+     {
+      "case": "amos_0010",
+      "class": "stomach",
+      "pred_voxels": 18978
+     },
+     {
+      "case": "s0209",
+      "class": "spleen",
+      "pred_voxels": 2566
+     },
+     {
+      "case": "s0321",
+      "class": "prostate",
+      "pred_voxels": 764
+     },
+     {
+      "case": "s0495",
+      "class": "prostate",
+      "pred_voxels": 3651
+     },
+     {
+      "case": "s0556",
+      "class": "urinary_bladder",
+      "pred_voxels": 8111
+     },
+     {
+      "case": "s0797",
+      "class": "prostate",
+      "pred_voxels": 2024
+     }
+    ],
+    "u": [
+     {
+      "case": "amos_0010",
+      "class": "stomach",
+      "pred_voxels": 15590
+     },
+     {
+      "case": "amos_0021",
+      "class": "gallbladder",
+      "pred_voxels": 14
+     },
+     {
+      "case": "s0495",
+      "class": "prostate",
+      "pred_voxels": 2410
+     },
+     {
+      "case": "s0556",
+      "class": "urinary_bladder",
+      "pred_voxels": 20262
+     }
+    ]
+   },
+   "male_subset": {
+    "cases": [
+     "amos_0001",
+     "amos_0005",
+     "amos_0006",
+     "amos_0007",
+     "amos_0010",
+     "amos_0017",
+     "amos_0019",
+     "amos_0021",
+     "amos_0023"
+    ],
+    "n": 9,
+    "w": 0.7570156093595279,
+    "u": 0.746856219456934,
+    "w_minus_u": 0.010159389902593907,
+    "cases_match_summary": true,
+    "absdiff_vs_summary": 1.1102230246251565e-16
+   },
+   "female_uterus_label15_cases": {
+    "cases": [
+     "amos_0004",
+     "amos_0011",
+     "amos_0014",
+     "amos_0015",
+     "amos_0016"
+    ],
+    "w": {
+     "amos_0004": 0.0,
+     "amos_0011": 0.0,
+     "amos_0014": 0.0,
+     "amos_0015": 0.0,
+     "amos_0016": 0.5857865685372585
+    },
+    "u": {
+     "amos_0004": 0.0,
+     "amos_0011": 0.0,
+     "amos_0014": 0.0,
+     "amos_0015": 0.0,
+     "amos_0016": 0.5227141370939776
+    }
+   }
+  },
+  "best": {
+   "primary": {
+    "w": 0.8023511437133106,
+    "u": 0.8033016600333039,
+    "w_minus_u": -0.000950516319993322
+   },
+   "v2": {
+    "w": 0.8041001542353663,
+    "u": 0.8139127041710611,
+    "w_minus_u": -0.009812549935694803
+   },
+   "paired_primary": {
+    "n": 30,
+    "mean": -0.001426498180831809,
+    "median": 0.0002682346395714852,
+    "sd_ddof1": 0.009605410311303597,
+    "se": 0.0017536999671979,
+    "wins_w": 15,
+    "losses_w": 15,
+    "ties": 0,
+    "t_ci95": [
+     -0.005013217337152103,
+     0.002160220975488485
+    ],
+    "t_quantile": 2.045229642132703,
+    "df": 29
+   }
+  }
+ },
+ "class_equal_bootstrap": {
+  "final": {
+   "primary": {
+    "rule": "primary",
+    "point": -0.0002597305461998767,
+    "bootstrap_ci95": [
+     -0.0030616634932582403,
+     0.0022611997605430363
+    ],
+    "bootstrap_mean": -0.0002529497738776765,
+    "bootstrap_sd": 0.001363772269175743,
+    "frac_resamples_w_gt_u": 0.44195,
+    "resamples_with_dropped_class": 0
+   },
+   "v2": {
+    "rule": "v2",
+    "point": -0.004877597206224937,
+    "bootstrap_ci95": [
+     -0.014510806024160591,
+     0.004089506276636129
+    ],
+    "bootstrap_mean": -0.00483548792646465,
+    "bootstrap_sd": 0.004754124036363568,
+    "frac_resamples_w_gt_u": 0.1528,
+    "resamples_with_dropped_class": 0
+   }
+  },
+  "best": {
+   "primary": {
+    "rule": "primary",
+    "point": -0.000950516319993322,
+    "bootstrap_ci95": [
+     -0.003953725605857156,
+     0.0016191522704637187
+    ],
+    "bootstrap_mean": -0.0009425635631382951,
+    "bootstrap_sd": 0.0014197270431783081,
+    "frac_resamples_w_gt_u": 0.2629,
+    "resamples_with_dropped_class": 0
+   },
+   "v2": {
+    "rule": "v2",
+    "point": -0.009812549935694803,
+    "bootstrap_ci95": [
+     -0.019319763175700284,
+     -0.0019968172275749113
+    ],
+    "bootstrap_mean": -0.00981149906597222,
+    "bootstrap_sd": 0.004430117771708135,
+    "frac_resamples_w_gt_u": 0.00295,
+    "resamples_with_dropped_class": 0
+   }
+  }
+ },
+ "per_source_final": {
+  "ts_public": {
+   "cases": [
+    "s0045",
+    "s0071",
+    "s0147",
+    "s0209",
+    "s0319",
+    "s0321",
+    "s0338",
+    "s0392",
+    "s0447",
+    "s0495",
+    "s0556",
+    "s0662",
+    "s0723",
+    "s0797",
+    "s0847"
+   ],
+   "n": 15,
+   "primary": {
+    "w": 0.8625338822527314,
+    "u": 0.8632182950008992,
+    "w_minus_u": -0.0006844127481677731,
+    "n_classes_scored": 15,
+    "per_class_w_minus_u": {
+     "spleen": {
+      "w_minus_u": -0.0013146104591825747,
+      "support": 14
+     },
+     "kidney_right": {
+      "w_minus_u": -0.0007673704110565671,
+      "support": 14
+     },
+     "kidney_left": {
+      "w_minus_u": -0.002229432163095124,
+      "support": 13
+     },
+     "gallbladder": {
+      "w_minus_u": 0.011997144777068924,
+      "support": 10
+     },
+     "esophagus": {
+      "w_minus_u": 0.002451142045083232,
+      "support": 15
+     },
+     "liver": {
+      "w_minus_u": -0.004904052901516853,
+      "support": 15
+     },
+     "stomach": {
+      "w_minus_u": -0.0034834474342481103,
+      "support": 15
+     },
+     "aorta": {
+      "w_minus_u": -0.021931115131403445,
+      "support": 15
+     },
+     "inferior_vena_cava": {
+      "w_minus_u": 0.0013072747139281082,
+      "support": 15
+     },
+     "pancreas": {
+      "w_minus_u": 0.0008911801735911329,
+      "support": 14
+     },
+     "adrenal_gland_right": {
+      "w_minus_u": 0.005902770669005686,
+      "support": 15
+     },
+     "adrenal_gland_left": {
+      "w_minus_u": -0.0036025851421239707,
+      "support": 15
+     },
+     "duodenum": {
+      "w_minus_u": -0.004975517139371388,
+      "support": 13
+     },
+     "urinary_bladder": {
+      "w_minus_u": 0.007575676199454762,
+      "support": 10
+     },
+     "prostate": {
+      "w_minus_u": 0.0028167509813494807,
+      "support": 4
+     }
+    }
+   },
+   "v2": {
+    "w": 0.8560452131420869,
+    "u": 0.8705662821852586,
+    "w_minus_u": -0.01452106904317163,
+    "n_classes_scored": 15,
+    "per_class_w_minus_u": {
+     "spleen": {
+      "w_minus_u": -0.06789363642857038,
+      "support": 15
+     },
+     "kidney_right": {
+      "w_minus_u": -0.0007162123836527146,
+      "support": 15
+     },
+     "kidney_left": {
+      "w_minus_u": -0.0019321745413490854,
+      "support": 15
+     },
+     "gallbladder": {
+      "w_minus_u": 0.00799809651804595,
+      "support": 15
+     },
+     "esophagus": {
+      "w_minus_u": 0.002451142045083232,
+      "support": 15
+     },
+     "liver": {
+      "w_minus_u": -0.004904052901516853,
+      "support": 15
+     },
+     "stomach": {
+      "w_minus_u": -0.0034834474342481103,
+      "support": 15
+     },
+     "aorta": {
+      "w_minus_u": -0.021931115131403445,
+      "support": 15
+     },
+     "inferior_vena_cava": {
+      "w_minus_u": 0.0013072747139281082,
+      "support": 15
+     },
+     "pancreas": {
+      "w_minus_u": 0.0008317681620183537,
+      "support": 15
+     },
+     "adrenal_gland_right": {
+      "w_minus_u": 0.005902770669005686,
+      "support": 15
+     },
+     "adrenal_gland_left": {
+      "w_minus_u": -0.0036025851421239707,
+      "support": 15
+     },
+     "duodenum": {
+      "w_minus_u": -0.004312114854121862,
+      "support": 15
+     },
+     "urinary_bladder": {
+      "w_minus_u": 0.005050450799636508,
+      "support": 15
+     },
+     "prostate": {
+      "w_minus_u": -0.13258219973830676,
+      "support": 15
+     }
+    }
+   },
+   "paired_primary": {
+    "n": 15,
+    "mean": -0.002030233707514148,
+    "median": -0.0007753041563967056,
+    "sd_ddof1": 0.011241943990938617,
+    "se": 0.00290265745706012,
+    "wins_w": 7,
+    "losses_w": 8,
+    "ties": 0,
+    "t_ci95": [
+     -0.008255814781002038,
+     0.004195347365973742
+    ],
+    "t_quantile": 2.144786687917804,
+    "df": 14,
+    "bootstrap_ci95": [
+     -0.008142420744871927,
+     0.002509404177979537
+    ],
+    "bootstrap_mean_of_means": -0.0020032326535360766,
+    "sign_test": {
+     "n_nonzero": 15,
+     "k_wins_w": 7,
+     "p_two_sided_exact": 1.0,
+     "assumption": "配对差独立、零差剔除；H0: P(W>U)=0.5（只看方向不看大小）"
+    },
+    "wilcoxon": {
+     "statistic": 56.0,
+     "p_two_sided": 0.846923828125,
+     "zero_method": "wilcox（零差剔除）",
+     "n_zero_diff": 0,
+     "abs_diff_ties": false,
+     "method": "exact",
+     "assumption": "配对差独立且关于中位数对称；H0: 差分布关于 0 对称"
+    }
+   }
+  },
+  "amos": {
+   "cases": [
+    "amos_0001",
+    "amos_0004",
+    "amos_0005",
+    "amos_0006",
+    "amos_0007",
+    "amos_0009",
+    "amos_0010",
+    "amos_0011",
+    "amos_0014",
+    "amos_0015",
+    "amos_0016",
+    "amos_0017",
+    "amos_0019",
+    "amos_0021",
+    "amos_0023"
+   ],
+   "n": 15,
+   "primary": {
+    "w": 0.7613286866388607,
+    "u": 0.7610863838780672,
+    "w_minus_u": 0.00024230276079351132,
+    "n_classes_scored": 15,
+    "per_class_w_minus_u": {
+     "spleen": {
+      "w_minus_u": 0.028050769953708254,
+      "support": 15
+     },
+     "kidney_right": {
+      "w_minus_u": 0.006207951285775781,
+      "support": 15
+     },
+     "kidney_left": {
+      "w_minus_u": 0.00215312189568595,
+      "support": 15
+     },
+     "gallbladder": {
+      "w_minus_u": -0.02728040675331478,
+      "support": 14
+     },
+     "esophagus": {
+      "w_minus_u": -0.006501688221106194,
+      "support": 15
+     },
+     "liver": {
+      "w_minus_u": -0.011606278630629352,
+      "support": 15
+     },
+     "stomach": {
+      "w_minus_u": 0.00014210123858970913,
+      "support": 14
+     },
+     "aorta": {
+      "w_minus_u": -0.0005612600453687167,
+      "support": 15
+     },
+     "inferior_vena_cava": {
+      "w_minus_u": -0.0002630954142478492,
+      "support": 15
+     },
+     "pancreas": {
+      "w_minus_u": -0.003833368999778597,
+      "support": 15
+     },
+     "adrenal_gland_right": {
+      "w_minus_u": 0.007602788739743849,
+      "support": 15
+     },
+     "adrenal_gland_left": {
+      "w_minus_u": -0.010061633951230942,
+      "support": 15
+     },
+     "duodenum": {
+      "w_minus_u": 0.010250905533160992,
+      "support": 15
+     },
+     "urinary_bladder": {
+      "w_minus_u": -0.0017015752595567202,
+      "support": 14
+     },
+     "prostate": {
+      "w_minus_u": 0.011036210040473393,
+      "support": 14
+     }
+    }
+   },
+   "v2": {
+    "w": 0.7619598861489459,
+    "u": 0.7571940115182243,
+    "w_minus_u": 0.004765874630721645,
+    "n_classes_scored": 15,
+    "per_class_w_minus_u": {
+     "spleen": {
+      "w_minus_u": 0.028050769953708254,
+      "support": 15
+     },
+     "kidney_right": {
+      "w_minus_u": 0.006207951285775781,
+      "support": 15
+     },
+     "kidney_left": {
+      "w_minus_u": 0.00215312189568595,
+      "support": 15
+     },
+     "gallbladder": {
+      "w_minus_u": 0.041204953696906244,
+      "support": 15
+     },
+     "esophagus": {
+      "w_minus_u": -0.006501688221106194,
+      "support": 15
+     },
+     "liver": {
+      "w_minus_u": -0.011606278630629352,
+      "support": 15
+     },
+     "stomach": {
+      "w_minus_u": 0.00013262782268375073,
+      "support": 15
+     },
+     "aorta": {
+      "w_minus_u": -0.0005612600453687167,
+      "support": 15
+     },
+     "inferior_vena_cava": {
+      "w_minus_u": -0.0002630954142478492,
+      "support": 15
+     },
+     "pancreas": {
+      "w_minus_u": -0.003833368999778597,
+      "support": 15
+     },
+     "adrenal_gland_right": {
+      "w_minus_u": 0.007602788739743849,
+      "support": 15
+     },
+     "adrenal_gland_left": {
+      "w_minus_u": -0.010061633951230942,
+      "support": 15
+     },
+     "duodenum": {
+      "w_minus_u": 0.010250905533160992,
+      "support": 15
+     },
+     "urinary_bladder": {
+      "w_minus_u": -0.0015881369089196795,
+      "support": 15
+     },
+     "prostate": {
+      "w_minus_u": 0.010300462704441848,
+      "support": 15
+     }
+    }
+   },
+   "paired_primary": {
+    "n": 15,
+    "mean": 0.0002955964988723414,
+    "median": 0.0008078177924790708,
+    "sd_ddof1": 0.007197940255807279,
+    "se": 0.0018585001825158363,
+    "wins_w": 8,
+    "losses_w": 7,
+    "ties": 0,
+    "t_ci95": [
+     -0.0036904899520804335,
+     0.004281682949825116
+    ],
+    "t_quantile": 2.144786687917804,
+    "df": 14,
+    "bootstrap_ci95": [
+     -0.0032349239382606864,
+     0.003858093465134827
+    ],
+    "bootstrap_mean_of_means": 0.00029904459731030836,
+    "sign_test": {
+     "n_nonzero": 15,
+     "k_wins_w": 8,
+     "p_two_sided_exact": 1.0,
+     "assumption": "配对差独立、零差剔除；H0: P(W>U)=0.5（只看方向不看大小）"
+    },
+    "wilcoxon": {
+     "statistic": 55.0,
+     "p_two_sided": 0.803955078125,
+     "zero_method": "wilcox（零差剔除）",
+     "n_zero_diff": 0,
+     "abs_diff_ties": false,
+     "method": "exact",
+     "assumption": "配对差独立且关于中位数对称；H0: 差分布关于 0 对称"
+    }
+   }
+  }
+ },
+ "per_source_best": {
+  "ts_public": {
+   "cases": [
+    "s0045",
+    "s0071",
+    "s0147",
+    "s0209",
+    "s0319",
+    "s0321",
+    "s0338",
+    "s0392",
+    "s0447",
+    "s0495",
+    "s0556",
+    "s0662",
+    "s0723",
+    "s0797",
+    "s0847"
+   ],
+   "n": 15,
+   "primary": {
+    "w": 0.8624198715813977,
+    "u": 0.8632922278319441,
+    "w_minus_u": -0.000872356250546491,
+    "n_classes_scored": 15,
+    "per_class_w_minus_u": {
+     "spleen": {
+      "w_minus_u": -0.0006192664793286395,
+      "support": 14
+     },
+     "kidney_right": {
+      "w_minus_u": -0.0005431229584053066,
+      "support": 14
+     },
+     "kidney_left": {
+      "w_minus_u": -0.0023410712933038536,
+      "support": 13
+     },
+     "gallbladder": {
+      "w_minus_u": 0.011118412253892096,
+      "support": 10
+     },
+     "esophagus": {
+      "w_minus_u": 0.003671169146289288,
+      "support": 15
+     },
+     "liver": {
+      "w_minus_u": -0.007329474808973724,
+      "support": 15
+     },
+     "stomach": {
+      "w_minus_u": -0.0007084183956252987,
+      "support": 15
+     },
+     "aorta": {
+      "w_minus_u": -0.02318948537986365,
+      "support": 15
+     },
+     "inferior_vena_cava": {
+      "w_minus_u": 0.0009432066040853115,
+      "support": 15
+     },
+     "pancreas": {
+      "w_minus_u": 0.001146787172369157,
+      "support": 14
+     },
+     "adrenal_gland_right": {
+      "w_minus_u": 0.004370906272583297,
+      "support": 15
+     },
+     "adrenal_gland_left": {
+      "w_minus_u": -0.002386741573142892,
+      "support": 15
+     },
+     "duodenum": {
+      "w_minus_u": -0.0030985899528335192,
+      "support": 13
+     },
+     "urinary_bladder": {
+      "w_minus_u": 0.006561064693685337,
+      "support": 10
+     },
+     "prostate": {
+      "w_minus_u": -0.0006807190596249679,
+      "support": 4
+     }
+    }
+   },
+   "v2": {
+    "w": 0.8516276901317182,
+    "u": 0.870588999939262,
+    "w_minus_u": -0.018961309807543736,
+    "n_classes_scored": 15,
+    "per_class_w_minus_u": {
+     "spleen": {
+      "w_minus_u": -0.06724464871404001,
+      "support": 15
+     },
+     "kidney_right": {
+      "w_minus_u": -0.0005069147611782565,
+      "support": 15
+     },
+     "kidney_left": {
+      "w_minus_u": -0.0020289284541966657,
+      "support": 15
+     },
+     "gallbladder": {
+      "w_minus_u": 0.007412274835928101,
+      "support": 15
+     },
+     "esophagus": {
+      "w_minus_u": 0.003671169146289288,
+      "support": 15
+     },
+     "liver": {
+      "w_minus_u": -0.007329474808973724,
+      "support": 15
+     },
+     "stomach": {
+      "w_minus_u": -0.0007084183956252987,
+      "support": 15
+     },
+     "aorta": {
+      "w_minus_u": -0.02318948537986365,
+      "support": 15
+     },
+     "inferior_vena_cava": {
+      "w_minus_u": 0.0009432066040853115,
+      "support": 15
+     },
+     "pancreas": {
+      "w_minus_u": -0.06559633197245551,
+      "support": 15
+     },
+     "adrenal_gland_right": {
+      "w_minus_u": 0.004370906272583297,
+      "support": 15
+     },
+     "adrenal_gland_left": {
+      "w_minus_u": -0.002386741573142892,
+      "support": 15
+     },
+     "duodenum": {
+      "w_minus_u": -0.002685444625789124,
+      "support": 15
+     },
+     "urinary_bladder": {
+      "w_minus_u": 0.004374043129123484,
+      "support": 15
+     },
+     "prostate": {
+      "w_minus_u": -0.13351485841590005,
+      "support": 15
+     }
+    }
+   },
+   "paired_primary": {
+    "n": 15,
+    "mean": -0.0021485604787074325,
+    "median": -0.00035324828903005034,
+    "sd_ddof1": 0.012146839984906557,
+    "se": 0.0031363005980392963,
+    "wins_w": 7,
+    "losses_w": 8,
+    "ties": 0,
+    "t_ci95": [
+     -0.008875256250690763,
+     0.004578135293275897
+    ],
+    "t_quantile": 2.144786687917804,
+    "df": 14,
+    "bootstrap_ci95": [
+     -0.008753138242230115,
+     0.00275883103483768
+    ],
+    "bootstrap_mean_of_means": -0.0021146760564855196,
+    "sign_test": {
+     "n_nonzero": 15,
+     "k_wins_w": 7,
+     "p_two_sided_exact": 1.0,
+     "assumption": "配对差独立、零差剔除；H0: P(W>U)=0.5（只看方向不看大小）"
+    },
+    "wilcoxon": {
+     "statistic": 60.0,
+     "p_two_sided": 1.0,
+     "zero_method": "wilcox（零差剔除）",
+     "n_zero_diff": 0,
+     "abs_diff_ties": false,
+     "method": "exact",
+     "assumption": "配对差独立且关于中位数对称；H0: 差分布关于 0 对称"
+    }
+   }
+  },
+  "amos": {
+   "cases": [
+    "amos_0001",
+    "amos_0004",
+    "amos_0005",
+    "amos_0006",
+    "amos_0007",
+    "amos_0009",
+    "amos_0010",
+    "amos_0011",
+    "amos_0014",
+    "amos_0015",
+    "amos_0016",
+    "amos_0017",
+    "amos_0019",
+    "amos_0021",
+    "amos_0023"
+   ],
+   "n": 15,
+   "primary": {
+    "w": 0.7603488717034769,
+    "u": 0.7611510349244422,
+    "w_minus_u": -0.0008021632209653795,
+    "n_classes_scored": 15,
+    "per_class_w_minus_u": {
+     "spleen": {
+      "w_minus_u": 0.01926456305455493,
+      "support": 15
+     },
+     "kidney_right": {
+      "w_minus_u": 0.003616171830871262,
+      "support": 15
+     },
+     "kidney_left": {
+      "w_minus_u": 0.003123961694655897,
+      "support": 15
+     },
+     "gallbladder": {
+      "w_minus_u": -0.026313635052097273,
+      "support": 14
+     },
+     "esophagus": {
+      "w_minus_u": -0.00604871238381377,
+      "support": 15
+     },
+     "liver": {
+      "w_minus_u": -0.01345744902167545,
+      "support": 15
+     },
+     "stomach": {
+      "w_minus_u": -0.004132101030786539,
+      "support": 14
+     },
+     "aorta": {
+      "w_minus_u": 0.0013798817476735614,
+      "support": 15
+     },
+     "inferior_vena_cava": {
+      "w_minus_u": 0.0033847013068677434,
+      "support": 15
+     },
+     "pancreas": {
+      "w_minus_u": -0.0024579667346158462,
+      "support": 15
+     },
+     "adrenal_gland_right": {
+      "w_minus_u": 0.00454296845191593,
+      "support": 15
+     },
+     "adrenal_gland_left": {
+      "w_minus_u": -0.007223555353470856,
+      "support": 15
+     },
+     "duodenum": {
+      "w_minus_u": 0.012976947444432008,
+      "support": 15
+     },
+     "urinary_bladder": {
+      "w_minus_u": -0.004055697722509466,
+      "support": 14
+     },
+     "prostate": {
+      "w_minus_u": 0.0033674734535186213,
+      "support": 14
+     }
+    }
+   },
+   "v2": {
+    "w": 0.7565726183390145,
+    "u": 0.7572364084028603,
+    "w_minus_u": -0.0006637900638458705,
+    "n_classes_scored": 15,
+    "per_class_w_minus_u": {
+     "spleen": {
+      "w_minus_u": 0.01926456305455493,
+      "support": 15
+     },
+     "kidney_right": {
+      "w_minus_u": 0.003616171830871262,
+      "support": 15
+     },
+     "kidney_left": {
+      "w_minus_u": 0.003123961694655897,
+      "support": 15
+     },
+     "gallbladder": {
+      "w_minus_u": -0.02455939271529073,
+      "support": 15
+     },
+     "esophagus": {
+      "w_minus_u": -0.00604871238381377,
+      "support": 15
+     },
+     "liver": {
+      "w_minus_u": -0.01345744902167545,
+      "support": 15
+     },
+     "stomach": {
+      "w_minus_u": -0.003856627628734066,
+      "support": 15
+     },
+     "aorta": {
+      "w_minus_u": 0.0013798817476735614,
+      "support": 15
+     },
+     "inferior_vena_cava": {
+      "w_minus_u": 0.0033847013068677434,
+      "support": 15
+     },
+     "pancreas": {
+      "w_minus_u": -0.0024579667346158462,
+      "support": 15
+     },
+     "adrenal_gland_right": {
+      "w_minus_u": 0.00454296845191593,
+      "support": 15
+     },
+     "adrenal_gland_left": {
+      "w_minus_u": -0.007223555353470856,
+      "support": 15
+     },
+     "duodenum": {
+      "w_minus_u": 0.012976947444432008,
+      "support": 15
+     },
+     "urinary_bladder": {
+      "w_minus_u": -0.00378531787434222,
+      "support": 15
+     },
+     "prostate": {
+      "w_minus_u": 0.0031429752232839947,
+      "support": 15
+     }
+    }
+   },
+   "paired_primary": {
+    "n": 15,
+    "mean": -0.0007044358829561855,
+    "median": 0.0008454482530768637,
+    "sd_ddof1": 0.006515761049075418,
+    "se": 0.0016823622687290709,
+    "wins_w": 8,
+    "losses_w": 7,
+    "ties": 0,
+    "t_ci95": [
+     -0.0043127440811814915,
+     0.0029038723152691208
+    ],
+    "t_quantile": 2.144786687917804,
+    "df": 14,
+    "bootstrap_ci95": [
+     -0.004200962182220808,
+     0.002134291441445852
+    ],
+    "bootstrap_mean_of_means": -0.0007068206170298724,
+    "sign_test": {
+     "n_nonzero": 15,
+     "k_wins_w": 8,
+     "p_two_sided_exact": 1.0,
+     "assumption": "配对差独立、零差剔除；H0: P(W>U)=0.5（只看方向不看大小）"
+    },
+    "wilcoxon": {
+     "statistic": 57.0,
+     "p_two_sided": 0.890380859375,
+     "zero_method": "wilcox（零差剔除）",
+     "n_zero_diff": 0,
+     "abs_diff_ties": false,
+     "method": "exact",
+     "assumption": "配对差独立且关于中位数对称；H0: 差分布关于 0 对称"
+    }
+   }
+  }
+ },
+ "voxel_ml_by_case": {
+  "amos_0001": 0.00162628173828125,
+  "amos_0004": 0.0030576200410175323,
+  "amos_0005": 0.0016188643844280825,
+  "amos_0006": 0.00348612482082844,
+  "amos_0007": 0.0013428074488830255,
+  "amos_0009": 0.0030576200410175323,
+  "amos_0010": 0.003264320227317814,
+  "amos_0011": 0.0030576200410175323,
+  "amos_0014": 0.0030576200410175323,
+  "amos_0015": 0.002110807501659213,
+  "amos_0016": 0.0030576200410175323,
+  "amos_0017": 0.0030576200410175323,
+  "amos_0019": 0.0030576200410175323,
+  "amos_0021": 0.0039783201743888875,
+  "amos_0023": 0.0030576200410175323,
+  "s0045": 0.003375,
+  "s0071": 0.003375,
+  "s0147": 0.003375,
+  "s0209": 0.0033750002682209016,
+  "s0319": 0.003375000536441824,
+  "s0321": 0.003375,
+  "s0338": 0.003375,
+  "s0392": 0.003375,
+  "s0447": 0.003375,
+  "s0495": 0.003375,
+  "s0556": 0.003375,
+  "s0662": 0.003375,
+  "s0723": 0.003375,
+  "s0797": 0.003375,
+  "s0847": 0.003375
+ },
+ "voxel_ml_method": "GT 与 W/U pred_final NIfTI 头 zooms 乘积 /1000（三者 shape/zooms 断言一致）；best 预测同网格，沿用同一换算",
+ "fp_final": {
+  "per_class": {
+   "spleen": {
+    "gt_absent_cells": 1,
+    "gt_absent_cases": [
+     "s0209"
+    ],
+    "w": {
+     "fp_cases": 1,
+     "fp_rate": 1.0,
+     "fp_voxels_total": 2566,
+     "fp_voxels_median_over_fp_cases": 2566.0,
+     "fp_voxels_max": 2566,
+     "fp_by_case_voxels": {
+      "s0209": 2566
+     },
+     "fp_ml_by_case": {
+      "s0209": 8.660250688254834
+     },
+     "fp_ml_total": 8.660250688254834,
+     "fp_ml_median": 8.660250688254834,
+     "fp_ml_max": 8.660250688254834
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "kidney_right": {
+    "gt_absent_cells": 1,
+    "gt_absent_cases": [
+     "s0209"
+    ],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "kidney_left": {
+    "gt_absent_cells": 2,
+    "gt_absent_cases": [
+     "s0209",
+     "s0338"
+    ],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "gallbladder": {
+    "gt_absent_cells": 6,
+    "gt_absent_cases": [
+     "amos_0021",
+     "s0071",
+     "s0209",
+     "s0321",
+     "s0338",
+     "s0847"
+    ],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 1,
+     "fp_rate": 0.16666666666666666,
+     "fp_voxels_total": 14,
+     "fp_voxels_median_over_fp_cases": 14.0,
+     "fp_voxels_max": 14,
+     "fp_by_case_voxels": {
+      "amos_0021": 14
+     },
+     "fp_ml_by_case": {
+      "amos_0021": 0.05569648244144443
+     },
+     "fp_ml_total": 0.05569648244144443,
+     "fp_ml_median": 0.05569648244144443,
+     "fp_ml_max": 0.05569648244144443
+    }
+   },
+   "esophagus": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "liver": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "stomach": {
+    "gt_absent_cells": 1,
+    "gt_absent_cases": [
+     "amos_0010"
+    ],
+    "w": {
+     "fp_cases": 1,
+     "fp_rate": 1.0,
+     "fp_voxels_total": 18978,
+     "fp_voxels_median_over_fp_cases": 18978.0,
+     "fp_voxels_max": 18978,
+     "fp_by_case_voxels": {
+      "amos_0010": 18978
+     },
+     "fp_ml_by_case": {
+      "amos_0010": 61.950269274037474
+     },
+     "fp_ml_total": 61.950269274037474,
+     "fp_ml_median": 61.950269274037474,
+     "fp_ml_max": 61.950269274037474
+    },
+    "u": {
+     "fp_cases": 1,
+     "fp_rate": 1.0,
+     "fp_voxels_total": 15590,
+     "fp_voxels_median_over_fp_cases": 15590.0,
+     "fp_voxels_max": 15590,
+     "fp_by_case_voxels": {
+      "amos_0010": 15590
+     },
+     "fp_ml_by_case": {
+      "amos_0010": 50.89075234388472
+     },
+     "fp_ml_total": 50.89075234388472,
+     "fp_ml_median": 50.89075234388472,
+     "fp_ml_max": 50.89075234388472
+    }
+   },
+   "aorta": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "inferior_vena_cava": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "pancreas": {
+    "gt_absent_cells": 1,
+    "gt_absent_cases": [
+     "s0338"
+    ],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "adrenal_gland_right": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "adrenal_gland_left": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "duodenum": {
+    "gt_absent_cells": 2,
+    "gt_absent_cases": [
+     "s0338",
+     "s0847"
+    ],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "urinary_bladder": {
+    "gt_absent_cells": 6,
+    "gt_absent_cases": [
+     "amos_0009",
+     "s0071",
+     "s0338",
+     "s0392",
+     "s0556",
+     "s0847"
+    ],
+    "w": {
+     "fp_cases": 1,
+     "fp_rate": 0.16666666666666666,
+     "fp_voxels_total": 8111,
+     "fp_voxels_median_over_fp_cases": 8111.0,
+     "fp_voxels_max": 8111,
+     "fp_by_case_voxels": {
+      "s0556": 8111
+     },
+     "fp_ml_by_case": {
+      "s0556": 27.374624999999998
+     },
+     "fp_ml_total": 27.374624999999998,
+     "fp_ml_median": 27.374624999999998,
+     "fp_ml_max": 27.374624999999998
+    },
+    "u": {
+     "fp_cases": 1,
+     "fp_rate": 0.16666666666666666,
+     "fp_voxels_total": 20262,
+     "fp_voxels_median_over_fp_cases": 20262.0,
+     "fp_voxels_max": 20262,
+     "fp_by_case_voxels": {
+      "s0556": 20262
+     },
+     "fp_ml_by_case": {
+      "s0556": 68.38425
+     },
+     "fp_ml_total": 68.38425,
+     "fp_ml_median": 68.38425,
+     "fp_ml_max": 68.38425
+    }
+   },
+   "prostate": {
+    "gt_absent_cells": 12,
+    "gt_absent_cases": [
+     "amos_0009",
+     "s0071",
+     "s0209",
+     "s0321",
+     "s0338",
+     "s0392",
+     "s0447",
+     "s0495",
+     "s0556",
+     "s0723",
+     "s0797",
+     "s0847"
+    ],
+    "w": {
+     "fp_cases": 3,
+     "fp_rate": 0.25,
+     "fp_voxels_total": 6439,
+     "fp_voxels_median_over_fp_cases": 2024.0,
+     "fp_voxels_max": 3651,
+     "fp_by_case_voxels": {
+      "s0321": 764,
+      "s0495": 3651,
+      "s0797": 2024
+     },
+     "fp_ml_by_case": {
+      "s0321": 2.5785,
+      "s0495": 12.322125,
+      "s0797": 6.8309999999999995
+     },
+     "fp_ml_total": 21.731625,
+     "fp_ml_median": 6.8309999999999995,
+     "fp_ml_max": 12.322125
+    },
+    "u": {
+     "fp_cases": 1,
+     "fp_rate": 0.08333333333333333,
+     "fp_voxels_total": 2410,
+     "fp_voxels_median_over_fp_cases": 2410.0,
+     "fp_voxels_max": 2410,
+     "fp_by_case_voxels": {
+      "s0495": 2410
+     },
+     "fp_ml_by_case": {
+      "s0495": 8.13375
+     },
+     "fp_ml_total": 8.13375,
+     "fp_ml_median": 8.13375,
+     "fp_ml_max": 8.13375
+    }
+   }
+  },
+  "totals": {
+   "w": {
+    "fp_cells": 6,
+    "fp_voxels_total": 36094
+   },
+   "u": {
+    "fp_cells": 4,
+    "fp_voxels_total": 38276
+   },
+   "gt_absent_cells": 32
+  }
+ },
+ "fp_best": {
+  "per_class": {
+   "spleen": {
+    "gt_absent_cells": 1,
+    "gt_absent_cases": [
+     "s0209"
+    ],
+    "w": {
+     "fp_cases": 1,
+     "fp_rate": 1.0,
+     "fp_voxels_total": 2446,
+     "fp_voxels_median_over_fp_cases": 2446.0,
+     "fp_voxels_max": 2446,
+     "fp_by_case_voxels": {
+      "s0209": 2446
+     },
+     "fp_ml_by_case": {
+      "s0209": 8.255250656068325
+     },
+     "fp_ml_total": 8.255250656068325,
+     "fp_ml_median": 8.255250656068325,
+     "fp_ml_max": 8.255250656068325
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "kidney_right": {
+    "gt_absent_cells": 1,
+    "gt_absent_cases": [
+     "s0209"
+    ],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "kidney_left": {
+    "gt_absent_cells": 2,
+    "gt_absent_cases": [
+     "s0209",
+     "s0338"
+    ],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "gallbladder": {
+    "gt_absent_cells": 6,
+    "gt_absent_cases": [
+     "amos_0021",
+     "s0071",
+     "s0209",
+     "s0321",
+     "s0338",
+     "s0847"
+    ],
+    "w": {
+     "fp_cases": 1,
+     "fp_rate": 0.16666666666666666,
+     "fp_voxels_total": 2,
+     "fp_voxels_median_over_fp_cases": 2.0,
+     "fp_voxels_max": 2,
+     "fp_by_case_voxels": {
+      "amos_0021": 2
+     },
+     "fp_ml_by_case": {
+      "amos_0021": 0.007956640348777775
+     },
+     "fp_ml_total": 0.007956640348777775,
+     "fp_ml_median": 0.007956640348777775,
+     "fp_ml_max": 0.007956640348777775
+    },
+    "u": {
+     "fp_cases": 1,
+     "fp_rate": 0.16666666666666666,
+     "fp_voxels_total": 15,
+     "fp_voxels_median_over_fp_cases": 15.0,
+     "fp_voxels_max": 15,
+     "fp_by_case_voxels": {
+      "amos_0021": 15
+     },
+     "fp_ml_by_case": {
+      "amos_0021": 0.059674802615833314
+     },
+     "fp_ml_total": 0.059674802615833314,
+     "fp_ml_median": 0.059674802615833314,
+     "fp_ml_max": 0.059674802615833314
+    }
+   },
+   "esophagus": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "liver": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "stomach": {
+    "gt_absent_cells": 1,
+    "gt_absent_cases": [
+     "amos_0010"
+    ],
+    "w": {
+     "fp_cases": 1,
+     "fp_rate": 1.0,
+     "fp_voxels_total": 17225,
+     "fp_voxels_median_over_fp_cases": 17225.0,
+     "fp_voxels_max": 17225,
+     "fp_by_case_voxels": {
+      "amos_0010": 17225
+     },
+     "fp_ml_by_case": {
+      "amos_0010": 56.227915915549346
+     },
+     "fp_ml_total": 56.227915915549346,
+     "fp_ml_median": 56.227915915549346,
+     "fp_ml_max": 56.227915915549346
+    },
+    "u": {
+     "fp_cases": 1,
+     "fp_rate": 1.0,
+     "fp_voxels_total": 17435,
+     "fp_voxels_median_over_fp_cases": 17435.0,
+     "fp_voxels_max": 17435,
+     "fp_by_case_voxels": {
+      "amos_0010": 17435
+     },
+     "fp_ml_by_case": {
+      "amos_0010": 56.91342316328609
+     },
+     "fp_ml_total": 56.91342316328609,
+     "fp_ml_median": 56.91342316328609,
+     "fp_ml_max": 56.91342316328609
+    }
+   },
+   "aorta": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "inferior_vena_cava": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "pancreas": {
+    "gt_absent_cells": 1,
+    "gt_absent_cases": [
+     "s0338"
+    ],
+    "w": {
+     "fp_cases": 1,
+     "fp_rate": 1.0,
+     "fp_voxels_total": 3,
+     "fp_voxels_median_over_fp_cases": 3.0,
+     "fp_voxels_max": 3,
+     "fp_by_case_voxels": {
+      "s0338": 3
+     },
+     "fp_ml_by_case": {
+      "s0338": 0.010125
+     },
+     "fp_ml_total": 0.010125,
+     "fp_ml_median": 0.010125,
+     "fp_ml_max": 0.010125
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "adrenal_gland_right": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "adrenal_gland_left": {
+    "gt_absent_cells": 0,
+    "gt_absent_cases": [],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": null,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "duodenum": {
+    "gt_absent_cells": 2,
+    "gt_absent_cases": [
+     "s0338",
+     "s0847"
+    ],
+    "w": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    },
+    "u": {
+     "fp_cases": 0,
+     "fp_rate": 0.0,
+     "fp_voxels_total": 0,
+     "fp_voxels_median_over_fp_cases": null,
+     "fp_voxels_max": null,
+     "fp_by_case_voxels": {},
+     "fp_ml_by_case": {},
+     "fp_ml_total": 0.0,
+     "fp_ml_median": null,
+     "fp_ml_max": null
+    }
+   },
+   "urinary_bladder": {
+    "gt_absent_cells": 6,
+    "gt_absent_cases": [
+     "amos_0009",
+     "s0071",
+     "s0338",
+     "s0392",
+     "s0556",
+     "s0847"
+    ],
+    "w": {
+     "fp_cases": 1,
+     "fp_rate": 0.16666666666666666,
+     "fp_voxels_total": 8806,
+     "fp_voxels_median_over_fp_cases": 8806.0,
+     "fp_voxels_max": 8806,
+     "fp_by_case_voxels": {
+      "s0556": 8806
+     },
+     "fp_ml_by_case": {
+      "s0556": 29.72025
+     },
+     "fp_ml_total": 29.72025,
+     "fp_ml_median": 29.72025,
+     "fp_ml_max": 29.72025
+    },
+    "u": {
+     "fp_cases": 1,
+     "fp_rate": 0.16666666666666666,
+     "fp_voxels_total": 19262,
+     "fp_voxels_median_over_fp_cases": 19262.0,
+     "fp_voxels_max": 19262,
+     "fp_by_case_voxels": {
+      "s0556": 19262
+     },
+     "fp_ml_by_case": {
+      "s0556": 65.00925
+     },
+     "fp_ml_total": 65.00925,
+     "fp_ml_median": 65.00925,
+     "fp_ml_max": 65.00925
+    }
+   },
+   "prostate": {
+    "gt_absent_cells": 12,
+    "gt_absent_cases": [
+     "amos_0009",
+     "s0071",
+     "s0209",
+     "s0321",
+     "s0338",
+     "s0392",
+     "s0447",
+     "s0495",
+     "s0556",
+     "s0723",
+     "s0797",
+     "s0847"
+    ],
+    "w": {
+     "fp_cases": 3,
+     "fp_rate": 0.25,
+     "fp_voxels_total": 5323,
+     "fp_voxels_median_over_fp_cases": 1451.0,
+     "fp_voxels_max": 3475,
+     "fp_by_case_voxels": {
+      "s0321": 397,
+      "s0495": 3475,
+      "s0797": 1451
+     },
+     "fp_ml_by_case": {
+      "s0321": 1.339875,
+      "s0495": 11.728125,
+      "s0797": 4.897125
+     },
+     "fp_ml_total": 17.965125,
+     "fp_ml_median": 4.897125,
+     "fp_ml_max": 11.728125
+    },
+    "u": {
+     "fp_cases": 1,
+     "fp_rate": 0.08333333333333333,
+     "fp_voxels_total": 2549,
+     "fp_voxels_median_over_fp_cases": 2549.0,
+     "fp_voxels_max": 2549,
+     "fp_by_case_voxels": {
+      "s0495": 2549
+     },
+     "fp_ml_by_case": {
+      "s0495": 8.602875
+     },
+     "fp_ml_total": 8.602875,
+     "fp_ml_median": 8.602875,
+     "fp_ml_max": 8.602875
+    }
+   }
+  },
+  "totals": {
+   "w": {
+    "fp_cells": 8,
+    "fp_voxels_total": 33805
+   },
+   "u": {
+    "fp_cells": 4,
+    "fp_voxels_total": 39261
+   },
+   "gt_absent_cells": 32
+  }
+ }
+}

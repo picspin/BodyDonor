@@ -25,3 +25,8 @@
 !e1c_gate_eval_summary.json
 !e1c_gate_eval_per_cell_best.json
 !e1c_gate_eval_summary_best.json
+# e1c 统计复核 + 扩评估集盘点（只读；协调方独立复算依据）
+!e1c_stats_recheck.py
+!e1c_stats_recheck.json
+!e1c_expand_inventory.py
+!e1c_expand_inventory.json
