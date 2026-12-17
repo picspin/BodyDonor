@@ -153,7 +153,7 @@ def test_cmd_train_refuses_on_frozen_mismatch(monkeypatch) -> None:
     seen: dict = {}
     _patch_launch(m, monkeypatch, seen)
     monkeypatch.setattr(m, "frozen_mismatches", lambda a, p=None: ["seed: 期望 12345 实际 7"])
-    monkeypatch.setattr(m, "prelaunch_failures", lambda arm=None: [])
+    monkeypatch.setattr(m, "prelaunch_failures", lambda arm=None, p=None, r=False: [])
     with pytest.raises(SystemExit, match="seed: 期望 12345 实际 7"):
         m.cmd_train(_args("w", seed=7))
     assert "lock" not in seen and "cmd" not in seen
@@ -164,7 +164,9 @@ def test_cmd_train_refuses_when_prelaunch_fails(monkeypatch) -> None:
     seen: dict = {}
     _patch_launch(m, monkeypatch, seen)
     monkeypatch.setattr(m, "frozen_mismatches", lambda a, p=None: [])
-    monkeypatch.setattr(m, "prelaunch_failures", lambda arm=None: ["db.prod_only_s0_no_exp"])
+    monkeypatch.setattr(
+        m, "prelaunch_failures", lambda arm=None, p=None, r=False: ["db.prod_only_s0_no_exp"]
+    )
     with pytest.raises(SystemExit, match="prelaunch.*db.prod_only_s0_no_exp"):
         m.cmd_train(_args("w"))
     assert "lock" not in seen and "cmd" not in seen
@@ -174,7 +176,9 @@ def test_prelaunch_failures_reads_check_results(monkeypatch) -> None:
     m = _stage2b()
     pl = m._prelaunch_module()
     monkeypatch.setattr(
-        pl, "checks", lambda c, arm=None: [("a", True, ""), (f"b{arm or ''}", False, "x")]
+        pl,
+        "checks",
+        lambda c, arm=None, resume=False: [("a", True, ""), (f"b{arm or ''}", False, "x")],
     )
     monkeypatch.setattr(m, "_prelaunch_module", lambda: pl)
     assert m.prelaunch_failures() == ["b"]
@@ -188,7 +192,9 @@ def test_cmd_train_passes_and_marks_env(monkeypatch) -> None:
     seen: dict = {}
     _patch_launch(m, monkeypatch, seen)
     monkeypatch.setattr(m, "frozen_mismatches", lambda a, p=None: [])
-    monkeypatch.setattr(m, "prelaunch_failures", lambda arm=None: seen.update(pl_arm=arm) or [])
+    monkeypatch.setattr(
+        m, "prelaunch_failures", lambda arm=None, p=None, r=False: seen.update(pl_arm=arm) or []
+    )
     assert m.cmd_train(_args("w")) == 0
     assert seen["pl_arm"] == "w"  # cmd_train 把 --arm 透传给 prelaunch
     assert seen["env"]["BD_E1C_FROZEN_CHECKED"] == E1C_FROZEN_CONFIG_SHA256

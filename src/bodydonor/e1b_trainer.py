@@ -35,6 +35,14 @@ E1C_W_MANIFEST_SHA256 = "98ff4d5c46a5a38b549593039cac8adbbfec6ae7760342319c03a00
 # 改配置即破冻结，入口拒绝启动）。
 E1C_FROZEN_CONFIG_SHA256 = "0ae1c71109bda98f266c27e79abd9f963f2e747f56213a38542a86571ce36315"
 
+# e1c 种子对验证（2026-12-17 预注册）：冻结原件 + 两份种子变体（seed 12346/12347，除种子与
+# 输出路径外与原件一致）。训练入口 --config 所选文件 sha 须 ∈ 本集合；改任一文件即破冻结。
+E1C_CONFIG_SHA256_ALLOWLIST = frozenset({
+    E1C_FROZEN_CONFIG_SHA256,
+    "d03d1146dc7f24c054ed6e7f8c67918ccf59ef1007a52f3cc8ac2d3f8536f007",  # e1c_seedpair_12346.yaml
+    "eab21b9768cc929a03fa9a0cb77ec7535ed8eb93ddb9bc5b3fe245c8f2d9ae16",  # e1c_seedpair_12347.yaml
+})
+
 
 def file_sha256(path: Path) -> str:
     """文件 sha256（64 hex）。"""
@@ -223,15 +231,16 @@ def seed_everything(seed: int) -> None:
 def require_frozen_launch(num_epochs: int, env: Any) -> None:
     """e1c U1 trainer 侧：全预算（≥1000 epoch）BD trainer 必须经
     run_nnunet_stage2b train（冻结配置 + prelaunch 核对通过后设
-    BD_E1C_FROZEN_CHECKED=冻结配置 sha）启动；直跑 nnUNetv2_train 即拒绝。
-    5 epoch 冒烟变体不受限。"""
+    BD_E1C_FROZEN_CHECKED=所选配置 sha，须 ∈ E1C_CONFIG_SHA256_ALLOWLIST）启动；
+    直跑 nnUNetv2_train 即拒绝。5 epoch 冒烟变体不受限。"""
     if num_epochs < 1000:
         return
     got = env.get("BD_E1C_FROZEN_CHECKED", "")
-    if got != E1C_FROZEN_CONFIG_SHA256:
+    if got not in E1C_CONFIG_SHA256_ALLOWLIST:
         raise RuntimeError(
-            f"BD_E1C_FROZEN_CHECKED 期望 {E1C_FROZEN_CONFIG_SHA256[:16]}… "
-            f"实际 {got[:16] or '(未设)'}"
+            "BD_E1C_FROZEN_CHECKED 期望 ∈ 冻结配置 allowlist（"
+            + ", ".join(sorted(s[:16] + "…" for s in E1C_CONFIG_SHA256_ALLOWLIST))
+            + f"）实际 {got[:16] or '(未设)'}"
             "：e1c 全训须经 scripts/run_nnunet_stage2b.py train 启动（冻结配置 + "
             "e1c_prelaunch_check 核对），拒绝绕过"
         )
@@ -300,6 +309,7 @@ def write_run_manifest(
 __all__ = [
     "BD_MANIFEST_VERSION",
     "BD_WEIGHTED_LOSS_CLS_NAME",
+    "E1C_CONFIG_SHA256_ALLOWLIST",
     "E1C_FROZEN_CONFIG_SHA256",
     "E1C_W_MANIFEST_SHA256",
     "check_arm_manifest",

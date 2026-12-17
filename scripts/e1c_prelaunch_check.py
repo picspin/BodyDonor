@@ -37,10 +37,13 @@ def _mod(name: str, path: Path):
     return m
 
 
-def checks(c: dict, arm: str | None = None) -> list[tuple[str, bool, str]]:
+def checks(c: dict, arm: str | None = None, resume: bool = False) -> list[tuple[str, bool, str]]:
     # arm=None：两臂启动前独立预检（两臂都须空）；arm="w"/"u"：顺序执行时只校验将启动的臂
+    # resume=True（须给 arm）：续跑该臂——仅该臂空目录检查改为"已有 checkpoint"，其余照跑
     if arm not in (None, "w", "u"):
         raise ValueError(f"arm 须为 None/'w'/'u'，实际 {arm!r}")
+    if resume and arm is None:
+        raise ValueError("resume 须指定续跑臂 arm")
     from bodydonor.e1b_trainer import (
         E1C_W_MANIFEST_SHA256,
         check_arm_manifest,
@@ -157,6 +160,11 @@ def checks(c: dict, arm: str | None = None) -> list[tuple[str, bool, str]]:
     )
 
     def new_dirs_empty():
+        if resume:
+            # 续跑臂目录本就非空；改查 checkpoint 在场（否则 nnunetv2 --c 会静默从头训）
+            d = Path(c["arms"][arm]["output_dir"]).expanduser() / "fold_0"
+            ck = [n for n in ("checkpoint_latest.pth", "checkpoint_final.pth") if (d / n).is_file()]
+            return bool(ck), f"arm={arm} 续跑：跳过空目录检查，checkpoint={ck}"
         st = {
             a: (
                 Path(c["arms"][a]["output_dir"]).expanduser().is_dir()
@@ -286,8 +294,17 @@ def main() -> int:
     ap.add_argument("--json", type=Path, default=None)
     ap.add_argument("--arm", choices=("w", "u"), default=None,
                     help="只校验将启动臂的新目录为空（顺序执行）；不传=两臂都校验")
+    ap.add_argument("--config", type=Path, default=CFG,
+                    help="冻结配置（默认 config/e1c_frozen_config.yaml；种子对变体同口径）")
+    ap.add_argument("--resume", action="store_true",
+                    help="续跑 --arm 臂：仅该臂空目录检查改为 checkpoint 在场检查（须给 --arm）")
     args = ap.parse_args()
-    res = checks(yaml.safe_load(CFG.read_text(encoding="utf-8")), arm=args.arm)
+    if args.resume and not args.arm:
+        ap.error("--resume 须同时给 --arm")
+    if args.resume:
+        print(f"[prelaunch] 续跑声明：臂 {args.arm} 跳过空目录检查，其余检查照跑")
+    res = checks(yaml.safe_load(args.config.read_text(encoding="utf-8")), arm=args.arm,
+                 resume=args.resume)
     for name, ok, ev in res:
         print(f"{'PASS' if ok else 'FAIL'}  {name}  {ev}")
     n_fail = sum(not ok for _, ok, _ in res)

@@ -102,18 +102,22 @@ def _mismatch(item: str, want, got) -> str:
 def frozen_mismatches(args: argparse.Namespace, cfg_path: Path = FROZEN_CFG) -> list[str]:
     """e1c U1：train 参数 + 真实输入文件 vs 冻结配置，返回不一致项（空 = 一致）。
 
-    核对：配置文件 sha pin、种子、初始化、预算、train/calib/gate 的 n+case_ids_hash
+    核对：配置文件 sha ∈ E1C_CONFIG_SHA256_ALLOWLIST（冻结原件 + 种子对变体）、种子、
+    初始化、预算、train/calib/gate 的 n+case_ids_hash
     （从真实文件重算）、本臂 manifest 文件/内容哈希、results-root 推导的输出目录。
     """
     import yaml
 
-    from bodydonor.e1b_trainer import E1C_FROZEN_CONFIG_SHA256, manifest_content_sha256
+    from bodydonor.e1b_trainer import E1C_CONFIG_SHA256_ALLOWLIST, manifest_content_sha256
     from bodydonor.holdout import case_ids_hash, load_holdout
 
     bad: list[str] = []
-    cfg_sha = hashlib.sha256(Path(cfg_path).read_bytes()).hexdigest()
-    if cfg_sha != E1C_FROZEN_CONFIG_SHA256:
-        bad.append(_mismatch("frozen_config_sha256", E1C_FROZEN_CONFIG_SHA256, cfg_sha))
+    cfg_sha = _cfg_sha(cfg_path)
+    if cfg_sha not in E1C_CONFIG_SHA256_ALLOWLIST:
+        bad.append(_mismatch("frozen_config_sha256",
+                             "∈ {" + ", ".join(sorted(s[:16] + "…"
+                                                      for s in E1C_CONFIG_SHA256_ALLOWLIST)) + "}",
+                             cfg_sha))
     c = yaml.safe_load(Path(cfg_path).read_text(encoding="utf-8"))
 
     if args.seed != c["initialization"]["seed"]:
@@ -166,10 +170,9 @@ def frozen_mismatches(args: argparse.Namespace, cfg_path: Path = FROZEN_CFG) -> 
     return bad
 
 
-def _frozen_sha() -> str:
-    from bodydonor.e1b_trainer import E1C_FROZEN_CONFIG_SHA256
-
-    return E1C_FROZEN_CONFIG_SHA256
+def _cfg_sha(cfg_path: Path = FROZEN_CFG) -> str:
+    """所选冻结配置文件的实际 sha256（train 时已由 frozen_mismatches 核对 ∈ allowlist）。"""
+    return hashlib.sha256(Path(cfg_path).read_bytes()).hexdigest()
 
 
 def _prelaunch_module():
@@ -183,12 +186,15 @@ def _prelaunch_module():
     return m
 
 
-def prelaunch_failures(arm: str | None = None) -> list[str]:
-    """e1c U1：跑 scripts/e1c_prelaunch_check.checks（与其 main 同一份检查），返回 FAIL 项名。"""
+def prelaunch_failures(arm: str | None = None, cfg_path: Path = FROZEN_CFG,
+                       resume: bool = False) -> list[str]:
+    """e1c U1：跑 scripts/e1c_prelaunch_check.checks（与其 main 同一份检查），返回 FAIL 项名。
+    cfg_path=所选冻结配置；resume=续跑 arm 臂（仅该臂空目录检查改为"已有 checkpoint"）。"""
     import yaml
 
     m = _prelaunch_module()
-    res = m.checks(yaml.safe_load(m.CFG.read_text(encoding="utf-8")), arm=arm)
+    res = m.checks(yaml.safe_load(Path(cfg_path).read_text(encoding="utf-8")), arm=arm,
+                   resume=resume)
     for name, ok, ev in res:
         print(f"[prelaunch] {'PASS' if ok else 'FAIL'}  {name}  {ev}", flush=True)
     return [name for name, ok, _ in res if not ok]
@@ -425,11 +431,17 @@ def cmd_train(args: argparse.Namespace) -> int:
             "1000 epochs（短训用 short-train 子命令的 nnUNetTrainer_5epochs）"
         )
     # e1c U1：冻结配置核对 + prelaunch check，任一不过拒绝启动（抢锁前）
-    bad = frozen_mismatches(args)
+    cfg_path = getattr(args, "config", FROZEN_CFG)
+    resume = getattr(args, "resume", False)
+    print(f"[stage2b] 冻结配置：{cfg_path} sha256={_cfg_sha(cfg_path)}", flush=True)
+    if resume:
+        print(f"[stage2b] 续跑声明：--continue，臂 {args.arm} 从输出目录已有 checkpoint 续训"
+              "（nnunetv2 --c）；该臂空目录检查改为 checkpoint 在场检查，其余检查照跑", flush=True)
+    bad = frozen_mismatches(args, cfg_path)
     if bad:
         raise SystemExit("[stage2b] e1c 冻结配置核对不通过，拒绝启动：\n  - "
                          + "\n  - ".join(bad))
-    failed = prelaunch_failures(args.arm)
+    failed = prelaunch_failures(args.arm, cfg_path, resume)
     if failed:
         raise SystemExit(f"[stage2b] e1c prelaunch check 未通过（FAIL: {', '.join(failed)}），"
                          "拒绝启动")
@@ -442,8 +454,10 @@ def cmd_train(args: argparse.Namespace) -> int:
         # --weight-manifest：-tr <臂 trainer> + 环境变量传 manifest 路径
         trainer_name = arm_trainer(args.arm, "train")
         env_extra = _weighted_env(args.weight_manifest, args.arm, args.seed)
-    env_extra["BD_E1C_FROZEN_CHECKED"] = _frozen_sha()
+    env_extra["BD_E1C_FROZEN_CHECKED"] = _cfg_sha(cfg_path)
     cmd += ["-tr", trainer_name]
+    if resume:
+        cmd += ["--c"]
     env_extra["nnUNet_results"] = str(args.results_root)
     # 专用通道：trainer 侧断言输出在此根下（防 nnUNet_results 被导入副作用改写）
     env_extra["BD_E1C_EXPECTED_RESULTS_ROOT"] = str(args.results_root)
@@ -456,6 +470,9 @@ def cmd_train(args: argparse.Namespace) -> int:
         rec_out = _arm_record(rec, args.weight_manifest, args.arm, trainer_name, args.seed,
                               args.results_root)
         name = f"stage2b-train-{args.arm}.json"
+    if args.seed is not None and args.seed != 12345:
+        # 种子对：原种子文件名不变，其余种子加后缀防四臂互相覆盖
+        name = name.replace(".json", f"-seed{args.seed}.json")
     write_measure(name, rec_out)
     return 0 if rec["exit_code"] == 0 else 1
 
@@ -490,6 +507,11 @@ def main() -> int:
     sub.add_parser("short-train", help="nnUNetTrainer_5epochs 端到端验证")
     p_train = sub.add_parser("train", help="正式训练（-tr nnUNetTrainer，标准 1000 epochs）")
     p_train.add_argument("--epochs", type=int, default=1000)
+    p_train.add_argument("--config", type=Path, default=FROZEN_CFG,
+                         help="冻结配置（默认 config/e1c_frozen_config.yaml；种子对用 "
+                              "config/e1c_seedpair_<seed>.yaml，sha 须 ∈ allowlist）")
+    p_train.add_argument("--continue", dest="resume", action="store_true",
+                         help="续跑：透传 nnunetv2 --c，从该臂输出目录 checkpoint 续训")
     for p in (sub._name_parser_map["short-train"], p_train):
         p.add_argument(
             "--weight-manifest", type=Path, default=None,

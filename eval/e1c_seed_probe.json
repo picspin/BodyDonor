@@ -1,0 +1,40 @@
+{
+ "trainer": "nnUNetTrainer_BDWeighted5epochs",
+ "manifest": "/home/gogvf/work/BodyDonor-e1c-fulltrain-fix/eval/e1b_weight_manifest_v2.json",
+ "runs": [
+  {
+   "seed": 12346,
+   "sha256": "4976635791ecb809c24f1121b3516fb0f0de36b1fc4d1b24d339f300fc96b441",
+   "n_tensors": 292,
+   "trainer": "nnUNetTrainer_BDWeighted5epochs",
+   "pid": 1669158,
+   "time": "2026-12-17 16:10:19 +0800"
+  },
+  {
+   "seed": 12346,
+   "sha256": "4976635791ecb809c24f1121b3516fb0f0de36b1fc4d1b24d339f300fc96b441",
+   "n_tensors": 292,
+   "trainer": "nnUNetTrainer_BDWeighted5epochs",
+   "pid": 1669199,
+   "time": "2026-12-17 16:10:29 +0800"
+  },
+  {
+   "seed": 12347,
+   "sha256": "8105f3ffac326680f09514db300ba39611553e6e10e818cfd71fa53cdd7bfc95",
+   "n_tensors": 292,
+   "trainer": "nnUNetTrainer_BDWeighted5epochs",
+   "pid": 1669238,
+   "time": "2026-12-17 16:10:38 +0800"
+  },
+  {
+   "seed": 12345,
+   "sha256": "0d6c1965051859a783b08f0024409eb18975a0e0ee2cb6a7e8f8b593bd45170f",
+   "n_tensors": 292,
+   "trainer": "nnUNetTrainer_BDWeighted5epochs",
+   "pid": 1669272,
+   "time": "2026-12-17 16:10:47 +0800"
+  }
+ ],
+ "same_seed_identical": true,
+ "distinct_seeds_distinct": true
+}
