@@ -252,8 +252,17 @@ def cmd_predict(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------- score
-def score_arm(arm: str, ids: list[str], labels: dict[int, str]) -> dict:
-    """e1c_gate_eval.score_arm 同代码链，路径换为扩集目录（AMOS 编码，无 orthofix）。"""
+def score_arm(
+    arm: str,
+    ids: list[str],
+    labels: dict[int, str],
+    pdir: Path | None = None,
+    split_root: Path | None = None,
+) -> dict:
+    """e1c_gate_eval.score_arm 同代码链，路径换为扩集目录（AMOS 编码，无 orthofix）。
+    pdir/split_root 缺省 = 本模块隔离目录；种子对评估传各自隔离目录。"""
+    pdir = pdir or pred_dir(arm)
+    split_root = split_root or EX_ROOT / "split" / arm
     import nibabel as nib
     from eval.e1c_gate_eval import gt_present_rule
     from eval.evaluate_holdout import AMOS_LABEL_MAP, dice_one_case
@@ -269,8 +278,8 @@ def score_arm(arm: str, ids: list[str], labels: dict[int, str]) -> dict:
     zero: dict[str, int] = {}
     cells, voxel_ml = [], {}
     for c in ids:
-        pp = pred_dir(arm) / f"{c}.nii.gz"
-        sdir = split_pred(pp, image_path(c), c, labels, out_dir=EX_ROOT / "split" / arm / c)
+        pp = pdir / f"{c}.nii.gz"
+        sdir = split_pred(pp, image_path(c), c, labels, out_dir=split_root / c)
         gt_img, pr_img = nib.load(str(label_path(c))), nib.load(str(pp))
         assert gt_img.shape == pr_img.shape, c
         zg = np.asarray(gt_img.header.get_zooms()[:3], dtype=float)

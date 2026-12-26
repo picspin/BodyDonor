@@ -243,13 +243,22 @@ def stats(xs: list[float]) -> dict:
 
 
 # ---------------------------------------------------------------- score
-def score_arm(arm: str, ckpt: str, entries, labels: dict[int, str]) -> dict:
+def score_arm(
+    arm: str,
+    ckpt: str,
+    entries,
+    labels: dict[int, str],
+    pred_dir: Path | None = None,
+    split_root: Path | None = None,
+) -> dict:
+    """pred_dir/split_root 缺省 = 本模块隔离目录；种子对评估传各自隔离目录。"""
     import nibabel as nib
 
     std_values = _standard_values()
     amos_name_to_value = {name: val for val, name in AMOS_LABEL_MAP.items()}
     student_classes = set(labels.values())
-    pred_dir = arm_dir(arm, "pred", ckpt)
+    pred_dir = pred_dir or arm_dir(arm, "pred", ckpt)
+    split_root = split_root or arm_dir(arm, "split", ckpt)
 
     dice_sum_by_class: dict[str, float] = {}
     case_count_by_class: dict[str, int] = {}
@@ -263,9 +272,7 @@ def score_arm(arm: str, ckpt: str, entries, labels: dict[int, str]) -> dict:
         p = _paths_for(case_id)
         image_path, gt_path = p["image"], p["gt"]
         pred_path = pred_dir / f"{case_id}.nii.gz"
-        split_dir = split_pred(
-            pred_path, image_path, case_id, labels, out_dir=arm_dir(arm, "split", ckpt) / case_id
-        )
+        split_dir = split_pred(pred_path, image_path, case_id, labels, out_dir=split_root / case_id)
         gt_arr = np.asarray(nib.load(str(gt_path)).dataobj)
         if case_id.startswith("amos_"):
             name_to_value = amos_name_to_value

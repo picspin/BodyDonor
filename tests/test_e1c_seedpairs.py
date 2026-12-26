@@ -248,3 +248,13 @@ def test_resume_scoped_to_arm(tmp_path, arm, resume, w_ckpt, expect) -> None:
 def test_resume_requires_arm() -> None:
     with pytest.raises(ValueError, match="resume"):
         _pl().checks(yaml.safe_load(FROZEN.read_text(encoding="utf-8")), arm=None, resume=True)
+
+
+def test_seedpairs_eval_judge_s4():
+    """预注册 §4 三档机械判读边界。"""
+    from eval.e1c_seedpairs_eval import judge_s4
+
+    assert judge_s4([0.0016, 0.001, -0.0005]) == "support"
+    assert judge_s4([0.0016, 0.0005, -0.0011]) == "not_support"  # 损害种子
+    assert judge_s4([0.001, -0.0006, -0.0006]) == "not_support"  # 均值 ≤ 0
+    assert judge_s4([0.003, -0.0005, -0.0005]) == "insufficient"  # 均值 >0 但仅 1/3 正
