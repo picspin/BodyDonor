@@ -30,3 +30,5 @@
 !e1c_stats_recheck.json
 !e1c_expand_inventory.py
 !e1c_expand_inventory.json
+# M7 §4#1：12 个倾斜 series 隔离记录（D10；排除标记与残差实测依据）
+!oblique_series_quarantine.json
