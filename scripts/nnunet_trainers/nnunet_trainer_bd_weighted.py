@@ -222,6 +222,33 @@ class nnUNetTrainer_BDWeighted(nnUNetTrainer):  # noqa: N801 — nnU-Net trainer
 
     # -- step 接线 ----------------------------------------------------------
 
+    def _base_loss(self) -> nn.Module:
+        return (
+            self.loss.loss
+            if isinstance(self.loss, BDWeightedDeepSupervisionWrapper)
+            else self.loss
+        )
+
+    def validation_step(self, batch: dict) -> dict:
+        """验证损失统一按**未加权**（全 1 权重）计算。
+
+        语义选择：validation loss = 原生 DC_and_CE（全 1 权重的加权 loss 与其
+        等价，e1b 验收 1 已证），理由：验证 batch 的 case 权重不参与 val_loss，
+        W/U 两臂 val_loss 同义可比，且与 nnU-Net 原生 val_loss 口径一致。
+        先前继承的 validation_step 直接调 self.loss，而 W 只在 train_step 更新
+        ——验证损失会串用上一个训练 batch 的权重。本实现显式置全 1 并在返回后
+        恢复，训练权重不受影响。注意：e1c 既有训练日志的 val_loss 是旧口径
+        （上一个训练 batch 的权重），不可与新日志直接对比。
+        """
+        loss_fn = self._base_loss()
+        saved = loss_fn.W
+        n = batch["data"].shape[0]
+        loss_fn.W = torch.ones(n, saved.shape[1], device=saved.device)
+        try:
+            return super().validation_step(batch)
+        finally:
+            loss_fn.W = saved
+
     def train_step(self, batch: dict) -> dict:
         """权重按 batch['keys']（case_id）查 manifest 生成 [B, C] 张量。
 

@@ -424,6 +424,82 @@ class TestDeepSupervisionConsumption:
 
 
 # ---------------------------------------------------------------------------
+# 验证损失不串用上一训练 batch 权重（P2）
+# ---------------------------------------------------------------------------
+
+
+class TestValidationLossNotLeakingTrainWeights:
+    """训练 batch 与验证 batch 交替时，验证损失不串用上一训练 batch 的权重。
+
+    复现：权重只在 train_step 更新；继承的 validation_step 直接调同一个
+    loss → 验证损失用了上一训练 batch 的 W。修复后验证损失 = 全 1 权重口径。
+    """
+
+    def _trainer(self, plans_and_ds):
+        import sys as _sys
+
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        if str(scripts) not in _sys.path:
+            _sys.path.insert(0, str(scripts))
+        from nnunet_trainers.nnunet_trainer_bd_weighted import nnUNetTrainer_BDWeighted
+
+        plans, ds_json = plans_and_ds
+        plans["continue_training"] = False
+        return nnUNetTrainer_BDWeighted(plans, "3d_lowres", 0, ds_json, torch.device("cpu"))
+
+    def test_validation_loss_uses_unit_weights(self, plans_and_ds) -> None:
+        from bodydonor.e1b_trainer import weights_for_batch
+
+        tr = self._trainer(plans_and_ds)
+        tr._bd_manifest = _identity_manifest(Path("/tmp"), ["amos_0024", "amos_0025"])
+        tr.loss = tr._build_weighted_loss(tr._bd_manifest)
+        tr.network = None
+        outputs, targets = _make_batch(tr, seed=31)
+        # 训练 batch：非全 1 权重（liver 0.3 / 0.9）
+        W = weights_for_batch(["amos_0024", "amos_0025"], tr._bd_manifest)
+        loss_fn = tr._base_loss()
+        loss_fn.W = W
+        train_loss = tr.loss(outputs, targets)
+        # 验证 batch：同一组 logits/target，但键为训练集之外的（权重全 1 与
+        # 非全 1 的 case 权重差异必须不影响验证损失）
+        # network 置为恒等返回预生成 logits（不真跑网络）；深监督 target 用 list
+        tr.network = lambda _data: outputs  # noqa: ARG005
+        val_out = tr.validation_step(
+            {"data": outputs[0], "target": list(targets), "keys": ["case_a", "case_b"]}
+        )
+        # 期望值：显式全 1 权重下的损失
+        loss_fn.W = torch.ones_like(W)
+        unit_loss = tr.loss(outputs, targets)
+        loss_fn.W = W
+        assert val_out["loss"] == pytest.approx(unit_loss.item(), abs=1e-6), (
+            "验证损失必须用全 1 权重（不得串用训练 batch 权重）"
+        )
+        # 训练权重未被验证步骤破坏
+        assert torch.equal(loss_fn.W, W)
+        # 判别力：若串用训练权重（旧行为），验证损失会等于 train_loss
+        assert train_loss.item() != pytest.approx(unit_loss.item(), abs=1e-6)
+
+    def test_validation_then_train_keeps_train_weighted(self, plans_and_ds) -> None:
+        """交替顺序：train → validation → train，两次训练损失同用各自 W。"""
+        from bodydonor.e1b_trainer import weights_for_batch
+
+        tr = self._trainer(plans_and_ds)
+        tr._bd_manifest = _identity_manifest(Path("/tmp"), ["amos_0024", "amos_0025"])
+        tr.loss = tr._build_weighted_loss(tr._bd_manifest)
+        outputs, targets = _make_batch(tr, seed=32)
+        tr.network = lambda _data: outputs  # noqa: ARG005
+        tr.validation_step(
+            {"data": outputs[0], "target": list(targets), "keys": ["a", "b"]}
+        )
+        loss_fn = tr._base_loss()
+        W = weights_for_batch(["amos_0024", "amos_0025"], tr._bd_manifest)
+        loss_fn.W = W
+        tr.loss(outputs, targets)
+        # 验证步骤之后训练侧仍可用非全 1 权重（不被全 1 覆盖）
+        assert torch.equal(loss_fn.W, W)
+
+
+# ---------------------------------------------------------------------------
 # trainer 入口拦截：缺 manifest / 哈希不符 / case 缺失
 # ---------------------------------------------------------------------------
 
