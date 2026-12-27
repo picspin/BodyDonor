@@ -131,23 +131,45 @@ def test_frozen_config_output_dirs_follow_results_root() -> None:
 
 
 def test_inventory_records_legacy_dirs() -> None:
+    """盘点归档（历史快照，不删）指向各臂 legacy 目录：按 home 相对路径比较。
+
+    归档 JSON 里是生成时的绝对路径（含作者机器 home）；直接与 expanduser 后
+    的字符串比较会把作者 home 当断言，CI runner 的 home 不同即失败。比较
+    home 之后的相对段，快照证据原样保留。
+    """
     inv = json.loads((ROOT / "eval/w_training_log_inventory.json").read_text(encoding="utf-8"))
     c = yaml.safe_load((ROOT / "config/e1c_frozen_config.yaml").read_text(encoding="utf-8"))
+    home = Path.home()
     for arm in ("w", "u"):
-        assert inv["dirs"][arm]["dir"] == str(
-            Path(c["arms"][arm]["legacy_output_dir"]).expanduser()
-        )
-    assert inv["dirs"]["w"]["has_checkpoint"] is False
+        rel = Path(c["arms"][arm]["legacy_output_dir"]).expanduser().relative_to(home)
+        archived = Path(inv["dirs"][arm]["dir"])
+        assert archived.parts[-len(rel.parts) :] == rel.parts, (arm, archived, rel)
+    assert inv["dirs"]["w"].get("has_checkpoint") is False
     assert inv["dirs"]["w"]["n_training_logs"] == inv["dirs"]["w"]["n_files"] > 0
 
 
+def test_inventory_check_is_home_independent(tmp_path: Path) -> None:
+    """换 home（CI runner 场景）盘点核对仍成立：普通测试不得绑定作者 home。"""
+    import os
+    import subprocess
+
+    code = "import tests.test_e1c_results_root as t; t.test_inventory_records_legacy_dirs()"
+    env = dict(os.environ, HOME=str(tmp_path / "runner-home"))
+    proc = subprocess.run(
+        [sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
 @pytest.mark.local_artifacts
-def test_new_output_dirs_exist_and_empty() -> None:
-    # 依赖当前训练状态（顺序执行）：W 已完成→非空，U 待启动→空；U 完成后需再更新。
+def test_new_output_dirs_separated_and_nonempty() -> None:
+    # 依赖当前训练状态：W/U 两臂都已训练 → 各自非空（U 启动前的"U 空目录"
+    # 断言已过时，2026-12-22 起 U 续跑完成）。
     c = yaml.safe_load((ROOT / "config/e1c_frozen_config.yaml").read_text(encoding="utf-8"))
     w, u = (Path(c["arms"][a]["output_dir"]).expanduser() for a in ("w", "u"))
     assert w.is_dir() and any(w.iterdir()), w
-    assert u.is_dir() and not any(u.iterdir()), u
+    assert u.is_dir() and any(u.iterdir()), u
+    assert w != u
 
 
 @pytest.mark.local_artifacts

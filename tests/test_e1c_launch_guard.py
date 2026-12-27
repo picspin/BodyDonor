@@ -203,11 +203,16 @@ def test_cmd_train_passes_and_marks_env(monkeypatch) -> None:
 
 @pytest.mark.local_artifacts
 def test_cmd_train_real_checks_pass(monkeypatch) -> None:
-    """真实冻结配置 + 真实 prelaunch（20 项）全过才进入启动（子进程已 mock）。"""
+    """真实冻结配置 + 真实 prelaunch（20 项）全过才进入启动（子进程已 mock）。
+
+    U 臂已完成训练（2026-12-22 续跑结束），空目录前置条件不再成立：按续跑
+    入口（--continue）跑真实检查——该臂空目录检查改为 checkpoint 在场检查。
+    """
     m = _stage2b()
     seen: dict = {}
     _patch_launch(m, monkeypatch, seen)
-    assert m.cmd_train(_args("u")) == 0 and seen["lock"]
+    assert m.cmd_train(_args("u", resume=True)) == 0 and seen["lock"]
+    assert "--c" in seen["cmd"]
 
 
 def test_trainer_guard_requires_wrapper_mark() -> None:
