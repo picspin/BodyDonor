@@ -377,3 +377,55 @@ class TestManifestProperties:
             assert scores["cls"]["n"] == len(dice)
         else:
             assert 0.0 <= r <= 1.0
+
+    # §4#9 补：manifest 哈希确定性（build_manifest 输出，非仅 case_ids_hash）
+    @settings(derandomize=True, max_examples=25, deadline=None)
+    @given(
+        agreement_vals=st.lists(
+            st.floats(min_value=0.0, max_value=1.0, allow_nan=False),
+            min_size=3,
+            max_size=3,
+        ),
+    )
+    def test_manifest_hash_deterministic_property(self, agreement_vals: list[float]) -> None:
+        """任意 agreement 取值：同一输入两次 build → manifest_sha256 相同；
+        任一 agreement 改动 → 哈希变；weights 值 ∈ [0,1] 或 "unknown"。"""
+        base = {
+            "schema_version": "1",
+            "teacher_id": "totalsegmentator",
+            "task": "total",
+            "modality": "ct",
+            "sequence": "n/a",
+            "train_case_ids": ["c0", "c1", "c2"],
+            "calib_case_ids": ["amos_0069"],
+            "gate_case_ids": ["amos_0001"],
+            "reliability": {
+                cls: {"reliability_score": 0.9, "n": 25, "method": "m", "source_hash": "h"}
+                for cls in D15
+            },
+            "agreement": {
+                cid: {cls: agreement_vals[i] for cls in D15}
+                for i, cid in enumerate(["c0", "c1", "c2"])
+            },
+            "min_support": 10,
+            "weight_floor": 0.1,
+            "rule_config": {
+                "min_support": 10,
+                "weight_floor": 0.1,
+                "empty_class_rule": "empty_empty_eq_1",
+            },
+            "registry_version": "v1",
+            "s0_checkpoint": "/tmp/s0.pth",
+            "s0_checkpoint_sha256": "deadbeef",
+        }
+        m1 = e1a.build_manifest(dict(base))
+        m2 = e1a.build_manifest(dict(base))
+        assert m1["manifest_sha256"] == m2["manifest_sha256"]
+        for per_case in m1["weights"].values():
+            for w in per_case.values():
+                assert w == "unknown" or 0.0 <= w <= 1.0
+        # 改动一个 agreement → 哈希变（内容敏感）
+        changed = json.loads(json.dumps(base))
+        changed["agreement"]["c0"]["liver"] = (agreement_vals[0] + 0.5) % 1.0
+        if changed["agreement"]["c0"]["liver"] != base["agreement"]["c0"]["liver"]:
+            assert e1a.build_manifest(changed)["manifest_sha256"] != m1["manifest_sha256"]
