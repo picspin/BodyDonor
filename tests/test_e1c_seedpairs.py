@@ -160,6 +160,9 @@ def _patch(m, monkeypatch, seen: dict) -> None:
         lambda cmd, p, env_extra=None: seen.update(cmd=cmd, env=env_extra) or {"exit_code": 0},
     )
     monkeypatch.setattr(m, "write_measure", lambda name, rec: seen.update(name=name))
+    # run manifest 接线另有 tmp 根覆盖（test_e1c_results_root）；这里 args 指向真实
+    # 输出目录，普通测试不得往生产目录写文件
+    monkeypatch.setattr(m, "write_launch_run_manifest", lambda *a, **k: None)
 
 
 def test_cmd_train_variant_wiring(monkeypatch) -> None:
