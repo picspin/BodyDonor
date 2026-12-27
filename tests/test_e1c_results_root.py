@@ -107,6 +107,92 @@ def test_results_root_overrides_output_dir_and_env(tmp_path: Path, monkeypatch) 
     assert seen["rec"]["output_dir"] == str(out)
 
 
+def test_train_entry_writes_run_manifest(tmp_path: Path, monkeypatch) -> None:
+    """真实训练入口（cmd_train）启动前落 run manifest（批次级证据接线）。
+
+    断言：manifest 在 <output_dir>/run_manifest.json、内容身份与本次启动一致
+    （arm_id/trainer/weight manifest 路径与 sha256）、且子进程确实启动。
+    """
+    import hashlib
+
+    m = _stage2b()
+    seen: dict = {}
+    monkeypatch.setattr(m, "require_lock", lambda: None)
+    monkeypatch.setattr(m, "frozen_mismatches", lambda a, p=None: [])
+    monkeypatch.setattr(m, "prelaunch_failures", lambda arm=None, p=None, r=False: [])
+    monkeypatch.setattr(
+        m,
+        "subprocess_run",
+        lambda cmd, p, env_extra=None: seen.update(env_extra, cmd=cmd) or {"exit_code": 0},
+    )
+    monkeypatch.setattr(m, "write_measure", lambda name, rec: None)
+    w = ROOT / "eval/e1b_weight_manifest_v2.json"
+    out = m.arm_output_dir("nnUNetTrainer_BDWeighted", results_root=tmp_path)
+    args = argparse.Namespace(
+        epochs=1000, weight_manifest=w, arm="w", seed=12345, results_root=tmp_path
+    )
+    assert m.cmd_train(args) == 0
+    manifest = json.loads((out / "run_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["arm_id"] == "w"
+    assert manifest["trainer"] == "nnUNetTrainer_BDWeighted"
+    assert manifest["run_id"].startswith("e1c-w-seed12345-")
+    assert manifest["weight_manifest_path"] == str(w)
+    assert manifest["weight_manifest_sha256"] == hashlib.sha256(w.read_bytes()).hexdigest()
+    assert seen["nnUNet_results"] == str(tmp_path)  # 子进程真启动了
+
+
+def test_train_entry_run_manifest_is_immutable(tmp_path: Path, monkeypatch) -> None:
+    """同一 output_dir 再次新启动不覆盖既有 run manifest（不可变即拒绝）。"""
+    m = _stage2b()
+    monkeypatch.setattr(m, "require_lock", lambda: None)
+    monkeypatch.setattr(m, "frozen_mismatches", lambda a, p=None: [])
+    monkeypatch.setattr(m, "prelaunch_failures", lambda arm=None, p=None, r=False: [])
+    monkeypatch.setattr(m, "subprocess_run", lambda cmd, p, env_extra=None: {"exit_code": 0})
+    monkeypatch.setattr(m, "write_measure", lambda name, rec: None)
+    args = argparse.Namespace(
+        epochs=1000,
+        weight_manifest=ROOT / "eval/e1b_weight_manifest_v2.json",
+        arm="w",
+        seed=12345,
+        results_root=tmp_path,
+    )
+    assert m.cmd_train(args) == 0
+    out = m.arm_output_dir("nnUNetTrainer_BDWeighted", results_root=tmp_path)
+    first = json.loads(m.run_manifest_path(out).read_text(encoding="utf-8"))
+    with pytest.raises(RuntimeError, match="已存在"):
+        m.cmd_train(args)
+    assert json.loads(m.run_manifest_path(out).read_text(encoding="utf-8")) == first
+
+
+def test_resume_without_manifest_does_not_backfill(tmp_path: Path, monkeypatch) -> None:
+    """续跑：无 manifest 不回填（历史 run 不伪造身份）；有 manifest 身份不符即拒绝。"""
+    m = _stage2b()
+    monkeypatch.setattr(m, "require_lock", lambda: None)
+    monkeypatch.setattr(m, "frozen_mismatches", lambda a, p=None: [])
+    monkeypatch.setattr(m, "prelaunch_failures", lambda arm=None, p=None, r=False: [])
+    monkeypatch.setattr(m, "subprocess_run", lambda cmd, p, env_extra=None: {"exit_code": 0})
+    monkeypatch.setattr(m, "write_measure", lambda name, rec: None)
+    args = argparse.Namespace(
+        epochs=1000,
+        weight_manifest=ROOT / "eval/e1b_weight_manifest_v2.json",
+        arm="w",
+        seed=12345,
+        results_root=tmp_path,
+        resume=True,
+    )
+    out = m.arm_output_dir("nnUNetTrainer_BDWeighted", results_root=tmp_path)
+    assert m.cmd_train(args) == 0
+    assert not (out / "run_manifest.json").exists(), "续跑无 manifest 不得回填"
+    # 有 manifest 但身份不符（换 manifest）→ 拒绝启动（不原地改写）
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "run_manifest.json").write_text(
+        json.dumps({"arm_id": "w", "weight_manifest_sha256": "0" * 64}),
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="身份不符"):
+        m.cmd_train(args)
+
+
 def test_results_root_cli_flag_parsed(monkeypatch) -> None:
     m = _stage2b()
     seen = {}

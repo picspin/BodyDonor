@@ -70,6 +70,9 @@ def _patch_launch(m, monkeypatch, seen: dict) -> None:
         lambda cmd, p, env_extra=None: seen.update(cmd=cmd, env=env_extra) or {"exit_code": 0},
     )
     monkeypatch.setattr(m, "write_measure", lambda name, rec: seen.update(rec=rec))
+    # run manifest 接线另有 tmp 根覆盖（test_e1c_results_root）；这里 args 指向真实
+    # 输出目录，不得往生产目录写文件
+    monkeypatch.setattr(m, "write_launch_run_manifest", lambda *a, **k: None)
 
 
 # ---------------------------------------------------------------- U1 ----

@@ -383,6 +383,49 @@ def cmd_preprocess(args: argparse.Namespace) -> int:
     return 0 if rec["exit_code"] == 0 else 1
 
 
+def run_manifest_path(output_dir: Path) -> Path:
+    return Path(output_dir) / "run_manifest.json"
+
+
+def write_launch_run_manifest(
+    args: argparse.Namespace, trainer: str, resume: bool
+) -> Path | None:
+    """训练开始前落不可变 run manifest（<output_dir>/run_manifest.json）。
+
+    - 新启动：写 run_id/arm_id/trainer/weight manifest 与其 sha256（批次级证据
+      的持久事实源，DecisionTrace 断链的接线点）。
+    - 续跑：manifest 不可变——已存在则核对身份后复用（不重写）；本接线之前
+      启动、从未写过 manifest 的 run 不回填、不伪造身份（返回 None）。
+    """
+    from bodydonor.e1b_trainer import file_sha256, write_run_manifest
+
+    path = run_manifest_path(arm_output_dir(trainer, results_root=args.results_root))
+    if resume:
+        if not path.exists():
+            print(f"[stage2b] 续跑：{path} 无 run manifest（本接线前启动），不回填、不伪造",
+                  flush=True)
+            return None
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if (doc.get("arm_id") != args.arm
+                or doc.get("weight_manifest_sha256") != file_sha256(args.weight_manifest)):
+            raise SystemExit(
+                f"[stage2b] 续跑 run manifest 身份不符（arm_id/manifest sha256）：{path}"
+                "，拒绝启动（不原地改写既有 manifest）"
+            )
+        print(f"[stage2b] 续跑复用 run manifest：{doc.get('run_id')} -> {path}", flush=True)
+        return path
+    run_id = (
+        f"e1c-{args.arm}-seed{args.seed}-"
+        f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
+    )
+    write_run_manifest(
+        path, run_id=run_id, weight_manifest_path=args.weight_manifest,
+        arm_id=args.arm, trainer=trainer,
+    )
+    print(f"[stage2b] run manifest -> {path}（run_id={run_id}）", flush=True)
+    return path
+
+
 def _require_results_root(args: argparse.Namespace) -> None:
     if not args.results_root:
         raise SystemExit(f"[stage2b] {_missing_results_root_msg()}")
@@ -461,6 +504,9 @@ def cmd_train(args: argparse.Namespace) -> int:
     env_extra["nnUNet_results"] = str(args.results_root)
     # 专用通道：trainer 侧断言输出在此根下（防 nnUNet_results 被导入副作用改写）
     env_extra["BD_E1C_EXPECTED_RESULTS_ROOT"] = str(args.results_root)
+    # 训练开始即写 run manifest（批次级证据；trainer 构造时 output_dir 已由
+    # 本包装建出，后续 nnUNet 写日志不影响 manifest 不可变语义）
+    write_launch_run_manifest(args, trainer_name, resume)
     print(f"[stage2b] 正式训练命令：{' '.join(cmd)}", flush=True)
     print(f"[stage2b] 启动时间：{time.strftime('%Y-%m-%d %H:%M:%S %z')}", flush=True)
     rec = subprocess_run(cmd, "train", env_extra=env_extra)
