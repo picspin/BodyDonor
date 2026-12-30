@@ -26,6 +26,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -63,6 +64,166 @@ NNUNET_BIN = NNUNET_PY.parent
 DATASET = "501"
 GPU_LOCK_PATH = Path.home() / "data" / "BodyDonor" / ".gpu.lock"
 MEASURE_DIR = Path.home() / "m4-logs"
+
+# e1c 双臂隔离：臂 → trainer 类名（nnU-Net 输出目录按类名建，两臂目录天然分离）
+ARM_TRAINERS = {
+    "w": {"short-train": "nnUNetTrainer_BDWeighted5epochs", "train": "nnUNetTrainer_BDWeighted"},
+    "u": {"short-train": "nnUNetTrainer_BDIdentity5epochs", "train": "nnUNetTrainer_BDIdentity"},
+}
+
+
+def arm_trainer(arm: str, mode: str) -> str:
+    """臂 + 子命令 → trainer 类名（未知臂即 KeyError，不回落）。"""
+    return ARM_TRAINERS[arm][mode]
+
+
+def _missing_results_root_msg() -> str:
+    return ("缺 --results-root：训练输出根必须显式指定，拒绝启动（否则会落回旧目录 "
+            f"{NNUNET_ENV['nnUNet_results']}）")
+
+
+def arm_output_dir(trainer: str, configuration: str = "3d_lowres",
+                   results_root: Path | None = None) -> Path:
+    """nnU-Net get_output_folder 同款：<results>/Dataset501_…/<trainer>__nnUNetPlans__<cfg>。
+    results_root 必给（e1c U2：不再静默回落旧 nnUNet_results，用户决定 5 用新空目录）。"""
+    if not results_root:
+        raise ValueError(_missing_results_root_msg())
+    return (Path(results_root) / "Dataset501_BodyDonorDistill"
+            / f"{trainer}__nnUNetPlans__{configuration}")
+
+
+FROZEN_CFG = PROJECT_ROOT / "config" / "e1c_frozen_config.yaml"
+
+
+def _mismatch(item: str, want, got) -> str:
+    return f"{item}: 期望 {want} 实际 {got}"
+
+
+def frozen_mismatches(args: argparse.Namespace, cfg_path: Path = FROZEN_CFG) -> list[str]:
+    """e1c U1：train 参数 + 真实输入文件 vs 冻结配置，返回不一致项（空 = 一致）。
+
+    核对：配置文件 sha ∈ E1C_CONFIG_SHA256_ALLOWLIST（冻结原件 + 种子对变体）、种子、
+    初始化、预算、train/calib/gate 的 n+case_ids_hash
+    （从真实文件重算）、本臂 manifest 文件/内容哈希、results-root 推导的输出目录。
+    """
+    import yaml
+
+    from bodydonor.e1b_trainer import E1C_CONFIG_SHA256_ALLOWLIST, manifest_content_sha256
+    from bodydonor.holdout import case_ids_hash, load_holdout
+
+    bad: list[str] = []
+    cfg_sha = _cfg_sha(cfg_path)
+    if cfg_sha not in E1C_CONFIG_SHA256_ALLOWLIST:
+        bad.append(_mismatch("frozen_config_sha256",
+                             "∈ {" + ", ".join(sorted(s[:16] + "…"
+                                                      for s in E1C_CONFIG_SHA256_ALLOWLIST)) + "}",
+                             cfg_sha))
+    c = yaml.safe_load(Path(cfg_path).read_text(encoding="utf-8"))
+
+    if args.seed != c["initialization"]["seed"]:
+        bad.append(_mismatch("seed", c["initialization"]["seed"], args.seed))
+    # 本入口只做同种子随机初始化（从不传 -pretrained_weights）
+    if c["initialization"]["mode"] != "random_same_seed":
+        bad.append(_mismatch("initialization", "random_same_seed", c["initialization"]["mode"]))
+    # trainer 类固定 1000 epoch；配置与命令行都须等于它
+    if c["budget"]["epochs"] != 1000 or args.epochs != c["budget"]["epochs"]:
+        bad.append(_mismatch("budget.epochs", 1000,
+                             f"config={c['budget']['epochs']} --epochs={args.epochs}"))
+
+    sp = c["splits"]
+    preproc = Path(NNUNET_ENV["nnUNet_preprocessed"]) / sp["train"]["dataset"]
+    fold = json.loads((preproc / "splits_final.json").read_text())[sp["train"]["nnunet_fold"]]
+    ids = {
+        "train": fold["train"] + fold["val"],
+        "calib": json.loads((PROJECT_ROOT / sp["calib"]["file"]).read_text())["case_ids"],
+        "gate": [e.case_id for e in load_holdout(PROJECT_ROOT / sp["gate"]["file"])],
+    }
+    for k, v in ids.items():
+        want = (sp[k]["n"], sp[k]["case_ids_hash"])
+        got = (len(v), case_ids_hash(v))
+        if got != want:
+            bad.append(_mismatch(f"splits.{k}", f"n={want[0]} hash={want[1]}",
+                                 f"n={got[0]} hash={got[1]}"))
+
+    a = c["arms"][args.arm]
+    if args.weight_manifest is None:
+        bad.append(_mismatch("weight_manifest", a["manifest"], None))
+    else:
+        mp = Path(args.weight_manifest)
+        file_sha = hashlib.sha256(mp.read_bytes()).hexdigest() if mp.exists() else "(缺失)"
+        if file_sha != a["file_sha256"]:
+            bad.append(_mismatch(f"arms.{args.arm}.file_sha256", a["file_sha256"], file_sha))
+        try:
+            content = manifest_content_sha256(json.loads(mp.read_text(encoding="utf-8")))
+        except (OSError, ValueError) as e:
+            content = f"(不可读 {type(e).__name__})"
+        if content != a["manifest_sha256"]:
+            bad.append(_mismatch(f"arms.{args.arm}.manifest_sha256", a["manifest_sha256"],
+                                 content))
+    want_out = Path(a["output_dir"]).expanduser()
+    try:
+        got_out = arm_output_dir(arm_trainer(args.arm, "train"), results_root=args.results_root)
+    except ValueError as e:
+        got_out = str(e)
+    if got_out != want_out:
+        bad.append(_mismatch(f"arms.{args.arm}.output_dir", want_out, got_out))
+    return bad
+
+
+def _cfg_sha(cfg_path: Path = FROZEN_CFG) -> str:
+    """所选冻结配置文件的实际 sha256（train 时已由 frozen_mismatches 核对 ∈ allowlist）。"""
+    return hashlib.sha256(Path(cfg_path).read_bytes()).hexdigest()
+
+
+def _prelaunch_module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "e1c_prelaunch_check_stage2b", PROJECT_ROOT / "scripts" / "e1c_prelaunch_check.py"
+    )
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def prelaunch_failures(arm: str | None = None, cfg_path: Path = FROZEN_CFG,
+                       resume: bool = False) -> list[str]:
+    """e1c U1：跑 scripts/e1c_prelaunch_check.checks（与其 main 同一份检查），返回 FAIL 项名。
+    cfg_path=所选冻结配置；resume=续跑 arm 臂（仅该臂空目录检查改为"已有 checkpoint"）。"""
+    import yaml
+
+    m = _prelaunch_module()
+    res = m.checks(yaml.safe_load(Path(cfg_path).read_text(encoding="utf-8")), arm=arm,
+                   resume=resume)
+    for name, ok, ev in res:
+        print(f"[prelaunch] {'PASS' if ok else 'FAIL'}  {name}  {ev}", flush=True)
+    return [name for name, ok, _ in res if not ok]
+
+
+def _weighted_env(manifest: Path, arm: str, seed: int | None) -> dict:
+    """加权 trainer 子进程环境：manifest 路径 + 外部 trainer 发现 + 可选种子。"""
+    _require_manifest(manifest, arm)
+    env = {
+        "BD_WEIGHT_MANIFEST": str(manifest),
+        "nnUNet_extTrainer": str(PROJECT_ROOT / "scripts"),
+    }
+    if seed is not None:
+        env["BD_SEED"] = str(seed)
+    return env
+
+
+def _arm_record(rec: dict, manifest: Path, arm: str, trainer: str, seed: int | None,
+                results_root: Path | None = None) -> dict:
+    out = dict(rec)
+    out.update({
+        "arm": arm,
+        "trainer": trainer,
+        "output_dir": str(arm_output_dir(trainer, results_root=results_root)),
+        "weight_manifest": str(manifest),
+        "weight_manifest_sha256": _manifest_sha256(manifest),
+        "seed": seed,
+    })
+    return out
 
 
 def nvidia_smi_used_mb() -> float | None:
@@ -111,11 +272,14 @@ class SmiPoller:
         return peak if peak > 0 else None
 
 
-def subprocess_run(cmd: list[str], log_prefix: str) -> dict:
+def subprocess_run(cmd: list[str], log_prefix: str,
+                   env_extra: dict | None = None) -> dict:
     """跑子进程，全程显存轮询；返回实测记录。stdout/stderr 直接透传终端
-    （nohup 时进日志文件）。"""
+    （nohup 时进日志文件）。env_extra：额外环境变量（BD_WEIGHT_MANIFEST 等）。"""
     env = os.environ.copy()
     env.update(NNUNET_ENV)
+    if env_extra:
+        env.update(env_extra)
     env["PATH"] = str(NNUNET_BIN) + os.pathsep + env.get("PATH", "")
     poller = SmiPoller()
     poller.start()
@@ -219,19 +383,86 @@ def cmd_preprocess(args: argparse.Namespace) -> int:
     return 0 if rec["exit_code"] == 0 else 1
 
 
+def run_manifest_path(output_dir: Path) -> Path:
+    return Path(output_dir) / "run_manifest.json"
+
+
+def write_launch_run_manifest(
+    args: argparse.Namespace, trainer: str, resume: bool
+) -> Path | None:
+    """训练开始前落不可变 run manifest（<output_dir>/run_manifest.json）。
+
+    - 新启动：写 run_id/arm_id/trainer/weight manifest 与其 sha256（批次级证据
+      的持久事实源，DecisionTrace 断链的接线点）。
+    - 续跑：manifest 不可变——已存在则核对身份后复用（不重写）；本接线之前
+      启动、从未写过 manifest 的 run 不回填、不伪造身份（返回 None）。
+    """
+    from bodydonor.e1b_trainer import file_sha256, write_run_manifest
+
+    path = run_manifest_path(arm_output_dir(trainer, results_root=args.results_root))
+    if resume:
+        if not path.exists():
+            print(f"[stage2b] 续跑：{path} 无 run manifest（本接线前启动），不回填、不伪造",
+                  flush=True)
+            return None
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if (doc.get("arm_id") != args.arm
+                or doc.get("weight_manifest_sha256") != file_sha256(args.weight_manifest)):
+            raise SystemExit(
+                f"[stage2b] 续跑 run manifest 身份不符（arm_id/manifest sha256）：{path}"
+                "，拒绝启动（不原地改写既有 manifest）"
+            )
+        print(f"[stage2b] 续跑复用 run manifest：{doc.get('run_id')} -> {path}", flush=True)
+        return path
+    run_id = (
+        f"e1c-{args.arm}-seed{args.seed}-"
+        f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
+    )
+    write_run_manifest(
+        path, run_id=run_id, weight_manifest_path=args.weight_manifest,
+        arm_id=args.arm, trainer=trainer,
+    )
+    print(f"[stage2b] run manifest -> {path}（run_id={run_id}）", flush=True)
+    return path
+
+
+def _require_results_root(args: argparse.Namespace) -> None:
+    if not args.results_root:
+        raise SystemExit(f"[stage2b] {_missing_results_root_msg()}")
+
+
 def cmd_short_train(args: argparse.Namespace) -> int:
+    _require_results_root(args)
     require_lock()
     cmd = [str(NNUNET_PY), "-m", "nnunetv2.run.run_training",
-           "Dataset501_BodyDonorDistill", "3d_lowres", "0",
-           "-tr", "nnUNetTrainer_5epochs"]
+           "Dataset501_BodyDonorDistill", "3d_lowres", "0"]
+    env_extra = {}
+    if args.weight_manifest:
+        # --weight-manifest：-tr <臂 trainer> + 环境变量传 manifest 路径
+        # （nnUNet_extTrainer 指向 scripts/，nnU-Net 外部 trainer 发现机制
+        # 递归子包 scripts/nnunet_trainers/——独立目录，不混 scripts/ 全部脚本）
+        trainer = arm_trainer(args.arm, "short-train")
+        env_extra = _weighted_env(args.weight_manifest, args.arm, args.seed)
+        cmd += ["-tr", trainer]
+    else:
+        cmd += ["-tr", "nnUNetTrainer_5epochs"]
+    env_extra["nnUNet_results"] = str(args.results_root)
+    # 专用通道：trainer 侧断言输出在此根下（防 nnUNet_results 被导入副作用改写）
+    env_extra["BD_E1C_EXPECTED_RESULTS_ROOT"] = str(args.results_root)
     print(f"[stage2b] 短训命令：{' '.join(cmd)}", flush=True)
-    rec = subprocess_run(cmd, "short-train")
-    write_measure("stage2b-short-train.json", rec)
+    rec = subprocess_run(cmd, "short-train", env_extra=env_extra)
+    rec_out = dict(rec)
+    name = "stage2b-short-train.json"
+    if args.weight_manifest:
+        rec_out = _arm_record(rec, args.weight_manifest, args.arm, trainer, args.seed,
+                              args.results_root)
+        name = f"stage2b-short-train-{args.arm}.json"
+    write_measure(name, rec_out)
     return 0 if rec["exit_code"] == 0 else 1
 
 
 def cmd_train(args: argparse.Namespace) -> int:
-    require_lock()
+    _require_results_root(args)
     epochs = args.epochs
     # 标准 1000-epoch trainer 的类名就是 nnUNetTrainer（num_epochs=1000 默认）；
     # nnUNetTrainer_Nepochs 变体只有 5epochs 等短训版（1000epochs 类不存在，
@@ -242,14 +473,73 @@ def cmd_train(args: argparse.Namespace) -> int:
             f"--epochs {epochs} 不受支持：标准 trainer 类名 nnUNetTrainer 固定 "
             "1000 epochs（短训用 short-train 子命令的 nnUNetTrainer_5epochs）"
         )
+    # e1c U1：冻结配置核对 + prelaunch check，任一不过拒绝启动（抢锁前）
+    cfg_path = getattr(args, "config", FROZEN_CFG)
+    resume = getattr(args, "resume", False)
+    print(f"[stage2b] 冻结配置：{cfg_path} sha256={_cfg_sha(cfg_path)}", flush=True)
+    if resume:
+        print(f"[stage2b] 续跑声明：--continue，臂 {args.arm} 从输出目录已有 checkpoint 续训"
+              "（nnunetv2 --c）；该臂空目录检查改为 checkpoint 在场检查，其余检查照跑", flush=True)
+    bad = frozen_mismatches(args, cfg_path)
+    if bad:
+        raise SystemExit("[stage2b] e1c 冻结配置核对不通过，拒绝启动：\n  - "
+                         + "\n  - ".join(bad))
+    failed = prelaunch_failures(args.arm, cfg_path, resume)
+    if failed:
+        raise SystemExit(f"[stage2b] e1c prelaunch check 未通过（FAIL: {', '.join(failed)}），"
+                         "拒绝启动")
+    require_lock()
     cmd = [str(NNUNET_PY), "-m", "nnunetv2.run.run_training",
-           "Dataset501_BodyDonorDistill", "3d_lowres", "0",
-           "-tr", "nnUNetTrainer"]
+           "Dataset501_BodyDonorDistill", "3d_lowres", "0"]
+    env_extra = {}
+    trainer_name = "nnUNetTrainer"
+    if args.weight_manifest:
+        # --weight-manifest：-tr <臂 trainer> + 环境变量传 manifest 路径
+        trainer_name = arm_trainer(args.arm, "train")
+        env_extra = _weighted_env(args.weight_manifest, args.arm, args.seed)
+    env_extra["BD_E1C_FROZEN_CHECKED"] = _cfg_sha(cfg_path)
+    cmd += ["-tr", trainer_name]
+    if resume:
+        cmd += ["--c"]
+    env_extra["nnUNet_results"] = str(args.results_root)
+    # 专用通道：trainer 侧断言输出在此根下（防 nnUNet_results 被导入副作用改写）
+    env_extra["BD_E1C_EXPECTED_RESULTS_ROOT"] = str(args.results_root)
+    # 训练开始即写 run manifest（批次级证据；trainer 构造时 output_dir 已由
+    # 本包装建出，后续 nnUNet 写日志不影响 manifest 不可变语义）
+    write_launch_run_manifest(args, trainer_name, resume)
     print(f"[stage2b] 正式训练命令：{' '.join(cmd)}", flush=True)
     print(f"[stage2b] 启动时间：{time.strftime('%Y-%m-%d %H:%M:%S %z')}", flush=True)
-    rec = subprocess_run(cmd, "train")
-    write_measure("stage2b-train.json", rec)
+    rec = subprocess_run(cmd, "train", env_extra=env_extra)
+    rec_out = dict(rec)
+    name = "stage2b-train.json"
+    if args.weight_manifest:
+        rec_out = _arm_record(rec, args.weight_manifest, args.arm, trainer_name, args.seed,
+                              args.results_root)
+        name = f"stage2b-train-{args.arm}.json"
+    if args.seed is not None and args.seed != 12345:
+        # 种子对：原种子文件名不变，其余种子加后缀防四臂互相覆盖
+        name = name.replace(".json", f"-seed{args.seed}.json")
+    write_measure(name, rec_out)
     return 0 if rec["exit_code"] == 0 else 1
+
+
+def _require_manifest(path: Path, arm: str = "w") -> None:
+    """manifest 在场 + 哈希自校验 + 臂语义校验（缺/不符即失败，不回落成不加权）。"""
+    import sys as _sys
+
+    if str(PROJECT_ROOT / "src") not in _sys.path:
+        _sys.path.insert(0, str(PROJECT_ROOT / "src"))
+    from bodydonor.e1b_trainer import check_arm_manifest, load_manifest_checked
+
+    check_arm_manifest(load_manifest_checked(Path(path)), arm)
+
+
+def _manifest_sha256(path: Path) -> str | None:
+    """manifest 文档内落盘的 manifest_sha256（measure JSON 记录用）。"""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8")).get("manifest_sha256")
+    except (OSError, ValueError):
+        return None
 
 
 def main() -> int:
@@ -263,6 +553,27 @@ def main() -> int:
     sub.add_parser("short-train", help="nnUNetTrainer_5epochs 端到端验证")
     p_train = sub.add_parser("train", help="正式训练（-tr nnUNetTrainer，标准 1000 epochs）")
     p_train.add_argument("--epochs", type=int, default=1000)
+    p_train.add_argument("--config", type=Path, default=FROZEN_CFG,
+                         help="冻结配置（默认 config/e1c_frozen_config.yaml；种子对用 "
+                              "config/e1c_seedpair_<seed>.yaml，sha 须 ∈ allowlist）")
+    p_train.add_argument("--continue", dest="resume", action="store_true",
+                         help="续跑：透传 nnunetv2 --c，从该臂输出目录 checkpoint 续训")
+    for p in (sub._name_parser_map["short-train"], p_train):
+        p.add_argument(
+            "--weight-manifest", type=Path, default=None,
+            help="weight manifest 路径（给了即 -tr nnUNetTrainer_BDWeighted；缺失或"
+                 "哈希不符直接失败，不回落成不加权）",
+        )
+        p.add_argument(
+            "--arm", choices=sorted(ARM_TRAINERS), default="w",
+            help="e1c 臂：w=nnUNetTrainer_BDWeighted*（加权）/ u=nnUNetTrainer_BDIdentity*"
+                 "（全 1 manifest 对照）；两臂 trainer 类名不同→输出目录不同",
+        )
+        p.add_argument("--seed", type=int, default=None,
+                       help="BD_SEED：trainer.initialize 前固定种子（W/U 同种子）")
+        p.add_argument("--results-root", type=Path, default=None,
+                       help="必传：子进程 nnUNet_results（e1c 正式运行指向新空目录）；缺即拒绝，"
+                            "不回落旧 nnUNet_results")
     args = ap.parse_args()
 
     if args.cmd == "preprocess":

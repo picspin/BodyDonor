@@ -1,0 +1,167 @@
+{
+ "record": "M7 §4#1 / D10 倾斜 series 隔离记录（12 个 CHAOS MRI series）",
+ "modality": "MR",
+ "status": "quarantined_recorded",
+ "reason": "NIfTI affine 与 DICOM IOP/IPP 独立重算 affine 的角点残差 > 0.01° 轴倾差阈值（2.249–25.579 mm）：转换保留原始像素、未按 DICOM 标头重算斜扫 affine。本轮（e1c CT 训练/校准/门禁）不消费这些 series；完整修复切片见 docs/M7-OBLIQUE-SERIES-SLICE-PLAN.md（未实施，接受/修复待用户定）。",
+ "generated_from": {
+  "dicom_geometry": "~/data/BodyDonor/downloads/n1/chaos_dicom_geometry.json（DICOM IOP/IPP 快照，40 series）",
+  "nifti": "~/data/BodyDonor/downloads/n1/chaos_nii/chaos_<case>_image.nii.gz（A-prime 转换产物）",
+  "residual_definition": "NIfTI affine vs DICOM IOP/IPP 独立重算 affine（LPS→RAS diag(-1,-1,1)）在 5 个体素角点的世界坐标最大欧氏距离（mm）",
+  "tilt_definition": "行/列方向与理想轴向的夹角（度）"
+ },
+ "scope": {
+  "count": 12,
+  "axial_threshold_deg": 0.01,
+  "residual_range_mm": [
+   2.249,
+   25.579
+  ],
+  "note": "另有 28 个轴位 series 残差 0.000 mm，不在本记录内"
+ },
+ "affects_e1c_ct_train_calib_gate": false,
+ "ct_unaffected_evidence": {
+  "ct_train": "Dataset501_BodyDonorDistill 35 例 = AMOS22 CT + CT-Lite（teacher 蒸馏池），零 CHAOS",
+  "ct_calib": "eval/e1a_calib_split.json 25 例 = AMOS22 CT，零 CHAOS",
+  "ct_gate": "eval/holdout.txt 30 例 = TS 公开 CT 病例，零 CHAOS",
+  "ct_expanded_218": "eval/e1c_expanded_integrity.json 218 例 = AMOS22 CT，零 CHAOS",
+  "guard": "tests/test_oblique_series_quarantine.py::test_ct_sets_contain_no_quarantined_series"
+ },
+ "consumers": {
+  "mr_calib": "eval/mri_calib.txt 含其中 6 个 T1DUAL；MR calib 尚未跑（calib 未跑口径），冻结清单未改动——排除标记由本记录承担，不改既有评估产物",
+  "chaos_gate": "CHAOS 泛化层 40 series 中 12 个倾斜：4 个进 mean（scored）、2 个<30 层被既有MIN_SLICES 门禁排除、其余同；见 chaos_summary.json gate_notes 与 §4#1 D10"
+ },
+ "series": [
+  {
+   "case_id": "chaos_21_T1DUAL",
+   "sequence": "T1DUAL",
+   "tilt_row_deg": 1.338,
+   "tilt_col_deg": 0.541,
+   "max_residual_mm": 10.828,
+   "n_slices": 34,
+   "in_mr_calib": true,
+   "chaos_gate_status": "scored",
+   "chaos_gate_mean_dice": 0.8484
+  },
+  {
+   "case_id": "chaos_21_T2SPIR",
+   "sequence": "T2SPIR",
+   "tilt_row_deg": 1.338,
+   "tilt_col_deg": 0.541,
+   "max_residual_mm": 9.894,
+   "n_slices": 31,
+   "in_mr_calib": false,
+   "chaos_gate_status": "scored",
+   "chaos_gate_mean_dice": 0.8985
+  },
+  {
+   "case_id": "chaos_22_T1DUAL",
+   "sequence": "T1DUAL",
+   "tilt_row_deg": 0.445,
+   "tilt_col_deg": 0.977,
+   "max_residual_mm": 13.787,
+   "n_slices": 35,
+   "in_mr_calib": true,
+   "chaos_gate_status": "scored",
+   "chaos_gate_mean_dice": 0.8369
+  },
+  {
+   "case_id": "chaos_22_T2SPIR",
+   "sequence": "T2SPIR",
+   "tilt_row_deg": 0.445,
+   "tilt_col_deg": 0.977,
+   "max_residual_mm": 11.944,
+   "n_slices": 33,
+   "in_mr_calib": false,
+   "chaos_gate_status": "scored",
+   "chaos_gate_mean_dice": 0.8907
+  },
+  {
+   "case_id": "chaos_2_T1DUAL",
+   "sequence": "T1DUAL",
+   "tilt_row_deg": 0.274,
+   "tilt_col_deg": 0.0,
+   "max_residual_mm": 2.249,
+   "n_slices": 26,
+   "in_mr_calib": true,
+   "chaos_gate_status": "excluded",
+   "chaos_gate_mean_dice": null
+  },
+  {
+   "case_id": "chaos_2_T2SPIR",
+   "sequence": "T2SPIR",
+   "tilt_row_deg": 0.274,
+   "tilt_col_deg": 0.0,
+   "max_residual_mm": 2.334,
+   "n_slices": 26,
+   "in_mr_calib": false,
+   "chaos_gate_status": "excluded",
+   "chaos_gate_mean_dice": null
+  },
+  {
+   "case_id": "chaos_31_T1DUAL",
+   "sequence": "T1DUAL",
+   "tilt_row_deg": 0.0,
+   "tilt_col_deg": 0.372,
+   "max_residual_mm": 3.281,
+   "n_slices": 30,
+   "in_mr_calib": true,
+   "chaos_gate_status": "scored",
+   "chaos_gate_mean_dice": 0.844
+  },
+  {
+   "case_id": "chaos_31_T2SPIR",
+   "sequence": "T2SPIR",
+   "tilt_row_deg": 0.0,
+   "tilt_col_deg": 0.372,
+   "max_residual_mm": 3.141,
+   "n_slices": 29,
+   "in_mr_calib": false,
+   "chaos_gate_status": "excluded",
+   "chaos_gate_mean_dice": null
+  },
+  {
+   "case_id": "chaos_33_T1DUAL",
+   "sequence": "T1DUAL",
+   "tilt_row_deg": 0.099,
+   "tilt_col_deg": 0.646,
+   "max_residual_mm": 6.397,
+   "n_slices": 33,
+   "in_mr_calib": true,
+   "chaos_gate_status": "scored",
+   "chaos_gate_mean_dice": 0.77
+  },
+  {
+   "case_id": "chaos_33_T2SPIR",
+   "sequence": "T2SPIR",
+   "tilt_row_deg": 0.099,
+   "tilt_col_deg": 0.646,
+   "max_residual_mm": 6.219,
+   "n_slices": 29,
+   "in_mr_calib": false,
+   "chaos_gate_status": "excluded",
+   "chaos_gate_mean_dice": null
+  },
+  {
+   "case_id": "chaos_39_T1DUAL",
+   "sequence": "T1DUAL",
+   "tilt_row_deg": 2.417,
+   "tilt_col_deg": 2.415,
+   "max_residual_mm": 25.579,
+   "n_slices": 26,
+   "in_mr_calib": true,
+   "chaos_gate_status": "excluded",
+   "chaos_gate_mean_dice": null
+  },
+  {
+   "case_id": "chaos_39_T2SPIR",
+   "sequence": "T2SPIR",
+   "tilt_row_deg": 2.417,
+   "tilt_col_deg": 2.415,
+   "max_residual_mm": 23.798,
+   "n_slices": 26,
+   "in_mr_calib": false,
+   "chaos_gate_status": "excluded",
+   "chaos_gate_mean_dice": null
+  }
+ ]
+}

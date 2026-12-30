@@ -88,6 +88,7 @@ def load_student_prediction(
     import numpy as np
 
     from . import db
+    from .holdout import EXPERIMENT_MV_PREFIX
     from .models import ModelVersion
 
     settings = settings or Settings()
@@ -106,6 +107,8 @@ def load_student_prediction(
                     s.execute(
                         select(ModelVersion)
                         .where(ModelVersion.gate_status == "passed")
+                        # D8：实验命名空间（e1c W/U）永不进选择集合
+                        .where(~ModelVersion.model_version_id.startswith(EXPERIMENT_MV_PREFIX))
                         .order_by(ModelVersion.created_at.desc())
                         .limit(1)
                     )

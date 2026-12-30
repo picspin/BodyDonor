@@ -1,0 +1,16 @@
+{
+ "record": "M7 §4#5 MCF_T1_0021 排除记录（D14）",
+ "generated_at": "2026-12-28",
+ "exclusions": [
+  {
+   "case_id": "MCF_T1_0021",
+   "split": "T1/train",
+   "reason": "图像 LPS vs 标签 RAS，max|affine diff|=2.1875（标签疑似方向翻转）",
+   "status": "excluded_not_in_inference",
+   "manifest_present": false,
+   "decision": "D14 继续排除并保留原因；修复另立 MRI 几何切片",
+   "verified_at": "2026-12-28"
+  }
+ ],
+ "counting_note": "CrossPan 推理构成 66 条（40 a 侧 + 20 b 侧 + 6 T2only）不含本例外，计数口径不改；T1/train 324 标签文件含本例，数据完整性计数不改"
+}

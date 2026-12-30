@@ -1,0 +1,8602 @@
+{
+ "checkpoint": "final",
+ "classes": [
+  "spleen",
+  "kidney_right",
+  "kidney_left",
+  "gallbladder",
+  "esophagus",
+  "liver",
+  "stomach",
+  "aorta",
+  "inferior_vena_cava",
+  "pancreas",
+  "adrenal_gland_right",
+  "adrenal_gland_left",
+  "duodenum",
+  "urinary_bladder",
+  "prostate"
+ ],
+ "gt_classes_per_case_in_scope": {
+  "s0045": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0071": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach"
+  ],
+  "s0147": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0209": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "inferior_vena_cava",
+   "liver",
+   "pancreas",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0319": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0321": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0338": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "esophagus",
+   "inferior_vena_cava",
+   "kidney_right",
+   "liver",
+   "spleen",
+   "stomach"
+  ],
+  "s0392": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach"
+  ],
+  "s0447": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0495": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0556": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach"
+  ],
+  "s0662": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0723": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0797": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "s0847": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "esophagus",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach"
+  ],
+  "amos_0001": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0004": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0005": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0006": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0007": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0009": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "spleen",
+   "stomach"
+  ],
+  "amos_0010": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "urinary_bladder"
+  ],
+  "amos_0011": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0014": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0015": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0016": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0017": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0019": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0021": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ],
+  "amos_0023": [
+   "adrenal_gland_left",
+   "adrenal_gland_right",
+   "aorta",
+   "duodenum",
+   "esophagus",
+   "gallbladder",
+   "inferior_vena_cava",
+   "kidney_left",
+   "kidney_right",
+   "liver",
+   "pancreas",
+   "prostate",
+   "spleen",
+   "stomach",
+   "urinary_bladder"
+  ]
+ },
+ "cells": [
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "spleen",
+   "gt_voxels": 63194,
+   "pred_voxels": 62208,
+   "intersection_voxels": 61761
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "kidney_right",
+   "gt_voxels": 36995,
+   "pred_voxels": 37017,
+   "intersection_voxels": 36539
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "kidney_left",
+   "gt_voxels": 39119,
+   "pred_voxels": 39164,
+   "intersection_voxels": 38562
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "gallbladder",
+   "gt_voxels": 3057,
+   "pred_voxels": 2547,
+   "intersection_voxels": 2501
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "esophagus",
+   "gt_voxels": 4039,
+   "pred_voxels": 4070,
+   "intersection_voxels": 3812
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "liver",
+   "gt_voxels": 441029,
+   "pred_voxels": 441350,
+   "intersection_voxels": 435036
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "stomach",
+   "gt_voxels": 66899,
+   "pred_voxels": 65548,
+   "intersection_voxels": 63826
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "aorta",
+   "gt_voxels": 76621,
+   "pred_voxels": 72923,
+   "intersection_voxels": 71924
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22314,
+   "pred_voxels": 23583,
+   "intersection_voxels": 20814
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "pancreas",
+   "gt_voxels": 17555,
+   "pred_voxels": 16903,
+   "intersection_voxels": 15786
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1029,
+   "pred_voxels": 932,
+   "intersection_voxels": 851
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 976,
+   "pred_voxels": 968,
+   "intersection_voxels": 777
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "duodenum",
+   "gt_voxels": 15651,
+   "pred_voxels": 15694,
+   "intersection_voxels": 13785
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 50158,
+   "pred_voxels": 51635,
+   "intersection_voxels": 48609
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "prostate",
+   "gt_voxels": 10234,
+   "pred_voxels": 9475,
+   "intersection_voxels": 8698
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "spleen",
+   "gt_voxels": 35902,
+   "pred_voxels": 35251,
+   "intersection_voxels": 35030
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "kidney_right",
+   "gt_voxels": 35096,
+   "pred_voxels": 35174,
+   "intersection_voxels": 34420
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "kidney_left",
+   "gt_voxels": 32565,
+   "pred_voxels": 32484,
+   "intersection_voxels": 32018
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "esophagus",
+   "gt_voxels": 8980,
+   "pred_voxels": 8495,
+   "intersection_voxels": 8018
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "liver",
+   "gt_voxels": 427888,
+   "pred_voxels": 425221,
+   "intersection_voxels": 421875
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "stomach",
+   "gt_voxels": 93693,
+   "pred_voxels": 92464,
+   "intersection_voxels": 91336
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "aorta",
+   "gt_voxels": 62015,
+   "pred_voxels": 61329,
+   "intersection_voxels": 60447
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 18224,
+   "pred_voxels": 18363,
+   "intersection_voxels": 17295
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "pancreas",
+   "gt_voxels": 14015,
+   "pred_voxels": 9915,
+   "intersection_voxels": 9804
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1073,
+   "pred_voxels": 963,
+   "intersection_voxels": 918
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1384,
+   "pred_voxels": 1198,
+   "intersection_voxels": 1133
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "duodenum",
+   "gt_voxels": 12282,
+   "pred_voxels": 12815,
+   "intersection_voxels": 11231
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "spleen",
+   "gt_voxels": 117542,
+   "pred_voxels": 116103,
+   "intersection_voxels": 114694
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "kidney_right",
+   "gt_voxels": 51390,
+   "pred_voxels": 51607,
+   "intersection_voxels": 50616
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "kidney_left",
+   "gt_voxels": 51694,
+   "pred_voxels": 62843,
+   "intersection_voxels": 48778
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "gallbladder",
+   "gt_voxels": 1901,
+   "pred_voxels": 1582,
+   "intersection_voxels": 1558
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "esophagus",
+   "gt_voxels": 4247,
+   "pred_voxels": 4448,
+   "intersection_voxels": 4120
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "liver",
+   "gt_voxels": 580632,
+   "pred_voxels": 582151,
+   "intersection_voxels": 576161
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "stomach",
+   "gt_voxels": 125706,
+   "pred_voxels": 127632,
+   "intersection_voxels": 123599
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "aorta",
+   "gt_voxels": 29895,
+   "pred_voxels": 31140,
+   "intersection_voxels": 28888
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 25217,
+   "pred_voxels": 25108,
+   "intersection_voxels": 23539
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "pancreas",
+   "gt_voxels": 35593,
+   "pred_voxels": 36015,
+   "intersection_voxels": 33384
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1718,
+   "pred_voxels": 1575,
+   "intersection_voxels": 1500
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1348,
+   "pred_voxels": 1264,
+   "intersection_voxels": 1170
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "duodenum",
+   "gt_voxels": 22016,
+   "pred_voxels": 21032,
+   "intersection_voxels": 19472
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 51065,
+   "pred_voxels": 51878,
+   "intersection_voxels": 49512
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "prostate",
+   "gt_voxels": 11788,
+   "pred_voxels": 9317,
+   "intersection_voxels": 9092
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "spleen",
+   "gt_voxels": 0,
+   "pred_voxels": 2566,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "kidney_right",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "kidney_left",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "esophagus",
+   "gt_voxels": 15169,
+   "pred_voxels": 2210,
+   "intersection_voxels": 2062
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "liver",
+   "gt_voxels": 73242,
+   "pred_voxels": 18151,
+   "intersection_voxels": 4770
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "stomach",
+   "gt_voxels": 10950,
+   "pred_voxels": 670,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "aorta",
+   "gt_voxels": 105288,
+   "pred_voxels": 7936,
+   "intersection_voxels": 7936
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 29422,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "pancreas",
+   "gt_voxels": 13194,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1400,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 553,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "duodenum",
+   "gt_voxels": 4744,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 30,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "spleen",
+   "gt_voxels": 90319,
+   "pred_voxels": 90739,
+   "intersection_voxels": 89004
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "kidney_right",
+   "gt_voxels": 72780,
+   "pred_voxels": 73992,
+   "intersection_voxels": 72338
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "kidney_left",
+   "gt_voxels": 73741,
+   "pred_voxels": 73588,
+   "intersection_voxels": 72640
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "gallbladder",
+   "gt_voxels": 16787,
+   "pred_voxels": 16011,
+   "intersection_voxels": 15767
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "esophagus",
+   "gt_voxels": 4294,
+   "pred_voxels": 4188,
+   "intersection_voxels": 3966
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "liver",
+   "gt_voxels": 745078,
+   "pred_voxels": 744080,
+   "intersection_voxels": 736958
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "stomach",
+   "gt_voxels": 73517,
+   "pred_voxels": 76214,
+   "intersection_voxels": 70469
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "aorta",
+   "gt_voxels": 53405,
+   "pred_voxels": 52088,
+   "intersection_voxels": 51242
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 31104,
+   "pred_voxels": 32935,
+   "intersection_voxels": 29205
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "pancreas",
+   "gt_voxels": 14000,
+   "pred_voxels": 14667,
+   "intersection_voxels": 11882
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1975,
+   "pred_voxels": 1744,
+   "intersection_voxels": 1608
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 2080,
+   "pred_voxels": 1579,
+   "intersection_voxels": 1518
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "duodenum",
+   "gt_voxels": 15607,
+   "pred_voxels": 17240,
+   "intersection_voxels": 13172
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 66397,
+   "pred_voxels": 64584,
+   "intersection_voxels": 62069
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "prostate",
+   "gt_voxels": 9591,
+   "pred_voxels": 9258,
+   "intersection_voxels": 8543
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "spleen",
+   "gt_voxels": 60698,
+   "pred_voxels": 61039,
+   "intersection_voxels": 59672
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "kidney_right",
+   "gt_voxels": 59441,
+   "pred_voxels": 58111,
+   "intersection_voxels": 57474
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "kidney_left",
+   "gt_voxels": 47889,
+   "pred_voxels": 46376,
+   "intersection_voxels": 46093
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "esophagus",
+   "gt_voxels": 4331,
+   "pred_voxels": 4774,
+   "intersection_voxels": 4221
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "liver",
+   "gt_voxels": 590677,
+   "pred_voxels": 593320,
+   "intersection_voxels": 583105
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "stomach",
+   "gt_voxels": 120291,
+   "pred_voxels": 124265,
+   "intersection_voxels": 115682
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "aorta",
+   "gt_voxels": 26632,
+   "pred_voxels": 26515,
+   "intersection_voxels": 25648
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 25468,
+   "pred_voxels": 22143,
+   "intersection_voxels": 20743
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "pancreas",
+   "gt_voxels": 15580,
+   "pred_voxels": 20659,
+   "intersection_voxels": 14760
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 571,
+   "pred_voxels": 563,
+   "intersection_voxels": 468
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 852,
+   "pred_voxels": 920,
+   "intersection_voxels": 718
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "duodenum",
+   "gt_voxels": 21080,
+   "pred_voxels": 14300,
+   "intersection_voxels": 13185
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 184910,
+   "pred_voxels": 171979,
+   "intersection_voxels": 170650
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 764,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "spleen",
+   "gt_voxels": 36643,
+   "pred_voxels": 36944,
+   "intersection_voxels": 36079
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "kidney_right",
+   "gt_voxels": 51,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "kidney_left",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "esophagus",
+   "gt_voxels": 13833,
+   "pred_voxels": 11998,
+   "intersection_voxels": 11784
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "liver",
+   "gt_voxels": 307161,
+   "pred_voxels": 306625,
+   "intersection_voxels": 301382
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "stomach",
+   "gt_voxels": 43704,
+   "pred_voxels": 40729,
+   "intersection_voxels": 40361
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "aorta",
+   "gt_voxels": 26860,
+   "pred_voxels": 28162,
+   "intersection_voxels": 26757
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 10910,
+   "pred_voxels": 12389,
+   "intersection_voxels": 10605
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "pancreas",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1146,
+   "pred_voxels": 721,
+   "intersection_voxels": 668
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 178,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "duodenum",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "spleen",
+   "gt_voxels": 82358,
+   "pred_voxels": 82166,
+   "intersection_voxels": 80829
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "kidney_right",
+   "gt_voxels": 36725,
+   "pred_voxels": 36670,
+   "intersection_voxels": 36224
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "kidney_left",
+   "gt_voxels": 36341,
+   "pred_voxels": 35982,
+   "intersection_voxels": 35611
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "gallbladder",
+   "gt_voxels": 14071,
+   "pred_voxels": 12750,
+   "intersection_voxels": 12594
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "esophagus",
+   "gt_voxels": 5862,
+   "pred_voxels": 5545,
+   "intersection_voxels": 5280
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "liver",
+   "gt_voxels": 369042,
+   "pred_voxels": 362121,
+   "intersection_voxels": 359091
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "stomach",
+   "gt_voxels": 53364,
+   "pred_voxels": 55006,
+   "intersection_voxels": 51955
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "aorta",
+   "gt_voxels": 41575,
+   "pred_voxels": 41706,
+   "intersection_voxels": 40603
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 15998,
+   "pred_voxels": 17745,
+   "intersection_voxels": 15276
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "pancreas",
+   "gt_voxels": 17961,
+   "pred_voxels": 17544,
+   "intersection_voxels": 16010
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 477,
+   "pred_voxels": 488,
+   "intersection_voxels": 405
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 509,
+   "pred_voxels": 539,
+   "intersection_voxels": 411
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "duodenum",
+   "gt_voxels": 7678,
+   "pred_voxels": 9290,
+   "intersection_voxels": 6074
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "spleen",
+   "gt_voxels": 36520,
+   "pred_voxels": 36699,
+   "intersection_voxels": 36086
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "kidney_right",
+   "gt_voxels": 33714,
+   "pred_voxels": 33518,
+   "intersection_voxels": 32497
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "kidney_left",
+   "gt_voxels": 21139,
+   "pred_voxels": 21605,
+   "intersection_voxels": 20825
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "gallbladder",
+   "gt_voxels": 251,
+   "pred_voxels": 2039,
+   "intersection_voxels": 243
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "esophagus",
+   "gt_voxels": 7776,
+   "pred_voxels": 7860,
+   "intersection_voxels": 6919
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "liver",
+   "gt_voxels": 352421,
+   "pred_voxels": 361026,
+   "intersection_voxels": 350639
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "stomach",
+   "gt_voxels": 139392,
+   "pred_voxels": 134637,
+   "intersection_voxels": 132443
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "aorta",
+   "gt_voxels": 63433,
+   "pred_voxels": 64400,
+   "intersection_voxels": 62592
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 23938,
+   "pred_voxels": 22981,
+   "intersection_voxels": 21683
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "pancreas",
+   "gt_voxels": 14687,
+   "pred_voxels": 16584,
+   "intersection_voxels": 13051
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 618,
+   "pred_voxels": 495,
+   "intersection_voxels": 457
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1142,
+   "pred_voxels": 809,
+   "intersection_voxels": 769
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "duodenum",
+   "gt_voxels": 9866,
+   "pred_voxels": 10557,
+   "intersection_voxels": 6975
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 33449,
+   "pred_voxels": 38703,
+   "intersection_voxels": 31958
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "spleen",
+   "gt_voxels": 37458,
+   "pred_voxels": 44098,
+   "intersection_voxels": 37151
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "kidney_right",
+   "gt_voxels": 46233,
+   "pred_voxels": 45436,
+   "intersection_voxels": 45140
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "kidney_left",
+   "gt_voxels": 44321,
+   "pred_voxels": 43606,
+   "intersection_voxels": 43361
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "gallbladder",
+   "gt_voxels": 3236,
+   "pred_voxels": 2769,
+   "intersection_voxels": 2612
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "esophagus",
+   "gt_voxels": 3587,
+   "pred_voxels": 3601,
+   "intersection_voxels": 3345
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "liver",
+   "gt_voxels": 610374,
+   "pred_voxels": 607685,
+   "intersection_voxels": 603317
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "stomach",
+   "gt_voxels": 134794,
+   "pred_voxels": 131275,
+   "intersection_voxels": 126330
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "aorta",
+   "gt_voxels": 27325,
+   "pred_voxels": 26947,
+   "intersection_voxels": 26313
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 24855,
+   "pred_voxels": 24295,
+   "intersection_voxels": 22826
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "pancreas",
+   "gt_voxels": 32030,
+   "pred_voxels": 30560,
+   "intersection_voxels": 28877
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1198,
+   "pred_voxels": 1241,
+   "intersection_voxels": 1092
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1297,
+   "pred_voxels": 1493,
+   "intersection_voxels": 1134
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "duodenum",
+   "gt_voxels": 14893,
+   "pred_voxels": 14650,
+   "intersection_voxels": 13420
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 106120,
+   "pred_voxels": 99901,
+   "intersection_voxels": 98542
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 3651,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "spleen",
+   "gt_voxels": 31667,
+   "pred_voxels": 31517,
+   "intersection_voxels": 30675
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "kidney_right",
+   "gt_voxels": 57921,
+   "pred_voxels": 57583,
+   "intersection_voxels": 56847
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "kidney_left",
+   "gt_voxels": 61564,
+   "pred_voxels": 61326,
+   "intersection_voxels": 60674
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "gallbladder",
+   "gt_voxels": 7480,
+   "pred_voxels": 6132,
+   "intersection_voxels": 6036
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "esophagus",
+   "gt_voxels": 14611,
+   "pred_voxels": 14370,
+   "intersection_voxels": 12997
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "liver",
+   "gt_voxels": 493252,
+   "pred_voxels": 490657,
+   "intersection_voxels": 485654
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "stomach",
+   "gt_voxels": 79154,
+   "pred_voxels": 74090,
+   "intersection_voxels": 71430
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "aorta",
+   "gt_voxels": 79814,
+   "pred_voxels": 81203,
+   "intersection_voxels": 78595
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 25825,
+   "pred_voxels": 27745,
+   "intersection_voxels": 24887
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "pancreas",
+   "gt_voxels": 29008,
+   "pred_voxels": 25891,
+   "intersection_voxels": 25167
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 2289,
+   "pred_voxels": 1953,
+   "intersection_voxels": 1879
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 2385,
+   "pred_voxels": 2162,
+   "intersection_voxels": 2032
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "duodenum",
+   "gt_voxels": 25236,
+   "pred_voxels": 25556,
+   "intersection_voxels": 22093
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 8111,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "spleen",
+   "gt_voxels": 89342,
+   "pred_voxels": 87334,
+   "intersection_voxels": 86902
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "kidney_right",
+   "gt_voxels": 48923,
+   "pred_voxels": 48936,
+   "intersection_voxels": 48351
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "kidney_left",
+   "gt_voxels": 52931,
+   "pred_voxels": 52377,
+   "intersection_voxels": 51753
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "gallbladder",
+   "gt_voxels": 2576,
+   "pred_voxels": 2332,
+   "intersection_voxels": 2220
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "esophagus",
+   "gt_voxels": 10712,
+   "pred_voxels": 10656,
+   "intersection_voxels": 9750
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "liver",
+   "gt_voxels": 542375,
+   "pred_voxels": 540164,
+   "intersection_voxels": 534122
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "stomach",
+   "gt_voxels": 170689,
+   "pred_voxels": 165474,
+   "intersection_voxels": 163482
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "aorta",
+   "gt_voxels": 81075,
+   "pred_voxels": 79783,
+   "intersection_voxels": 79022
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 29556,
+   "pred_voxels": 28778,
+   "intersection_voxels": 26910
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "pancreas",
+   "gt_voxels": 28943,
+   "pred_voxels": 27124,
+   "intersection_voxels": 26024
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1373,
+   "pred_voxels": 1241,
+   "intersection_voxels": 1188
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1369,
+   "pred_voxels": 1415,
+   "intersection_voxels": 1234
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "duodenum",
+   "gt_voxels": 13690,
+   "pred_voxels": 12862,
+   "intersection_voxels": 11939
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 65837,
+   "pred_voxels": 63050,
+   "intersection_voxels": 62160
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "prostate",
+   "gt_voxels": 7784,
+   "pred_voxels": 7542,
+   "intersection_voxels": 7184
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "spleen",
+   "gt_voxels": 50125,
+   "pred_voxels": 49985,
+   "intersection_voxels": 49377
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "kidney_right",
+   "gt_voxels": 44364,
+   "pred_voxels": 51903,
+   "intersection_voxels": 43663
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "kidney_left",
+   "gt_voxels": 43857,
+   "pred_voxels": 43740,
+   "intersection_voxels": 43058
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "gallbladder",
+   "gt_voxels": 4362,
+   "pred_voxels": 4562,
+   "intersection_voxels": 4269
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "esophagus",
+   "gt_voxels": 8098,
+   "pred_voxels": 8469,
+   "intersection_voxels": 7357
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "liver",
+   "gt_voxels": 425922,
+   "pred_voxels": 432197,
+   "intersection_voxels": 419713
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "stomach",
+   "gt_voxels": 127573,
+   "pred_voxels": 119000,
+   "intersection_voxels": 109130
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "aorta",
+   "gt_voxels": 77514,
+   "pred_voxels": 80800,
+   "intersection_voxels": 75855
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 20730,
+   "pred_voxels": 19439,
+   "intersection_voxels": 17793
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "pancreas",
+   "gt_voxels": 14893,
+   "pred_voxels": 15183,
+   "intersection_voxels": 12905
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1142,
+   "pred_voxels": 1106,
+   "intersection_voxels": 997
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 928,
+   "pred_voxels": 820,
+   "intersection_voxels": 756
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "duodenum",
+   "gt_voxels": 14080,
+   "pred_voxels": 13561,
+   "intersection_voxels": 10706
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 44673,
+   "pred_voxels": 40216,
+   "intersection_voxels": 38173
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "spleen",
+   "gt_voxels": 106207,
+   "pred_voxels": 105666,
+   "intersection_voxels": 104827
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "kidney_right",
+   "gt_voxels": 44851,
+   "pred_voxels": 45885,
+   "intersection_voxels": 44439
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "kidney_left",
+   "gt_voxels": 49803,
+   "pred_voxels": 49536,
+   "intersection_voxels": 48919
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "gallbladder",
+   "gt_voxels": 14741,
+   "pred_voxels": 13508,
+   "intersection_voxels": 13288
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "esophagus",
+   "gt_voxels": 12512,
+   "pred_voxels": 10504,
+   "intersection_voxels": 9939
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "liver",
+   "gt_voxels": 423546,
+   "pred_voxels": 428412,
+   "intersection_voxels": 420017
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "stomach",
+   "gt_voxels": 41281,
+   "pred_voxels": 67957,
+   "intersection_voxels": 39520
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "aorta",
+   "gt_voxels": 76942,
+   "pred_voxels": 79234,
+   "intersection_voxels": 75299
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 17240,
+   "pred_voxels": 31010,
+   "intersection_voxels": 14064
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "pancreas",
+   "gt_voxels": 11917,
+   "pred_voxels": 10317,
+   "intersection_voxels": 9559
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 892,
+   "pred_voxels": 591,
+   "intersection_voxels": 531
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1071,
+   "pred_voxels": 1037,
+   "intersection_voxels": 967
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "duodenum",
+   "gt_voxels": 19127,
+   "pred_voxels": 24967,
+   "intersection_voxels": 14964
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 24664,
+   "pred_voxels": 23554,
+   "intersection_voxels": 22153
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 2024,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "spleen",
+   "gt_voxels": 69642,
+   "pred_voxels": 69358,
+   "intersection_voxels": 68725
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "kidney_right",
+   "gt_voxels": 12920,
+   "pred_voxels": 12907,
+   "intersection_voxels": 12704
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "kidney_left",
+   "gt_voxels": 7392,
+   "pred_voxels": 7695,
+   "intersection_voxels": 7359
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "esophagus",
+   "gt_voxels": 16871,
+   "pred_voxels": 16661,
+   "intersection_voxels": 15162
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "liver",
+   "gt_voxels": 340968,
+   "pred_voxels": 340997,
+   "intersection_voxels": 336717
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "stomach",
+   "gt_voxels": 84291,
+   "pred_voxels": 82310,
+   "intersection_voxels": 80689
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "aorta",
+   "gt_voxels": 108230,
+   "pred_voxels": 107398,
+   "intersection_voxels": 105918
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 10934,
+   "pred_voxels": 13127,
+   "intersection_voxels": 10488
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "pancreas",
+   "gt_voxels": 6722,
+   "pred_voxels": 5977,
+   "intersection_voxels": 4976
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1349,
+   "pred_voxels": 1286,
+   "intersection_voxels": 1097
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1258,
+   "pred_voxels": 1215,
+   "intersection_voxels": 940
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "duodenum",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "spleen",
+   "gt_voxels": 149138,
+   "pred_voxels": 140102,
+   "intersection_voxels": 136597
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "kidney_right",
+   "gt_voxels": 92748,
+   "pred_voxels": 90989,
+   "intersection_voxels": 85477
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "kidney_left",
+   "gt_voxels": 102503,
+   "pred_voxels": 96445,
+   "intersection_voxels": 92042
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "gallbladder",
+   "gt_voxels": 5942,
+   "pred_voxels": 1866,
+   "intersection_voxels": 1764
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "esophagus",
+   "gt_voxels": 7708,
+   "pred_voxels": 6526,
+   "intersection_voxels": 5999
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "liver",
+   "gt_voxels": 898936,
+   "pred_voxels": 858828,
+   "intersection_voxels": 845352
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "stomach",
+   "gt_voxels": 281739,
+   "pred_voxels": 247033,
+   "intersection_voxels": 240807
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "aorta",
+   "gt_voxels": 63766,
+   "pred_voxels": 59465,
+   "intersection_voxels": 57549
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 42970,
+   "pred_voxels": 31132,
+   "intersection_voxels": 27212
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "pancreas",
+   "gt_voxels": 23109,
+   "pred_voxels": 26705,
+   "intersection_voxels": 16315
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1583,
+   "pred_voxels": 748,
+   "intersection_voxels": 566
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 3242,
+   "pred_voxels": 2021,
+   "intersection_voxels": 1677
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "duodenum",
+   "gt_voxels": 22262,
+   "pred_voxels": 16535,
+   "intersection_voxels": 5452
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 40448,
+   "pred_voxels": 55504,
+   "intersection_voxels": 39163
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "prostate",
+   "gt_voxels": 25407,
+   "pred_voxels": 16263,
+   "intersection_voxels": 14830
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "spleen",
+   "gt_voxels": 23474,
+   "pred_voxels": 21669,
+   "intersection_voxels": 21316
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "kidney_right",
+   "gt_voxels": 37152,
+   "pred_voxels": 35215,
+   "intersection_voxels": 34495
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "kidney_left",
+   "gt_voxels": 39362,
+   "pred_voxels": 37915,
+   "intersection_voxels": 37193
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "gallbladder",
+   "gt_voxels": 6073,
+   "pred_voxels": 5061,
+   "intersection_voxels": 4885
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "esophagus",
+   "gt_voxels": 2031,
+   "pred_voxels": 1430,
+   "intersection_voxels": 1264
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "liver",
+   "gt_voxels": 259948,
+   "pred_voxels": 251440,
+   "intersection_voxels": 245966
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "stomach",
+   "gt_voxels": 56564,
+   "pred_voxels": 50583,
+   "intersection_voxels": 48057
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "aorta",
+   "gt_voxels": 14705,
+   "pred_voxels": 14069,
+   "intersection_voxels": 13369
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 21791,
+   "pred_voxels": 19491,
+   "intersection_voxels": 18858
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "pancreas",
+   "gt_voxels": 16359,
+   "pred_voxels": 12228,
+   "intersection_voxels": 10962
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 675,
+   "pred_voxels": 429,
+   "intersection_voxels": 400
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 921,
+   "pred_voxels": 530,
+   "intersection_voxels": 508
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "duodenum",
+   "gt_voxels": 11148,
+   "pred_voxels": 9180,
+   "intersection_voxels": 6843
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 8646,
+   "pred_voxels": 14787,
+   "intersection_voxels": 8194
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "prostate",
+   "gt_voxels": 17976,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "spleen",
+   "gt_voxels": 95229,
+   "pred_voxels": 35225,
+   "intersection_voxels": 35105
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "kidney_right",
+   "gt_voxels": 57061,
+   "pred_voxels": 53715,
+   "intersection_voxels": 49030
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "kidney_left",
+   "gt_voxels": 623234,
+   "pred_voxels": 12138,
+   "intersection_voxels": 10989
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "gallbladder",
+   "gt_voxels": 25676,
+   "pred_voxels": 6433,
+   "intersection_voxels": 2687
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "esophagus",
+   "gt_voxels": 4601,
+   "pred_voxels": 1691,
+   "intersection_voxels": 1300
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "liver",
+   "gt_voxels": 448031,
+   "pred_voxels": 643745,
+   "intersection_voxels": 415369
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "stomach",
+   "gt_voxels": 256718,
+   "pred_voxels": 158678,
+   "intersection_voxels": 148965
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "aorta",
+   "gt_voxels": 70223,
+   "pred_voxels": 54324,
+   "intersection_voxels": 49042
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 21615,
+   "pred_voxels": 13836,
+   "intersection_voxels": 10711
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "pancreas",
+   "gt_voxels": 17774,
+   "pred_voxels": 9498,
+   "intersection_voxels": 5233
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1421,
+   "pred_voxels": 790,
+   "intersection_voxels": 576
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 413,
+   "pred_voxels": 699,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "duodenum",
+   "gt_voxels": 46625,
+   "pred_voxels": 19308,
+   "intersection_voxels": 15728
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 21542,
+   "pred_voxels": 40777,
+   "intersection_voxels": 17713
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "prostate",
+   "gt_voxels": 35733,
+   "pred_voxels": 18417,
+   "intersection_voxels": 17008
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "spleen",
+   "gt_voxels": 161519,
+   "pred_voxels": 147066,
+   "intersection_voxels": 146222
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "kidney_right",
+   "gt_voxels": 34987,
+   "pred_voxels": 33836,
+   "intersection_voxels": 33164
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "kidney_left",
+   "gt_voxels": 30784,
+   "pred_voxels": 30307,
+   "intersection_voxels": 29276
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "gallbladder",
+   "gt_voxels": 17464,
+   "pred_voxels": 1965,
+   "intersection_voxels": 1785
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "esophagus",
+   "gt_voxels": 4649,
+   "pred_voxels": 4051,
+   "intersection_voxels": 3511
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "liver",
+   "gt_voxels": 644312,
+   "pred_voxels": 640470,
+   "intersection_voxels": 617371
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "stomach",
+   "gt_voxels": 71126,
+   "pred_voxels": 58871,
+   "intersection_voxels": 56843
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "aorta",
+   "gt_voxels": 33498,
+   "pred_voxels": 30390,
+   "intersection_voxels": 28995
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22905,
+   "pred_voxels": 31299,
+   "intersection_voxels": 13370
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "pancreas",
+   "gt_voxels": 18664,
+   "pred_voxels": 45884,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 854,
+   "pred_voxels": 831,
+   "intersection_voxels": 523
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 975,
+   "pred_voxels": 480,
+   "intersection_voxels": 433
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "duodenum",
+   "gt_voxels": 31137,
+   "pred_voxels": 9351,
+   "intersection_voxels": 104
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 46429,
+   "pred_voxels": 47757,
+   "intersection_voxels": 44810
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "prostate",
+   "gt_voxels": 10151,
+   "pred_voxels": 6847,
+   "intersection_voxels": 6689
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "spleen",
+   "gt_voxels": 316703,
+   "pred_voxels": 287842,
+   "intersection_voxels": 285698
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "kidney_right",
+   "gt_voxels": 114062,
+   "pred_voxels": 118867,
+   "intersection_voxels": 110824
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "kidney_left",
+   "gt_voxels": 111409,
+   "pred_voxels": 112160,
+   "intersection_voxels": 105934
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "gallbladder",
+   "gt_voxels": 12275,
+   "pred_voxels": 8733,
+   "intersection_voxels": 8602
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "esophagus",
+   "gt_voxels": 10050,
+   "pred_voxels": 8787,
+   "intersection_voxels": 7311
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "liver",
+   "gt_voxels": 1127813,
+   "pred_voxels": 1086052,
+   "intersection_voxels": 1064676
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "stomach",
+   "gt_voxels": 104349,
+   "pred_voxels": 111566,
+   "intersection_voxels": 97221
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "aorta",
+   "gt_voxels": 71380,
+   "pred_voxels": 71152,
+   "intersection_voxels": 64682
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 47561,
+   "pred_voxels": 35996,
+   "intersection_voxels": 32945
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "pancreas",
+   "gt_voxels": 74373,
+   "pred_voxels": 68166,
+   "intersection_voxels": 61756
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 2104,
+   "pred_voxels": 2019,
+   "intersection_voxels": 1788
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 3742,
+   "pred_voxels": 3706,
+   "intersection_voxels": 2956
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "duodenum",
+   "gt_voxels": 28981,
+   "pred_voxels": 28883,
+   "intersection_voxels": 21769
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 31956,
+   "pred_voxels": 32212,
+   "intersection_voxels": 24973
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "prostate",
+   "gt_voxels": 25875,
+   "pred_voxels": 14923,
+   "intersection_voxels": 14522
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "spleen",
+   "gt_voxels": 103273,
+   "pred_voxels": 88870,
+   "intersection_voxels": 88630
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "kidney_right",
+   "gt_voxels": 47940,
+   "pred_voxels": 45713,
+   "intersection_voxels": 45123
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "kidney_left",
+   "gt_voxels": 58117,
+   "pred_voxels": 55685,
+   "intersection_voxels": 54794
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "gallbladder",
+   "gt_voxels": 7372,
+   "pred_voxels": 5123,
+   "intersection_voxels": 4776
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "esophagus",
+   "gt_voxels": 5119,
+   "pred_voxels": 7998,
+   "intersection_voxels": 3607
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "liver",
+   "gt_voxels": 488960,
+   "pred_voxels": 470128,
+   "intersection_voxels": 461702
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "stomach",
+   "gt_voxels": 55830,
+   "pred_voxels": 48839,
+   "intersection_voxels": 45212
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "aorta",
+   "gt_voxels": 54385,
+   "pred_voxels": 58167,
+   "intersection_voxels": 51336
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 23468,
+   "pred_voxels": 20320,
+   "intersection_voxels": 18892
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "pancreas",
+   "gt_voxels": 36648,
+   "pred_voxels": 26254,
+   "intersection_voxels": 23738
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 2510,
+   "pred_voxels": 1093,
+   "intersection_voxels": 956
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 3187,
+   "pred_voxels": 939,
+   "intersection_voxels": 819
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "duodenum",
+   "gt_voxels": 15014,
+   "pred_voxels": 8281,
+   "intersection_voxels": 6897
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "spleen",
+   "gt_voxels": 26857,
+   "pred_voxels": 24901,
+   "intersection_voxels": 24407
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "kidney_right",
+   "gt_voxels": 40790,
+   "pred_voxels": 40895,
+   "intersection_voxels": 39020
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "kidney_left",
+   "gt_voxels": 49249,
+   "pred_voxels": 48835,
+   "intersection_voxels": 47106
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "gallbladder",
+   "gt_voxels": 22306,
+   "pred_voxels": 14021,
+   "intersection_voxels": 13796
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "esophagus",
+   "gt_voxels": 18577,
+   "pred_voxels": 15644,
+   "intersection_voxels": 9689
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "liver",
+   "gt_voxels": 341736,
+   "pred_voxels": 332543,
+   "intersection_voxels": 323250
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "stomach",
+   "gt_voxels": 0,
+   "pred_voxels": 18978,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "aorta",
+   "gt_voxels": 83105,
+   "pred_voxels": 83149,
+   "intersection_voxels": 75055
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22016,
+   "pred_voxels": 15897,
+   "intersection_voxels": 15165
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "pancreas",
+   "gt_voxels": 21904,
+   "pred_voxels": 22154,
+   "intersection_voxels": 18016
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1062,
+   "pred_voxels": 883,
+   "intersection_voxels": 773
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1279,
+   "pred_voxels": 1006,
+   "intersection_voxels": 871
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "duodenum",
+   "gt_voxels": 15268,
+   "pred_voxels": 17085,
+   "intersection_voxels": 7439
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 71814,
+   "pred_voxels": 38620,
+   "intersection_voxels": 34982
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "prostate",
+   "gt_voxels": 9445,
+   "pred_voxels": 7174,
+   "intersection_voxels": 7069
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "spleen",
+   "gt_voxels": 41989,
+   "pred_voxels": 38710,
+   "intersection_voxels": 38021
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "kidney_right",
+   "gt_voxels": 48521,
+   "pred_voxels": 45277,
+   "intersection_voxels": 44693
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "kidney_left",
+   "gt_voxels": 44618,
+   "pred_voxels": 41329,
+   "intersection_voxels": 40919
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "gallbladder",
+   "gt_voxels": 4454,
+   "pred_voxels": 2330,
+   "intersection_voxels": 2131
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "esophagus",
+   "gt_voxels": 2591,
+   "pred_voxels": 1987,
+   "intersection_voxels": 1871
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "liver",
+   "gt_voxels": 389722,
+   "pred_voxels": 376522,
+   "intersection_voxels": 370179
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "stomach",
+   "gt_voxels": 207239,
+   "pred_voxels": 155069,
+   "intersection_voxels": 152780
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "aorta",
+   "gt_voxels": 21253,
+   "pred_voxels": 18987,
+   "intersection_voxels": 18619
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 29665,
+   "pred_voxels": 26030,
+   "intersection_voxels": 25209
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "pancreas",
+   "gt_voxels": 18237,
+   "pred_voxels": 17888,
+   "intersection_voxels": 13066
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1036,
+   "pred_voxels": 773,
+   "intersection_voxels": 645
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1326,
+   "pred_voxels": 924,
+   "intersection_voxels": 799
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "duodenum",
+   "gt_voxels": 26920,
+   "pred_voxels": 12568,
+   "intersection_voxels": 8864
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 35963,
+   "pred_voxels": 42330,
+   "intersection_voxels": 34071
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "prostate",
+   "gt_voxels": 24330,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "spleen",
+   "gt_voxels": 45543,
+   "pred_voxels": 43073,
+   "intersection_voxels": 41828
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "kidney_right",
+   "gt_voxels": 29217,
+   "pred_voxels": 30428,
+   "intersection_voxels": 27918
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "kidney_left",
+   "gt_voxels": 29648,
+   "pred_voxels": 30626,
+   "intersection_voxels": 28874
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "gallbladder",
+   "gt_voxels": 6645,
+   "pred_voxels": 5027,
+   "intersection_voxels": 4843
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "esophagus",
+   "gt_voxels": 2158,
+   "pred_voxels": 1630,
+   "intersection_voxels": 1439
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "liver",
+   "gt_voxels": 282688,
+   "pred_voxels": 272479,
+   "intersection_voxels": 266267
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "stomach",
+   "gt_voxels": 80925,
+   "pred_voxels": 80901,
+   "intersection_voxels": 76228
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "aorta",
+   "gt_voxels": 17406,
+   "pred_voxels": 17871,
+   "intersection_voxels": 15627
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22513,
+   "pred_voxels": 16759,
+   "intersection_voxels": 15560
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "pancreas",
+   "gt_voxels": 16388,
+   "pred_voxels": 16244,
+   "intersection_voxels": 13137
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 750,
+   "pred_voxels": 654,
+   "intersection_voxels": 545
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 848,
+   "pred_voxels": 990,
+   "intersection_voxels": 699
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "duodenum",
+   "gt_voxels": 11705,
+   "pred_voxels": 9939,
+   "intersection_voxels": 8153
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 30966,
+   "pred_voxels": 38134,
+   "intersection_voxels": 29280
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "prostate",
+   "gt_voxels": 49058,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "spleen",
+   "gt_voxels": 69268,
+   "pred_voxels": 68472,
+   "intersection_voxels": 64748
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "kidney_right",
+   "gt_voxels": 51603,
+   "pred_voxels": 56077,
+   "intersection_voxels": 50098
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "kidney_left",
+   "gt_voxels": 56224,
+   "pred_voxels": 60630,
+   "intersection_voxels": 54758
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "gallbladder",
+   "gt_voxels": 2433,
+   "pred_voxels": 1262,
+   "intersection_voxels": 1191
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "esophagus",
+   "gt_voxels": 9428,
+   "pred_voxels": 6297,
+   "intersection_voxels": 4428
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "liver",
+   "gt_voxels": 595247,
+   "pred_voxels": 601074,
+   "intersection_voxels": 571408
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "stomach",
+   "gt_voxels": 302710,
+   "pred_voxels": 258507,
+   "intersection_voxels": 253689
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "aorta",
+   "gt_voxels": 65267,
+   "pred_voxels": 72589,
+   "intersection_voxels": 59865
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 25273,
+   "pred_voxels": 23010,
+   "intersection_voxels": 19742
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "pancreas",
+   "gt_voxels": 31221,
+   "pred_voxels": 24545,
+   "intersection_voxels": 22211
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1011,
+   "pred_voxels": 1446,
+   "intersection_voxels": 759
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1239,
+   "pred_voxels": 1580,
+   "intersection_voxels": 1179
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "duodenum",
+   "gt_voxels": 26037,
+   "pred_voxels": 25545,
+   "intersection_voxels": 20980
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 16313,
+   "pred_voxels": 20626,
+   "intersection_voxels": 15762
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "prostate",
+   "gt_voxels": 12713,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "spleen",
+   "gt_voxels": 78135,
+   "pred_voxels": 70713,
+   "intersection_voxels": 69025
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "kidney_right",
+   "gt_voxels": 41676,
+   "pred_voxels": 44369,
+   "intersection_voxels": 37047
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "kidney_left",
+   "gt_voxels": 48638,
+   "pred_voxels": 45963,
+   "intersection_voxels": 44411
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "gallbladder",
+   "gt_voxels": 8454,
+   "pred_voxels": 9507,
+   "intersection_voxels": 6048
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "esophagus",
+   "gt_voxels": 3142,
+   "pred_voxels": 2025,
+   "intersection_voxels": 1817
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "liver",
+   "gt_voxels": 401302,
+   "pred_voxels": 385197,
+   "intersection_voxels": 376171
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "stomach",
+   "gt_voxels": 116767,
+   "pred_voxels": 92334,
+   "intersection_voxels": 88655
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "aorta",
+   "gt_voxels": 27390,
+   "pred_voxels": 25935,
+   "intersection_voxels": 24033
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 16337,
+   "pred_voxels": 13362,
+   "intersection_voxels": 9376
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "pancreas",
+   "gt_voxels": 13788,
+   "pred_voxels": 15056,
+   "intersection_voxels": 10701
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1531,
+   "pred_voxels": 601,
+   "intersection_voxels": 530
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1606,
+   "pred_voxels": 350,
+   "intersection_voxels": 316
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "duodenum",
+   "gt_voxels": 29488,
+   "pred_voxels": 12142,
+   "intersection_voxels": 9815
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 26995,
+   "pred_voxels": 40036,
+   "intersection_voxels": 26241
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "prostate",
+   "gt_voxels": 4793,
+   "pred_voxels": 3903,
+   "intersection_voxels": 2547
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "spleen",
+   "gt_voxels": 43832,
+   "pred_voxels": 40864,
+   "intersection_voxels": 40163
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "kidney_right",
+   "gt_voxels": 39159,
+   "pred_voxels": 39638,
+   "intersection_voxels": 37556
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "kidney_left",
+   "gt_voxels": 39676,
+   "pred_voxels": 39902,
+   "intersection_voxels": 38169
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "gallbladder",
+   "gt_voxels": 10455,
+   "pred_voxels": 12215,
+   "intersection_voxels": 7930
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "esophagus",
+   "gt_voxels": 6457,
+   "pred_voxels": 8399,
+   "intersection_voxels": 5695
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "liver",
+   "gt_voxels": 306921,
+   "pred_voxels": 294245,
+   "intersection_voxels": 283999
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "stomach",
+   "gt_voxels": 147689,
+   "pred_voxels": 113035,
+   "intersection_voxels": 111415
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "aorta",
+   "gt_voxels": 33279,
+   "pred_voxels": 30927,
+   "intersection_voxels": 30026
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22262,
+   "pred_voxels": 21488,
+   "intersection_voxels": 19403
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "pancreas",
+   "gt_voxels": 18864,
+   "pred_voxels": 17956,
+   "intersection_voxels": 15175
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1124,
+   "pred_voxels": 948,
+   "intersection_voxels": 828
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1142,
+   "pred_voxels": 1129,
+   "intersection_voxels": 943
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "duodenum",
+   "gt_voxels": 16789,
+   "pred_voxels": 18528,
+   "intersection_voxels": 12476
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 70150,
+   "pred_voxels": 70350,
+   "intersection_voxels": 63967
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "prostate",
+   "gt_voxels": 13858,
+   "pred_voxels": 9659,
+   "intersection_voxels": 9124
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "spleen",
+   "gt_voxels": 131138,
+   "pred_voxels": 111476,
+   "intersection_voxels": 110788
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "kidney_right",
+   "gt_voxels": 37371,
+   "pred_voxels": 36430,
+   "intersection_voxels": 35188
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "kidney_left",
+   "gt_voxels": 42465,
+   "pred_voxels": 40052,
+   "intersection_voxels": 39256
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "gallbladder",
+   "gt_voxels": 12394,
+   "pred_voxels": 10135,
+   "intersection_voxels": 9536
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "esophagus",
+   "gt_voxels": 2888,
+   "pred_voxels": 2515,
+   "intersection_voxels": 2223
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "liver",
+   "gt_voxels": 474498,
+   "pred_voxels": 457648,
+   "intersection_voxels": 446866
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "stomach",
+   "gt_voxels": 55726,
+   "pred_voxels": 49058,
+   "intersection_voxels": 45278
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "aorta",
+   "gt_voxels": 19613,
+   "pred_voxels": 18367,
+   "intersection_voxels": 17542
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 37261,
+   "pred_voxels": 30697,
+   "intersection_voxels": 29911
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "pancreas",
+   "gt_voxels": 14124,
+   "pred_voxels": 15481,
+   "intersection_voxels": 10204
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1208,
+   "pred_voxels": 696,
+   "intersection_voxels": 581
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1220,
+   "pred_voxels": 719,
+   "intersection_voxels": 608
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "duodenum",
+   "gt_voxels": 15179,
+   "pred_voxels": 7349,
+   "intersection_voxels": 6661
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 162024,
+   "pred_voxels": 150401,
+   "intersection_voxels": 147410
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "prostate",
+   "gt_voxels": 8421,
+   "pred_voxels": 6636,
+   "intersection_voxels": 6048
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "spleen",
+   "gt_voxels": 202930,
+   "pred_voxels": 176155,
+   "intersection_voxels": 174993
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "kidney_right",
+   "gt_voxels": 40577,
+   "pred_voxels": 39692,
+   "intersection_voxels": 38551
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "kidney_left",
+   "gt_voxels": 43711,
+   "pred_voxels": 40662,
+   "intersection_voxels": 40060
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "esophagus",
+   "gt_voxels": 7764,
+   "pred_voxels": 10073,
+   "intersection_voxels": 5571
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "liver",
+   "gt_voxels": 317947,
+   "pred_voxels": 318617,
+   "intersection_voxels": 303757
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "stomach",
+   "gt_voxels": 88383,
+   "pred_voxels": 92358,
+   "intersection_voxels": 76405
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "aorta",
+   "gt_voxels": 55902,
+   "pred_voxels": 58967,
+   "intersection_voxels": 51577
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 20427,
+   "pred_voxels": 17917,
+   "intersection_voxels": 16747
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "pancreas",
+   "gt_voxels": 10517,
+   "pred_voxels": 18499,
+   "intersection_voxels": 7339
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1001,
+   "pred_voxels": 765,
+   "intersection_voxels": 614
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1544,
+   "pred_voxels": 845,
+   "intersection_voxels": 662
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "duodenum",
+   "gt_voxels": 28817,
+   "pred_voxels": 11864,
+   "intersection_voxels": 11480
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 75578,
+   "pred_voxels": 97571,
+   "intersection_voxels": 74154
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "prostate",
+   "gt_voxels": 4512,
+   "pred_voxels": 3115,
+   "intersection_voxels": 2800
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "spleen",
+   "gt_voxels": 58345,
+   "pred_voxels": 51986,
+   "intersection_voxels": 51468
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "kidney_right",
+   "gt_voxels": 42003,
+   "pred_voxels": 40161,
+   "intersection_voxels": 39461
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "kidney_left",
+   "gt_voxels": 39372,
+   "pred_voxels": 39112,
+   "intersection_voxels": 37984
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "gallbladder",
+   "gt_voxels": 8392,
+   "pred_voxels": 5510,
+   "intersection_voxels": 5330
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "esophagus",
+   "gt_voxels": 2624,
+   "pred_voxels": 1236,
+   "intersection_voxels": 1178
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "liver",
+   "gt_voxels": 373689,
+   "pred_voxels": 357009,
+   "intersection_voxels": 349482
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "stomach",
+   "gt_voxels": 74144,
+   "pred_voxels": 67422,
+   "intersection_voxels": 62944
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "aorta",
+   "gt_voxels": 17894,
+   "pred_voxels": 16195,
+   "intersection_voxels": 15848
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 23975,
+   "pred_voxels": 18369,
+   "intersection_voxels": 17447
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "pancreas",
+   "gt_voxels": 21353,
+   "pred_voxels": 19685,
+   "intersection_voxels": 16021
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 698,
+   "pred_voxels": 587,
+   "intersection_voxels": 448
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 879,
+   "pred_voxels": 767,
+   "intersection_voxels": 592
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "duodenum",
+   "gt_voxels": 15349,
+   "pred_voxels": 9168,
+   "intersection_voxels": 6105
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 23651,
+   "pred_voxels": 30021,
+   "intersection_voxels": 22345
+  },
+  {
+   "arm": "w",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "prostate",
+   "gt_voxels": 13093,
+   "pred_voxels": 9623,
+   "intersection_voxels": 9200
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "spleen",
+   "gt_voxels": 63194,
+   "pred_voxels": 61271,
+   "intersection_voxels": 60957
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "kidney_right",
+   "gt_voxels": 36995,
+   "pred_voxels": 37328,
+   "intersection_voxels": 36675
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "kidney_left",
+   "gt_voxels": 39119,
+   "pred_voxels": 39029,
+   "intersection_voxels": 38442
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "gallbladder",
+   "gt_voxels": 3057,
+   "pred_voxels": 2612,
+   "intersection_voxels": 2510
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "esophagus",
+   "gt_voxels": 4039,
+   "pred_voxels": 4003,
+   "intersection_voxels": 3776
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "liver",
+   "gt_voxels": 441029,
+   "pred_voxels": 438703,
+   "intersection_voxels": 433406
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "stomach",
+   "gt_voxels": 66899,
+   "pred_voxels": 65814,
+   "intersection_voxels": 63754
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "aorta",
+   "gt_voxels": 76621,
+   "pred_voxels": 73254,
+   "intersection_voxels": 72346
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22314,
+   "pred_voxels": 23452,
+   "intersection_voxels": 20721
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "pancreas",
+   "gt_voxels": 17555,
+   "pred_voxels": 16036,
+   "intersection_voxels": 15229
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1029,
+   "pred_voxels": 828,
+   "intersection_voxels": 768
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 976,
+   "pred_voxels": 1024,
+   "intersection_voxels": 797
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "duodenum",
+   "gt_voxels": 15651,
+   "pred_voxels": 15407,
+   "intersection_voxels": 13847
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 50158,
+   "pred_voxels": 52367,
+   "intersection_voxels": 48881
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0045",
+   "class_name": "prostate",
+   "gt_voxels": 10234,
+   "pred_voxels": 9507,
+   "intersection_voxels": 8725
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "spleen",
+   "gt_voxels": 35902,
+   "pred_voxels": 35951,
+   "intersection_voxels": 35481
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "kidney_right",
+   "gt_voxels": 35096,
+   "pred_voxels": 35032,
+   "intersection_voxels": 34350
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "kidney_left",
+   "gt_voxels": 32565,
+   "pred_voxels": 32852,
+   "intersection_voxels": 32202
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "esophagus",
+   "gt_voxels": 8980,
+   "pred_voxels": 8629,
+   "intersection_voxels": 8174
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "liver",
+   "gt_voxels": 427888,
+   "pred_voxels": 423402,
+   "intersection_voxels": 420465
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "stomach",
+   "gt_voxels": 93693,
+   "pred_voxels": 93378,
+   "intersection_voxels": 91981
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "aorta",
+   "gt_voxels": 62015,
+   "pred_voxels": 61420,
+   "intersection_voxels": 60447
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 18224,
+   "pred_voxels": 18117,
+   "intersection_voxels": 17004
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "pancreas",
+   "gt_voxels": 14015,
+   "pred_voxels": 10269,
+   "intersection_voxels": 10099
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1073,
+   "pred_voxels": 994,
+   "intersection_voxels": 931
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1384,
+   "pred_voxels": 1196,
+   "intersection_voxels": 1124
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "duodenum",
+   "gt_voxels": 12282,
+   "pred_voxels": 11621,
+   "intersection_voxels": 10695
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0071",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "spleen",
+   "gt_voxels": 117542,
+   "pred_voxels": 113089,
+   "intersection_voxels": 112787
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "kidney_right",
+   "gt_voxels": 51390,
+   "pred_voxels": 51527,
+   "intersection_voxels": 50563
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "kidney_left",
+   "gt_voxels": 51694,
+   "pred_voxels": 58165,
+   "intersection_voxels": 48827
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "gallbladder",
+   "gt_voxels": 1901,
+   "pred_voxels": 1538,
+   "intersection_voxels": 1518
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "esophagus",
+   "gt_voxels": 4247,
+   "pred_voxels": 4233,
+   "intersection_voxels": 4032
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "liver",
+   "gt_voxels": 580632,
+   "pred_voxels": 582853,
+   "intersection_voxels": 575749
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "stomach",
+   "gt_voxels": 125706,
+   "pred_voxels": 127646,
+   "intersection_voxels": 123774
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "aorta",
+   "gt_voxels": 29895,
+   "pred_voxels": 29560,
+   "intersection_voxels": 28279
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 25217,
+   "pred_voxels": 24890,
+   "intersection_voxels": 23377
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "pancreas",
+   "gt_voxels": 35593,
+   "pred_voxels": 35699,
+   "intersection_voxels": 33297
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1718,
+   "pred_voxels": 1612,
+   "intersection_voxels": 1521
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1348,
+   "pred_voxels": 1234,
+   "intersection_voxels": 1147
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "duodenum",
+   "gt_voxels": 22016,
+   "pred_voxels": 21672,
+   "intersection_voxels": 19898
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 51065,
+   "pred_voxels": 52075,
+   "intersection_voxels": 49504
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0147",
+   "class_name": "prostate",
+   "gt_voxels": 11788,
+   "pred_voxels": 9285,
+   "intersection_voxels": 9032
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "spleen",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "kidney_right",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "kidney_left",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "esophagus",
+   "gt_voxels": 15169,
+   "pred_voxels": 2214,
+   "intersection_voxels": 2070
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "liver",
+   "gt_voxels": 73242,
+   "pred_voxels": 7551,
+   "intersection_voxels": 7259
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "stomach",
+   "gt_voxels": 10950,
+   "pred_voxels": 1668,
+   "intersection_voxels": 13
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "aorta",
+   "gt_voxels": 105288,
+   "pred_voxels": 30390,
+   "intersection_voxels": 30290
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 29422,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "pancreas",
+   "gt_voxels": 13194,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1400,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 553,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "duodenum",
+   "gt_voxels": 4744,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 30,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0209",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "spleen",
+   "gt_voxels": 90319,
+   "pred_voxels": 88683,
+   "intersection_voxels": 87877
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "kidney_right",
+   "gt_voxels": 72780,
+   "pred_voxels": 72857,
+   "intersection_voxels": 71813
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "kidney_left",
+   "gt_voxels": 73741,
+   "pred_voxels": 72538,
+   "intersection_voxels": 71895
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "gallbladder",
+   "gt_voxels": 16787,
+   "pred_voxels": 15981,
+   "intersection_voxels": 15727
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "esophagus",
+   "gt_voxels": 4294,
+   "pred_voxels": 4294,
+   "intersection_voxels": 4010
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "liver",
+   "gt_voxels": 745078,
+   "pred_voxels": 744956,
+   "intersection_voxels": 737205
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "stomach",
+   "gt_voxels": 73517,
+   "pred_voxels": 76140,
+   "intersection_voxels": 69528
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "aorta",
+   "gt_voxels": 53405,
+   "pred_voxels": 51290,
+   "intersection_voxels": 50674
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 31104,
+   "pred_voxels": 33206,
+   "intersection_voxels": 29392
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "pancreas",
+   "gt_voxels": 14000,
+   "pred_voxels": 15061,
+   "intersection_voxels": 11759
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1975,
+   "pred_voxels": 1770,
+   "intersection_voxels": 1638
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 2080,
+   "pred_voxels": 1625,
+   "intersection_voxels": 1533
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "duodenum",
+   "gt_voxels": 15607,
+   "pred_voxels": 16149,
+   "intersection_voxels": 12580
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 66397,
+   "pred_voxels": 65629,
+   "intersection_voxels": 62683
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0319",
+   "class_name": "prostate",
+   "gt_voxels": 9591,
+   "pred_voxels": 9293,
+   "intersection_voxels": 8608
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "spleen",
+   "gt_voxels": 60698,
+   "pred_voxels": 60914,
+   "intersection_voxels": 59540
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "kidney_right",
+   "gt_voxels": 59441,
+   "pred_voxels": 58166,
+   "intersection_voxels": 57326
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "kidney_left",
+   "gt_voxels": 47889,
+   "pred_voxels": 46043,
+   "intersection_voxels": 45727
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "esophagus",
+   "gt_voxels": 4331,
+   "pred_voxels": 4763,
+   "intersection_voxels": 4191
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "liver",
+   "gt_voxels": 590677,
+   "pred_voxels": 599302,
+   "intersection_voxels": 583961
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "stomach",
+   "gt_voxels": 120291,
+   "pred_voxels": 116246,
+   "intersection_voxels": 108389
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "aorta",
+   "gt_voxels": 26632,
+   "pred_voxels": 26922,
+   "intersection_voxels": 25759
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 25468,
+   "pred_voxels": 21234,
+   "intersection_voxels": 19820
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "pancreas",
+   "gt_voxels": 15580,
+   "pred_voxels": 19822,
+   "intersection_voxels": 14774
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 571,
+   "pred_voxels": 509,
+   "intersection_voxels": 431
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 852,
+   "pred_voxels": 1000,
+   "intersection_voxels": 755
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "duodenum",
+   "gt_voxels": 21080,
+   "pred_voxels": 13396,
+   "intersection_voxels": 12670
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 184910,
+   "pred_voxels": 161420,
+   "intersection_voxels": 160864
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0321",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "spleen",
+   "gt_voxels": 36643,
+   "pred_voxels": 36458,
+   "intersection_voxels": 35680
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "kidney_right",
+   "gt_voxels": 51,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "kidney_left",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "esophagus",
+   "gt_voxels": 13833,
+   "pred_voxels": 12349,
+   "intersection_voxels": 12085
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "liver",
+   "gt_voxels": 307161,
+   "pred_voxels": 308682,
+   "intersection_voxels": 302723
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "stomach",
+   "gt_voxels": 43704,
+   "pred_voxels": 39593,
+   "intersection_voxels": 39245
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "aorta",
+   "gt_voxels": 26860,
+   "pred_voxels": 28582,
+   "intersection_voxels": 26825
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 10910,
+   "pred_voxels": 12178,
+   "intersection_voxels": 10494
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "pancreas",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1146,
+   "pred_voxels": 652,
+   "intersection_voxels": 622
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 178,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "duodenum",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0338",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "spleen",
+   "gt_voxels": 82358,
+   "pred_voxels": 81003,
+   "intersection_voxels": 79588
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "kidney_right",
+   "gt_voxels": 36725,
+   "pred_voxels": 36355,
+   "intersection_voxels": 35999
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "kidney_left",
+   "gt_voxels": 36341,
+   "pred_voxels": 35930,
+   "intersection_voxels": 35548
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "gallbladder",
+   "gt_voxels": 14071,
+   "pred_voxels": 12612,
+   "intersection_voxels": 12436
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "esophagus",
+   "gt_voxels": 5862,
+   "pred_voxels": 5949,
+   "intersection_voxels": 5454
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "liver",
+   "gt_voxels": 369042,
+   "pred_voxels": 362462,
+   "intersection_voxels": 359168
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "stomach",
+   "gt_voxels": 53364,
+   "pred_voxels": 55194,
+   "intersection_voxels": 52123
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "aorta",
+   "gt_voxels": 41575,
+   "pred_voxels": 42319,
+   "intersection_voxels": 40940
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 15998,
+   "pred_voxels": 17924,
+   "intersection_voxels": 15294
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "pancreas",
+   "gt_voxels": 17961,
+   "pred_voxels": 18010,
+   "intersection_voxels": 16170
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 477,
+   "pred_voxels": 446,
+   "intersection_voxels": 391
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 509,
+   "pred_voxels": 524,
+   "intersection_voxels": 404
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "duodenum",
+   "gt_voxels": 7678,
+   "pred_voxels": 8259,
+   "intersection_voxels": 6047
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0392",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "spleen",
+   "gt_voxels": 36520,
+   "pred_voxels": 36382,
+   "intersection_voxels": 35876
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "kidney_right",
+   "gt_voxels": 33714,
+   "pred_voxels": 32840,
+   "intersection_voxels": 32099
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "kidney_left",
+   "gt_voxels": 21139,
+   "pred_voxels": 21208,
+   "intersection_voxels": 20716
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "gallbladder",
+   "gt_voxels": 251,
+   "pred_voxels": 2626,
+   "intersection_voxels": 245
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "esophagus",
+   "gt_voxels": 7776,
+   "pred_voxels": 7858,
+   "intersection_voxels": 6866
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "liver",
+   "gt_voxels": 352421,
+   "pred_voxels": 358892,
+   "intersection_voxels": 349848
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "stomach",
+   "gt_voxels": 139392,
+   "pred_voxels": 131695,
+   "intersection_voxels": 130427
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "aorta",
+   "gt_voxels": 63433,
+   "pred_voxels": 63970,
+   "intersection_voxels": 62483
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 23938,
+   "pred_voxels": 23016,
+   "intersection_voxels": 21772
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "pancreas",
+   "gt_voxels": 14687,
+   "pred_voxels": 15610,
+   "intersection_voxels": 12868
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 618,
+   "pred_voxels": 497,
+   "intersection_voxels": 477
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1142,
+   "pred_voxels": 819,
+   "intersection_voxels": 776
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "duodenum",
+   "gt_voxels": 9866,
+   "pred_voxels": 10363,
+   "intersection_voxels": 7206
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 33449,
+   "pred_voxels": 38575,
+   "intersection_voxels": 31785
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0447",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "spleen",
+   "gt_voxels": 37458,
+   "pred_voxels": 38510,
+   "intersection_voxels": 36794
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "kidney_right",
+   "gt_voxels": 46233,
+   "pred_voxels": 45222,
+   "intersection_voxels": 45016
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "kidney_left",
+   "gt_voxels": 44321,
+   "pred_voxels": 43490,
+   "intersection_voxels": 43297
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "gallbladder",
+   "gt_voxels": 3236,
+   "pred_voxels": 2650,
+   "intersection_voxels": 2552
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "esophagus",
+   "gt_voxels": 3587,
+   "pred_voxels": 3623,
+   "intersection_voxels": 3287
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "liver",
+   "gt_voxels": 610374,
+   "pred_voxels": 607882,
+   "intersection_voxels": 603378
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "stomach",
+   "gt_voxels": 134794,
+   "pred_voxels": 130197,
+   "intersection_voxels": 126886
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "aorta",
+   "gt_voxels": 27325,
+   "pred_voxels": 27086,
+   "intersection_voxels": 26430
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 24855,
+   "pred_voxels": 24339,
+   "intersection_voxels": 22788
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "pancreas",
+   "gt_voxels": 32030,
+   "pred_voxels": 30016,
+   "intersection_voxels": 28537
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1198,
+   "pred_voxels": 1243,
+   "intersection_voxels": 1126
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1297,
+   "pred_voxels": 1516,
+   "intersection_voxels": 1194
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "duodenum",
+   "gt_voxels": 14893,
+   "pred_voxels": 14606,
+   "intersection_voxels": 13396
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 106120,
+   "pred_voxels": 99390,
+   "intersection_voxels": 98361
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0495",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 2410,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "spleen",
+   "gt_voxels": 31667,
+   "pred_voxels": 32511,
+   "intersection_voxels": 31007
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "kidney_right",
+   "gt_voxels": 57921,
+   "pred_voxels": 57469,
+   "intersection_voxels": 56790
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "kidney_left",
+   "gt_voxels": 61564,
+   "pred_voxels": 60927,
+   "intersection_voxels": 60461
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "gallbladder",
+   "gt_voxels": 7480,
+   "pred_voxels": 5999,
+   "intersection_voxels": 5911
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "esophagus",
+   "gt_voxels": 14611,
+   "pred_voxels": 13401,
+   "intersection_voxels": 12409
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "liver",
+   "gt_voxels": 493252,
+   "pred_voxels": 490023,
+   "intersection_voxels": 485268
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "stomach",
+   "gt_voxels": 79154,
+   "pred_voxels": 72469,
+   "intersection_voxels": 70706
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "aorta",
+   "gt_voxels": 79814,
+   "pred_voxels": 80628,
+   "intersection_voxels": 78438
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 25825,
+   "pred_voxels": 27230,
+   "intersection_voxels": 24661
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "pancreas",
+   "gt_voxels": 29008,
+   "pred_voxels": 25407,
+   "intersection_voxels": 24791
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 2289,
+   "pred_voxels": 2068,
+   "intersection_voxels": 1923
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 2385,
+   "pred_voxels": 2286,
+   "intersection_voxels": 2114
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "duodenum",
+   "gt_voxels": 25236,
+   "pred_voxels": 25330,
+   "intersection_voxels": 21875
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 20262,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0556",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "spleen",
+   "gt_voxels": 89342,
+   "pred_voxels": 86314,
+   "intersection_voxels": 86069
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "kidney_right",
+   "gt_voxels": 48923,
+   "pred_voxels": 49176,
+   "intersection_voxels": 48374
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "kidney_left",
+   "gt_voxels": 52931,
+   "pred_voxels": 52020,
+   "intersection_voxels": 51579
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "gallbladder",
+   "gt_voxels": 2576,
+   "pred_voxels": 2389,
+   "intersection_voxels": 2178
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "esophagus",
+   "gt_voxels": 10712,
+   "pred_voxels": 10438,
+   "intersection_voxels": 9669
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "liver",
+   "gt_voxels": 542375,
+   "pred_voxels": 539971,
+   "intersection_voxels": 534135
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "stomach",
+   "gt_voxels": 170689,
+   "pred_voxels": 161432,
+   "intersection_voxels": 159904
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "aorta",
+   "gt_voxels": 81075,
+   "pred_voxels": 79621,
+   "intersection_voxels": 78732
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 29556,
+   "pred_voxels": 28975,
+   "intersection_voxels": 27122
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "pancreas",
+   "gt_voxels": 28943,
+   "pred_voxels": 26608,
+   "intersection_voxels": 25758
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1373,
+   "pred_voxels": 1282,
+   "intersection_voxels": 1210
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1369,
+   "pred_voxels": 1398,
+   "intersection_voxels": 1223
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "duodenum",
+   "gt_voxels": 13690,
+   "pred_voxels": 12937,
+   "intersection_voxels": 11899
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 65837,
+   "pred_voxels": 63059,
+   "intersection_voxels": 62504
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0662",
+   "class_name": "prostate",
+   "gt_voxels": 7784,
+   "pred_voxels": 7671,
+   "intersection_voxels": 7141
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "spleen",
+   "gt_voxels": 50125,
+   "pred_voxels": 48995,
+   "intersection_voxels": 48723
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "kidney_right",
+   "gt_voxels": 44364,
+   "pred_voxels": 47322,
+   "intersection_voxels": 42452
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "kidney_left",
+   "gt_voxels": 43857,
+   "pred_voxels": 42325,
+   "intersection_voxels": 42097
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "gallbladder",
+   "gt_voxels": 4362,
+   "pred_voxels": 4449,
+   "intersection_voxels": 4196
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "esophagus",
+   "gt_voxels": 8098,
+   "pred_voxels": 9024,
+   "intersection_voxels": 7489
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "liver",
+   "gt_voxels": 425922,
+   "pred_voxels": 427092,
+   "intersection_voxels": 419026
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "stomach",
+   "gt_voxels": 127573,
+   "pred_voxels": 118637,
+   "intersection_voxels": 112656
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "aorta",
+   "gt_voxels": 77514,
+   "pred_voxels": 76959,
+   "intersection_voxels": 75625
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 20730,
+   "pred_voxels": 19522,
+   "intersection_voxels": 17866
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "pancreas",
+   "gt_voxels": 14893,
+   "pred_voxels": 14224,
+   "intersection_voxels": 12743
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1142,
+   "pred_voxels": 1085,
+   "intersection_voxels": 982
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 928,
+   "pred_voxels": 864,
+   "intersection_voxels": 779
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "duodenum",
+   "gt_voxels": 14080,
+   "pred_voxels": 12593,
+   "intersection_voxels": 10069
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 44673,
+   "pred_voxels": 41121,
+   "intersection_voxels": 38698
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0723",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "spleen",
+   "gt_voxels": 106207,
+   "pred_voxels": 103761,
+   "intersection_voxels": 103418
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "kidney_right",
+   "gt_voxels": 44851,
+   "pred_voxels": 45355,
+   "intersection_voxels": 44273
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "kidney_left",
+   "gt_voxels": 49803,
+   "pred_voxels": 49231,
+   "intersection_voxels": 48798
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "gallbladder",
+   "gt_voxels": 14741,
+   "pred_voxels": 13388,
+   "intersection_voxels": 13141
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "esophagus",
+   "gt_voxels": 12512,
+   "pred_voxels": 10984,
+   "intersection_voxels": 10275
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "liver",
+   "gt_voxels": 423546,
+   "pred_voxels": 425440,
+   "intersection_voxels": 418593
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "stomach",
+   "gt_voxels": 41281,
+   "pred_voxels": 57550,
+   "intersection_voxels": 39867
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "aorta",
+   "gt_voxels": 76942,
+   "pred_voxels": 77877,
+   "intersection_voxels": 75037
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 17240,
+   "pred_voxels": 31772,
+   "intersection_voxels": 14543
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "pancreas",
+   "gt_voxels": 11917,
+   "pred_voxels": 14055,
+   "intersection_voxels": 9532
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 892,
+   "pred_voxels": 501,
+   "intersection_voxels": 454
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1071,
+   "pred_voxels": 958,
+   "intersection_voxels": 922
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "duodenum",
+   "gt_voxels": 19127,
+   "pred_voxels": 23972,
+   "intersection_voxels": 15152
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 24664,
+   "pred_voxels": 23326,
+   "intersection_voxels": 20798
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0797",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "spleen",
+   "gt_voxels": 69642,
+   "pred_voxels": 69037,
+   "intersection_voxels": 68554
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "kidney_right",
+   "gt_voxels": 12920,
+   "pred_voxels": 12937,
+   "intersection_voxels": 12711
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "kidney_left",
+   "gt_voxels": 7392,
+   "pred_voxels": 7622,
+   "intersection_voxels": 7350
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "esophagus",
+   "gt_voxels": 16871,
+   "pred_voxels": 15487,
+   "intersection_voxels": 14387
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "liver",
+   "gt_voxels": 340968,
+   "pred_voxels": 341484,
+   "intersection_voxels": 336744
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "stomach",
+   "gt_voxels": 84291,
+   "pred_voxels": 82017,
+   "intersection_voxels": 80236
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "aorta",
+   "gt_voxels": 108230,
+   "pred_voxels": 106259,
+   "intersection_voxels": 105099
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 10934,
+   "pred_voxels": 12882,
+   "intersection_voxels": 10403
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "pancreas",
+   "gt_voxels": 6722,
+   "pred_voxels": 5573,
+   "intersection_voxels": 5364
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1349,
+   "pred_voxels": 1170,
+   "intersection_voxels": 1039
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1258,
+   "pred_voxels": 1218,
+   "intersection_voxels": 973
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "duodenum",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "s0847",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "spleen",
+   "gt_voxels": 149138,
+   "pred_voxels": 140533,
+   "intersection_voxels": 137330
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "kidney_right",
+   "gt_voxels": 92748,
+   "pred_voxels": 90335,
+   "intersection_voxels": 85177
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "kidney_left",
+   "gt_voxels": 102503,
+   "pred_voxels": 96621,
+   "intersection_voxels": 92073
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "gallbladder",
+   "gt_voxels": 5942,
+   "pred_voxels": 1903,
+   "intersection_voxels": 1850
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "esophagus",
+   "gt_voxels": 7708,
+   "pred_voxels": 6539,
+   "intersection_voxels": 6006
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "liver",
+   "gt_voxels": 898936,
+   "pred_voxels": 857449,
+   "intersection_voxels": 843789
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "stomach",
+   "gt_voxels": 281739,
+   "pred_voxels": 247675,
+   "intersection_voxels": 242087
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "aorta",
+   "gt_voxels": 63766,
+   "pred_voxels": 59743,
+   "intersection_voxels": 57730
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 42970,
+   "pred_voxels": 32777,
+   "intersection_voxels": 28828
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "pancreas",
+   "gt_voxels": 23109,
+   "pred_voxels": 27346,
+   "intersection_voxels": 17065
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1583,
+   "pred_voxels": 811,
+   "intersection_voxels": 579
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 3242,
+   "pred_voxels": 2067,
+   "intersection_voxels": 1691
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "duodenum",
+   "gt_voxels": 22262,
+   "pred_voxels": 16352,
+   "intersection_voxels": 5937
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 40448,
+   "pred_voxels": 56257,
+   "intersection_voxels": 39519
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0001",
+   "class_name": "prostate",
+   "gt_voxels": 25407,
+   "pred_voxels": 15428,
+   "intersection_voxels": 14365
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "spleen",
+   "gt_voxels": 23474,
+   "pred_voxels": 21197,
+   "intersection_voxels": 21014
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "kidney_right",
+   "gt_voxels": 37152,
+   "pred_voxels": 35083,
+   "intersection_voxels": 34441
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "kidney_left",
+   "gt_voxels": 39362,
+   "pred_voxels": 37997,
+   "intersection_voxels": 37236
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "gallbladder",
+   "gt_voxels": 6073,
+   "pred_voxels": 4825,
+   "intersection_voxels": 4698
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "esophagus",
+   "gt_voxels": 2031,
+   "pred_voxels": 1511,
+   "intersection_voxels": 1330
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "liver",
+   "gt_voxels": 259948,
+   "pred_voxels": 249453,
+   "intersection_voxels": 244627
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "stomach",
+   "gt_voxels": 56564,
+   "pred_voxels": 47708,
+   "intersection_voxels": 46191
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "aorta",
+   "gt_voxels": 14705,
+   "pred_voxels": 14333,
+   "intersection_voxels": 13548
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 21791,
+   "pred_voxels": 19767,
+   "intersection_voxels": 19014
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "pancreas",
+   "gt_voxels": 16359,
+   "pred_voxels": 12291,
+   "intersection_voxels": 11159
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 675,
+   "pred_voxels": 430,
+   "intersection_voxels": 396
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 921,
+   "pred_voxels": 563,
+   "intersection_voxels": 526
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "duodenum",
+   "gt_voxels": 11148,
+   "pred_voxels": 9704,
+   "intersection_voxels": 6593
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 8646,
+   "pred_voxels": 15112,
+   "intersection_voxels": 8293
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0004",
+   "class_name": "prostate",
+   "gt_voxels": 17976,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "spleen",
+   "gt_voxels": 95229,
+   "pred_voxels": 8080,
+   "intersection_voxels": 8080
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "kidney_right",
+   "gt_voxels": 57061,
+   "pred_voxels": 60886,
+   "intersection_voxels": 46566
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "kidney_left",
+   "gt_voxels": 623234,
+   "pred_voxels": 2471,
+   "intersection_voxels": 2471
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "gallbladder",
+   "gt_voxels": 25676,
+   "pred_voxels": 9535,
+   "intersection_voxels": 7137
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "esophagus",
+   "gt_voxels": 4601,
+   "pred_voxels": 2336,
+   "intersection_voxels": 1620
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "liver",
+   "gt_voxels": 448031,
+   "pred_voxels": 453159,
+   "intersection_voxels": 414084
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "stomach",
+   "gt_voxels": 256718,
+   "pred_voxels": 156146,
+   "intersection_voxels": 145311
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "aorta",
+   "gt_voxels": 70223,
+   "pred_voxels": 55055,
+   "intersection_voxels": 49422
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 21615,
+   "pred_voxels": 13352,
+   "intersection_voxels": 10322
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "pancreas",
+   "gt_voxels": 17774,
+   "pred_voxels": 10669,
+   "intersection_voxels": 5573
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1421,
+   "pred_voxels": 769,
+   "intersection_voxels": 481
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 413,
+   "pred_voxels": 739,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "duodenum",
+   "gt_voxels": 46625,
+   "pred_voxels": 16602,
+   "intersection_voxels": 13045
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 21542,
+   "pred_voxels": 40512,
+   "intersection_voxels": 17968
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0005",
+   "class_name": "prostate",
+   "gt_voxels": 35733,
+   "pred_voxels": 16602,
+   "intersection_voxels": 15593
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "spleen",
+   "gt_voxels": 161519,
+   "pred_voxels": 145023,
+   "intersection_voxels": 144456
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "kidney_right",
+   "gt_voxels": 34987,
+   "pred_voxels": 34110,
+   "intersection_voxels": 33372
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "kidney_left",
+   "gt_voxels": 30784,
+   "pred_voxels": 29772,
+   "intersection_voxels": 28966
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "gallbladder",
+   "gt_voxels": 17464,
+   "pred_voxels": 2831,
+   "intersection_voxels": 1920
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "esophagus",
+   "gt_voxels": 4649,
+   "pred_voxels": 3920,
+   "intersection_voxels": 3487
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "liver",
+   "gt_voxels": 644312,
+   "pred_voxels": 637399,
+   "intersection_voxels": 618507
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "stomach",
+   "gt_voxels": 71126,
+   "pred_voxels": 58205,
+   "intersection_voxels": 56629
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "aorta",
+   "gt_voxels": 33498,
+   "pred_voxels": 31012,
+   "intersection_voxels": 29271
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22905,
+   "pred_voxels": 33518,
+   "intersection_voxels": 14516
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "pancreas",
+   "gt_voxels": 18664,
+   "pred_voxels": 38419,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 854,
+   "pred_voxels": 616,
+   "intersection_voxels": 427
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 975,
+   "pred_voxels": 596,
+   "intersection_voxels": 486
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "duodenum",
+   "gt_voxels": 31137,
+   "pred_voxels": 8457,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 46429,
+   "pred_voxels": 48761,
+   "intersection_voxels": 45023
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0006",
+   "class_name": "prostate",
+   "gt_voxels": 10151,
+   "pred_voxels": 7464,
+   "intersection_voxels": 7072
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "spleen",
+   "gt_voxels": 316703,
+   "pred_voxels": 284966,
+   "intersection_voxels": 283579
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "kidney_right",
+   "gt_voxels": 114062,
+   "pred_voxels": 119216,
+   "intersection_voxels": 110741
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "kidney_left",
+   "gt_voxels": 111409,
+   "pred_voxels": 113246,
+   "intersection_voxels": 106442
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "gallbladder",
+   "gt_voxels": 12275,
+   "pred_voxels": 8528,
+   "intersection_voxels": 8369
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "esophagus",
+   "gt_voxels": 10050,
+   "pred_voxels": 8914,
+   "intersection_voxels": 7460
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "liver",
+   "gt_voxels": 1127813,
+   "pred_voxels": 1082732,
+   "intersection_voxels": 1062676
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "stomach",
+   "gt_voxels": 104349,
+   "pred_voxels": 113175,
+   "intersection_voxels": 97607
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "aorta",
+   "gt_voxels": 71380,
+   "pred_voxels": 72581,
+   "intersection_voxels": 65292
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 47561,
+   "pred_voxels": 35918,
+   "intersection_voxels": 32865
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "pancreas",
+   "gt_voxels": 74373,
+   "pred_voxels": 67263,
+   "intersection_voxels": 61626
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 2104,
+   "pred_voxels": 2061,
+   "intersection_voxels": 1821
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 3742,
+   "pred_voxels": 3539,
+   "intersection_voxels": 2858
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "duodenum",
+   "gt_voxels": 28981,
+   "pred_voxels": 29636,
+   "intersection_voxels": 22243
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 31956,
+   "pred_voxels": 34403,
+   "intersection_voxels": 25964
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0007",
+   "class_name": "prostate",
+   "gt_voxels": 25875,
+   "pred_voxels": 14627,
+   "intersection_voxels": 14191
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "spleen",
+   "gt_voxels": 103273,
+   "pred_voxels": 88831,
+   "intersection_voxels": 88613
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "kidney_right",
+   "gt_voxels": 47940,
+   "pred_voxels": 45659,
+   "intersection_voxels": 45091
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "kidney_left",
+   "gt_voxels": 58117,
+   "pred_voxels": 55889,
+   "intersection_voxels": 54992
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "gallbladder",
+   "gt_voxels": 7372,
+   "pred_voxels": 5540,
+   "intersection_voxels": 5088
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "esophagus",
+   "gt_voxels": 5119,
+   "pred_voxels": 8023,
+   "intersection_voxels": 3602
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "liver",
+   "gt_voxels": 488960,
+   "pred_voxels": 472330,
+   "intersection_voxels": 463152
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "stomach",
+   "gt_voxels": 55830,
+   "pred_voxels": 48993,
+   "intersection_voxels": 45901
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "aorta",
+   "gt_voxels": 54385,
+   "pred_voxels": 57727,
+   "intersection_voxels": 51233
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 23468,
+   "pred_voxels": 20228,
+   "intersection_voxels": 18801
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "pancreas",
+   "gt_voxels": 36648,
+   "pred_voxels": 26757,
+   "intersection_voxels": 23848
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 2510,
+   "pred_voxels": 1113,
+   "intersection_voxels": 969
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 3187,
+   "pred_voxels": 1118,
+   "intersection_voxels": 985
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "duodenum",
+   "gt_voxels": 15014,
+   "pred_voxels": 8064,
+   "intersection_voxels": 6708
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0009",
+   "class_name": "prostate",
+   "gt_voxels": 0,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "spleen",
+   "gt_voxels": 26857,
+   "pred_voxels": 24512,
+   "intersection_voxels": 24094
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "kidney_right",
+   "gt_voxels": 40790,
+   "pred_voxels": 40825,
+   "intersection_voxels": 38899
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "kidney_left",
+   "gt_voxels": 49249,
+   "pred_voxels": 48235,
+   "intersection_voxels": 46704
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "gallbladder",
+   "gt_voxels": 22306,
+   "pred_voxels": 14473,
+   "intersection_voxels": 14254
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "esophagus",
+   "gt_voxels": 18577,
+   "pred_voxels": 14534,
+   "intersection_voxels": 9036
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "liver",
+   "gt_voxels": 341736,
+   "pred_voxels": 331785,
+   "intersection_voxels": 323459
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "stomach",
+   "gt_voxels": 0,
+   "pred_voxels": 15590,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "aorta",
+   "gt_voxels": 83105,
+   "pred_voxels": 83106,
+   "intersection_voxels": 75019
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22016,
+   "pred_voxels": 16085,
+   "intersection_voxels": 15265
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "pancreas",
+   "gt_voxels": 21904,
+   "pred_voxels": 21535,
+   "intersection_voxels": 17611
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1062,
+   "pred_voxels": 877,
+   "intersection_voxels": 768
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1279,
+   "pred_voxels": 1019,
+   "intersection_voxels": 882
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "duodenum",
+   "gt_voxels": 15268,
+   "pred_voxels": 16231,
+   "intersection_voxels": 7224
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 71814,
+   "pred_voxels": 41401,
+   "intersection_voxels": 36741
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0010",
+   "class_name": "prostate",
+   "gt_voxels": 9445,
+   "pred_voxels": 6399,
+   "intersection_voxels": 6379
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "spleen",
+   "gt_voxels": 41989,
+   "pred_voxels": 38277,
+   "intersection_voxels": 37690
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "kidney_right",
+   "gt_voxels": 48521,
+   "pred_voxels": 45326,
+   "intersection_voxels": 44740
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "kidney_left",
+   "gt_voxels": 44618,
+   "pred_voxels": 41496,
+   "intersection_voxels": 41028
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "gallbladder",
+   "gt_voxels": 4454,
+   "pred_voxels": 4098,
+   "intersection_voxels": 2641
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "esophagus",
+   "gt_voxels": 2591,
+   "pred_voxels": 1894,
+   "intersection_voxels": 1791
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "liver",
+   "gt_voxels": 389722,
+   "pred_voxels": 372943,
+   "intersection_voxels": 367227
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "stomach",
+   "gt_voxels": 207239,
+   "pred_voxels": 155524,
+   "intersection_voxels": 154020
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "aorta",
+   "gt_voxels": 21253,
+   "pred_voxels": 18613,
+   "intersection_voxels": 18351
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 29665,
+   "pred_voxels": 25854,
+   "intersection_voxels": 25071
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "pancreas",
+   "gt_voxels": 18237,
+   "pred_voxels": 18867,
+   "intersection_voxels": 13475
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1036,
+   "pred_voxels": 722,
+   "intersection_voxels": 619
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1326,
+   "pred_voxels": 970,
+   "intersection_voxels": 812
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "duodenum",
+   "gt_voxels": 26920,
+   "pred_voxels": 10072,
+   "intersection_voxels": 6527
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 35963,
+   "pred_voxels": 42910,
+   "intersection_voxels": 34411
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0011",
+   "class_name": "prostate",
+   "gt_voxels": 24330,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "spleen",
+   "gt_voxels": 45543,
+   "pred_voxels": 43100,
+   "intersection_voxels": 41767
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "kidney_right",
+   "gt_voxels": 29217,
+   "pred_voxels": 30398,
+   "intersection_voxels": 28024
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "kidney_left",
+   "gt_voxels": 29648,
+   "pred_voxels": 30653,
+   "intersection_voxels": 28869
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "gallbladder",
+   "gt_voxels": 6645,
+   "pred_voxels": 5117,
+   "intersection_voxels": 4899
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "esophagus",
+   "gt_voxels": 2158,
+   "pred_voxels": 1673,
+   "intersection_voxels": 1458
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "liver",
+   "gt_voxels": 282688,
+   "pred_voxels": 272418,
+   "intersection_voxels": 266139
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "stomach",
+   "gt_voxels": 80925,
+   "pred_voxels": 78798,
+   "intersection_voxels": 75158
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "aorta",
+   "gt_voxels": 17406,
+   "pred_voxels": 18291,
+   "intersection_voxels": 15801
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22513,
+   "pred_voxels": 16304,
+   "intersection_voxels": 15174
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "pancreas",
+   "gt_voxels": 16388,
+   "pred_voxels": 16237,
+   "intersection_voxels": 13123
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 750,
+   "pred_voxels": 699,
+   "intersection_voxels": 569
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 848,
+   "pred_voxels": 1092,
+   "intersection_voxels": 715
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "duodenum",
+   "gt_voxels": 11705,
+   "pred_voxels": 10020,
+   "intersection_voxels": 8112
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 30966,
+   "pred_voxels": 38996,
+   "intersection_voxels": 29778
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0014",
+   "class_name": "prostate",
+   "gt_voxels": 49058,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "spleen",
+   "gt_voxels": 69268,
+   "pred_voxels": 69049,
+   "intersection_voxels": 65020
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "kidney_right",
+   "gt_voxels": 51603,
+   "pred_voxels": 55761,
+   "intersection_voxels": 50057
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "kidney_left",
+   "gt_voxels": 56224,
+   "pred_voxels": 59790,
+   "intersection_voxels": 54479
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "gallbladder",
+   "gt_voxels": 2433,
+   "pred_voxels": 1287,
+   "intersection_voxels": 1205
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "esophagus",
+   "gt_voxels": 9428,
+   "pred_voxels": 5337,
+   "intersection_voxels": 4230
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "liver",
+   "gt_voxels": 595247,
+   "pred_voxels": 584294,
+   "intersection_voxels": 569577
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "stomach",
+   "gt_voxels": 302710,
+   "pred_voxels": 270793,
+   "intersection_voxels": 266219
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "aorta",
+   "gt_voxels": 65267,
+   "pred_voxels": 72519,
+   "intersection_voxels": 60216
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 25273,
+   "pred_voxels": 22696,
+   "intersection_voxels": 19467
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "pancreas",
+   "gt_voxels": 31221,
+   "pred_voxels": 24995,
+   "intersection_voxels": 22402
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1011,
+   "pred_voxels": 1462,
+   "intersection_voxels": 767
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1239,
+   "pred_voxels": 1723,
+   "intersection_voxels": 1219
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "duodenum",
+   "gt_voxels": 26037,
+   "pred_voxels": 24170,
+   "intersection_voxels": 20534
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 16313,
+   "pred_voxels": 20825,
+   "intersection_voxels": 15909
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0015",
+   "class_name": "prostate",
+   "gt_voxels": 12713,
+   "pred_voxels": 0,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "spleen",
+   "gt_voxels": 78135,
+   "pred_voxels": 69223,
+   "intersection_voxels": 67592
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "kidney_right",
+   "gt_voxels": 41676,
+   "pred_voxels": 42350,
+   "intersection_voxels": 36260
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "kidney_left",
+   "gt_voxels": 48638,
+   "pred_voxels": 45006,
+   "intersection_voxels": 43710
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "gallbladder",
+   "gt_voxels": 8454,
+   "pred_voxels": 9095,
+   "intersection_voxels": 5869
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "esophagus",
+   "gt_voxels": 3142,
+   "pred_voxels": 1981,
+   "intersection_voxels": 1798
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "liver",
+   "gt_voxels": 401302,
+   "pred_voxels": 383813,
+   "intersection_voxels": 374716
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "stomach",
+   "gt_voxels": 116767,
+   "pred_voxels": 88740,
+   "intersection_voxels": 85718
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "aorta",
+   "gt_voxels": 27390,
+   "pred_voxels": 26080,
+   "intersection_voxels": 24156
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 16337,
+   "pred_voxels": 13093,
+   "intersection_voxels": 9161
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "pancreas",
+   "gt_voxels": 13788,
+   "pred_voxels": 15423,
+   "intersection_voxels": 10789
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1531,
+   "pred_voxels": 614,
+   "intersection_voxels": 546
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1606,
+   "pred_voxels": 498,
+   "intersection_voxels": 461
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "duodenum",
+   "gt_voxels": 29488,
+   "pred_voxels": 11582,
+   "intersection_voxels": 9603
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 26995,
+   "pred_voxels": 40086,
+   "intersection_voxels": 26277
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0016",
+   "class_name": "prostate",
+   "gt_voxels": 4793,
+   "pred_voxels": 3858,
+   "intersection_voxels": 2261
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "spleen",
+   "gt_voxels": 43832,
+   "pred_voxels": 41267,
+   "intersection_voxels": 40482
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "kidney_right",
+   "gt_voxels": 39159,
+   "pred_voxels": 39725,
+   "intersection_voxels": 37585
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "kidney_left",
+   "gt_voxels": 39676,
+   "pred_voxels": 40411,
+   "intersection_voxels": 38369
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "gallbladder",
+   "gt_voxels": 10455,
+   "pred_voxels": 9810,
+   "intersection_voxels": 8447
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "esophagus",
+   "gt_voxels": 6457,
+   "pred_voxels": 7842,
+   "intersection_voxels": 5788
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "liver",
+   "gt_voxels": 306921,
+   "pred_voxels": 295807,
+   "intersection_voxels": 284724
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "stomach",
+   "gt_voxels": 147689,
+   "pred_voxels": 112675,
+   "intersection_voxels": 111127
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "aorta",
+   "gt_voxels": 33279,
+   "pred_voxels": 31095,
+   "intersection_voxels": 30153
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 22262,
+   "pred_voxels": 21987,
+   "intersection_voxels": 19759
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "pancreas",
+   "gt_voxels": 18864,
+   "pred_voxels": 18061,
+   "intersection_voxels": 15303
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1124,
+   "pred_voxels": 969,
+   "intersection_voxels": 844
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1142,
+   "pred_voxels": 1220,
+   "intersection_voxels": 987
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "duodenum",
+   "gt_voxels": 16789,
+   "pred_voxels": 16656,
+   "intersection_voxels": 12016
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 70150,
+   "pred_voxels": 69706,
+   "intersection_voxels": 63706
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0017",
+   "class_name": "prostate",
+   "gt_voxels": 13858,
+   "pred_voxels": 9906,
+   "intersection_voxels": 9435
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "spleen",
+   "gt_voxels": 131138,
+   "pred_voxels": 109470,
+   "intersection_voxels": 108902
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "kidney_right",
+   "gt_voxels": 37371,
+   "pred_voxels": 36473,
+   "intersection_voxels": 35147
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "kidney_left",
+   "gt_voxels": 42465,
+   "pred_voxels": 40428,
+   "intersection_voxels": 39550
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "gallbladder",
+   "gt_voxels": 12394,
+   "pred_voxels": 9932,
+   "intersection_voxels": 9438
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "esophagus",
+   "gt_voxels": 2888,
+   "pred_voxels": 2440,
+   "intersection_voxels": 2186
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "liver",
+   "gt_voxels": 474498,
+   "pred_voxels": 454785,
+   "intersection_voxels": 444605
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "stomach",
+   "gt_voxels": 55726,
+   "pred_voxels": 48350,
+   "intersection_voxels": 44583
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "aorta",
+   "gt_voxels": 19613,
+   "pred_voxels": 17930,
+   "intersection_voxels": 17251
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 37261,
+   "pred_voxels": 30020,
+   "intersection_voxels": 29344
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "pancreas",
+   "gt_voxels": 14124,
+   "pred_voxels": 15261,
+   "intersection_voxels": 10130
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1208,
+   "pred_voxels": 749,
+   "intersection_voxels": 600
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1220,
+   "pred_voxels": 729,
+   "intersection_voxels": 611
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "duodenum",
+   "gt_voxels": 15179,
+   "pred_voxels": 6890,
+   "intersection_voxels": 6343
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 162024,
+   "pred_voxels": 147930,
+   "intersection_voxels": 145814
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0019",
+   "class_name": "prostate",
+   "gt_voxels": 8421,
+   "pred_voxels": 7062,
+   "intersection_voxels": 6261
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "spleen",
+   "gt_voxels": 202930,
+   "pred_voxels": 170389,
+   "intersection_voxels": 169665
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "kidney_right",
+   "gt_voxels": 40577,
+   "pred_voxels": 39026,
+   "intersection_voxels": 38106
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "kidney_left",
+   "gt_voxels": 43711,
+   "pred_voxels": 40565,
+   "intersection_voxels": 40008
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "gallbladder",
+   "gt_voxels": 0,
+   "pred_voxels": 14,
+   "intersection_voxels": 0
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "esophagus",
+   "gt_voxels": 7764,
+   "pred_voxels": 10174,
+   "intersection_voxels": 5540
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "liver",
+   "gt_voxels": 317947,
+   "pred_voxels": 310050,
+   "intersection_voxels": 302211
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "stomach",
+   "gt_voxels": 88383,
+   "pred_voxels": 87414,
+   "intersection_voxels": 74535
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "aorta",
+   "gt_voxels": 55902,
+   "pred_voxels": 58716,
+   "intersection_voxels": 51549
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 20427,
+   "pred_voxels": 18034,
+   "intersection_voxels": 16840
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "pancreas",
+   "gt_voxels": 10517,
+   "pred_voxels": 18288,
+   "intersection_voxels": 7360
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 1001,
+   "pred_voxels": 715,
+   "intersection_voxels": 589
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 1544,
+   "pred_voxels": 796,
+   "intersection_voxels": 650
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "duodenum",
+   "gt_voxels": 28817,
+   "pred_voxels": 11612,
+   "intersection_voxels": 11294
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 75578,
+   "pred_voxels": 100415,
+   "intersection_voxels": 74304
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0021",
+   "class_name": "prostate",
+   "gt_voxels": 4512,
+   "pred_voxels": 2587,
+   "intersection_voxels": 2505
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "spleen",
+   "gt_voxels": 58345,
+   "pred_voxels": 52967,
+   "intersection_voxels": 52365
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "kidney_right",
+   "gt_voxels": 42003,
+   "pred_voxels": 40422,
+   "intersection_voxels": 39630
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "kidney_left",
+   "gt_voxels": 39372,
+   "pred_voxels": 38949,
+   "intersection_voxels": 37866
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "gallbladder",
+   "gt_voxels": 8392,
+   "pred_voxels": 5344,
+   "intersection_voxels": 5163
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "esophagus",
+   "gt_voxels": 2624,
+   "pred_voxels": 1271,
+   "intersection_voxels": 1195
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "liver",
+   "gt_voxels": 373689,
+   "pred_voxels": 358718,
+   "intersection_voxels": 350773
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "stomach",
+   "gt_voxels": 74144,
+   "pred_voxels": 67678,
+   "intersection_voxels": 63010
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "aorta",
+   "gt_voxels": 17894,
+   "pred_voxels": 16397,
+   "intersection_voxels": 15958
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "inferior_vena_cava",
+   "gt_voxels": 23975,
+   "pred_voxels": 18369,
+   "intersection_voxels": 17406
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "pancreas",
+   "gt_voxels": 21353,
+   "pred_voxels": 19756,
+   "intersection_voxels": 16305
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "adrenal_gland_right",
+   "gt_voxels": 698,
+   "pred_voxels": 577,
+   "intersection_voxels": 440
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "adrenal_gland_left",
+   "gt_voxels": 879,
+   "pred_voxels": 734,
+   "intersection_voxels": 564
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "duodenum",
+   "gt_voxels": 15349,
+   "pred_voxels": 8330,
+   "intersection_voxels": 6464
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "urinary_bladder",
+   "gt_voxels": 23651,
+   "pred_voxels": 30006,
+   "intersection_voxels": 22443
+  },
+  {
+   "arm": "u",
+   "checkpoint": "final",
+   "case_id": "amos_0023",
+   "class_name": "prostate",
+   "gt_voxels": 13093,
+   "pred_voxels": 9306,
+   "intersection_voxels": 9013
+  }
+ ]
+}

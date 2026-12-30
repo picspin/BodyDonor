@@ -318,7 +318,57 @@ def update_human_outcome(
     trace.human_outcome = entry
 
 
+def record_distill_weighting_trace(
+    *,
+    series_id: str,
+    mask_version_id: str,
+    run_id: str,
+    manifest_sha256: str,
+    arm_id: str | None = None,
+) -> DecisionTrace:
+    """构造 distill_weighting 阶段 trace（M7-NEXT-PLAN §1.4 第 4 项，D6 已定）。
+
+    - 新 pipeline_stage 取值 `distill_weighting`（String(32)，仅新增取值
+      不需要改表——D13：本轮不加表/列）。
+    - series_id / mask_version_id 是 DecisionTrace 的非空列：训练批次
+      **不伪造**这两个标识——给空即 raise（批次级证据放 run manifest，
+      不进 trace；逐样本 trace 引用真实病例和 mask）。
+    - 批次级证据（run_id、manifest 哈希、arm_id）进 input_refs 的
+      run_manifest 块（D18：run manifest 记录独立 data_source）。
+    """
+    if not series_id:
+        raise ValueError(
+            "distill_weighting trace 需要真实 series_id（训练批次不伪造标识，"
+            "批次级证据放 run manifest）"
+        )
+    if not mask_version_id:
+        raise ValueError(
+            "distill_weighting trace 需要真实 mask_version_id（非空列不造假填充）"
+        )
+    run_manifest: dict[str, Any] = {
+        "run_id": run_id,
+        "weight_manifest_sha256": manifest_sha256,
+        "data_source": "e1a_frozen_train_pool(Dataset501_BodyDonorDistill)",
+    }
+    if arm_id:
+        run_manifest["arm_id"] = arm_id
+    return DecisionTrace(
+        case_id=None,
+        series_id=series_id,
+        mask_version_id=mask_version_id,
+        pipeline_stage="distill_weighting",
+        input_refs={"run_manifest": run_manifest},
+        process_signals=None,
+        rules_triggered=None,
+        gate_decision=None,
+        human_outcome=None,
+        calibration=None,
+        modality="ct",
+    )
+
+
 __all__ = [
+    "record_distill_weighting_trace",
     "record_gate_trace",
     "record_geometry_trace",
     "record_qc_trace",

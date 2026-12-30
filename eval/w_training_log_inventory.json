@@ -1,0 +1,191 @@
+{
+ "generated_at": "2026-12-08T03:32:33.172910+00:00",
+ "policy": "用户决定 5：旧日志保留不删；正式运行用新空目录（config/e1c_frozen_config.yaml arms.*.output_dir）",
+ "dirs": {
+  "w": {
+   "dir": "/home/gogvf/data/BodyDonor/nnUNet_results/Dataset501_BodyDonorDistill/nnUNetTrainer_BDWeighted__nnUNetPlans__3d_lowres",
+   "exists": true,
+   "n_files": 28,
+   "n_training_logs": 28,
+   "has_checkpoint": false,
+   "files": [
+    {
+     "path": "fold_0/training_log_2026_12_6_22_33_44.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T14:33:44.568900+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_33_57.txt",
+     "size": 404,
+     "mtime": "2026-12-06T14:33:57.764898+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_34_08.txt",
+     "size": 404,
+     "mtime": "2026-12-06T14:34:08.228898+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_34_20.txt",
+     "size": 404,
+     "mtime": "2026-12-06T14:34:20.604909+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_34_32.txt",
+     "size": 404,
+     "mtime": "2026-12-06T14:34:32.540908+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_34_42.txt",
+     "size": 404,
+     "mtime": "2026-12-06T14:34:42.708909+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_34_55.txt",
+     "size": 404,
+     "mtime": "2026-12-06T14:34:55.976909+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_35_07.txt",
+     "size": 404,
+     "mtime": "2026-12-06T14:35:07.204906+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_35_13.txt",
+     "size": 404,
+     "mtime": "2026-12-06T14:35:13.184902+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_36_16.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T14:36:16.200887+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_37_05.txt",
+     "size": 404,
+     "mtime": "2026-12-06T14:37:05.968879+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_38_23.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T14:38:23.228873+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_22_50_18.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T14:50:18.308788+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_23_06_35.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T15:06:35.092656+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_23_09_03.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T15:09:03.188635+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_23_11_33.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T15:11:33.268614+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_23_12_44.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T15:12:44.392617+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_23_13_49.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T15:13:49.808606+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_23_29_03.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T15:29:03.868499+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_23_45_48.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T15:45:48.860372+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_6_23_55_05.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T15:55:05.324312+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_7_00_11_10.txt",
+     "size": 2020,
+     "mtime": "2026-12-06T16:11:10.536163+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_7_22_11_08.txt",
+     "size": 2020,
+     "mtime": "2026-12-07T14:11:08.486660+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_8_00_07_54.txt",
+     "size": 2020,
+     "mtime": "2026-12-07T16:07:54.477764+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_8_00_20_37.txt",
+     "size": 404,
+     "mtime": "2026-12-07T16:20:37.993666+00:00",
+     "sha256": "2c8068c87cd345dbb3d3c3306faa3706e16ee30fbf266032d1c3bee39e083bcb"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_8_00_20_38.txt",
+     "size": 1616,
+     "mtime": "2026-12-07T16:20:38.005666+00:00",
+     "sha256": "0d7f6e3e9f00935969f161b96a7d8e36a21ce85b16248ca49dee494aaa1f99f9"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_8_08_23_41.txt",
+     "size": 2020,
+     "mtime": "2026-12-08T00:23:41.685828+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    },
+    {
+     "path": "fold_0/training_log_2026_12_8_11_27_26.txt",
+     "size": 2020,
+     "mtime": "2026-12-08T03:27:26.060444+00:00",
+     "sha256": "f9e64a20f00386b94182704e1d045656d3de6e759b83192b04e4c0b6bd3cf15d"
+    }
+   ]
+  },
+  "u": {
+   "dir": "/home/gogvf/data/BodyDonor/nnUNet_results/Dataset501_BodyDonorDistill/nnUNetTrainer_BDIdentity__nnUNetPlans__3d_lowres",
+   "exists": false,
+   "n_files": 0,
+   "n_training_logs": 0,
+   "has_checkpoint": false,
+   "files": []
+  }
+ }
+}

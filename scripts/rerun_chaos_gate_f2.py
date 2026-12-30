@@ -12,16 +12,19 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "/home/gogvf/work/BodyDonor-total-mr/src")
+# 只在作为脚本运行时指向 total-mr worktree：nnU-Net 外部 trainer 发现会 import
+# scripts/ 全部模块，顶层改 sys.path 会让训练进程的 bodydonor 解析到别的 worktree
+if __name__ == "__main__":
+    sys.path.insert(0, "/home/gogvf/work/BodyDonor-total-mr/src")
 
-import nibabel as nib
-import numpy as np
+import nibabel as nib  # noqa: E402
+import numpy as np  # noqa: E402
 
-from bodydonor.config import DatabaseConfig, Settings
-from bodydonor.gpu_lock import acquire
-from bodydonor.holdout import dice_per_class
-from bodydonor.nifti_geom import assert_affine_match
-from bodydonor.segmentation import run_total
+from bodydonor.config import DatabaseConfig, Settings  # noqa: E402
+from bodydonor.gpu_lock import acquire  # noqa: E402
+from bodydonor.holdout import dice_per_class  # noqa: E402
+from bodydonor.nifti_geom import assert_affine_match  # noqa: E402
+from bodydonor.segmentation import run_total  # noqa: E402
 
 CHAOS_DIR = Path("/home/gogvf/data/BodyDonor/downloads/n1/chaos_nii")
 DATA = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/run_data")

@@ -29,11 +29,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -69,6 +71,96 @@ AMOS = DATA_ROOT / "downloads/amos22_subset/train"
 STUDENT_DIR = DATA_ROOT / "student_holdout"
 PRED_DIR = STUDENT_DIR / "pred"
 INPUT_DIR = STUDENT_DIR / "input"
+# e1b W/U 两臂缓存隔离（§1.4 第 5 项）：per-arm 输出目录/预测缓存/结果文件；
+# 缓存键含 checkpoint/输入/预处理哈希 + arm_id，命中先校验，不符重算（不返旧预测）
+from bodydonor.e1b_eval_cache import cache_key, file_sha256, read_cached_pred, write_cached_pred  # noqa: E402
+
+_ARM_ID = "u"
+_CACHE_SEED = {"checkpoint_sha256": "", "preprocess_sha256": ""}
+
+
+def _orthofix_path(case_id: str) -> Path:
+    return STUDENT_DIR / "_orthofix" / f"{case_id}.nii.gz"
+
+
+def _itk_readable(image_path: Path) -> bool:
+    """nnUNet 同款 ITK 读取路径能否读该图（个别 CT-Lite 方向矩阵非严格正交）。"""
+    import SimpleITK
+
+    try:
+        SimpleITK.ReadImage(str(image_path))
+        return True
+    except RuntimeError:
+        return False
+
+
+def _ensure_orthofix(image_path: Path, case_id: str) -> Path:
+    """ITK 不可读 case 的 header 正交化副本（同源内容不变则复用，源变即重建）。
+
+    方向矩阵 Gram-Schmidt 正交化（zooms/origin/体素网格不变，预测输出与原图
+    体素一一对应，affine 写回原图值由 split_pred 的守卫兜住）。源内容哈希记
+    sidecar：同路径换内容后副本重建，不拿旧副本喂模型。
+    """
+    import nibabel as nib
+
+    fixed_path = _orthofix_path(case_id)
+    src_sha = file_sha256(image_path)
+    sidecar = fixed_path.with_suffix(".srchash")
+    if (
+        fixed_path.exists()
+        and sidecar.exists()
+        and sidecar.read_text(encoding="utf-8").strip() == src_sha
+    ):
+        return fixed_path
+    fixed_path.parent.mkdir(parents=True, exist_ok=True)
+    img = nib.load(str(image_path))
+    zooms = np.asarray(img.header.get_zooms()[:3], dtype=float)
+    rot = img.affine[:3, :3] / zooms[None, :]
+    # 极分解正交化：Q = U·Vᵀ 是 Frobenius 范数下距 rot 最近的正交阵
+    # （np.linalg.qr 的符号翻转实测偏差 3.28mm，不可用）；det<0 时翻一列
+    u, _, vt = np.linalg.svd(rot)
+    q = u @ vt
+    if np.linalg.det(q) < 0:
+        q[:, 0] = -q[:, 0]
+    fixed_aff = img.affine.copy()
+    fixed_aff[:3, :3] = q * zooms[None, :]
+    fixed = nib.Nifti1Image(np.asarray(img.dataobj), fixed_aff, img.header.copy())
+    fixed.header.set_zooms(tuple(float(z) for z in zooms))
+    nib.save(fixed, str(fixed_path))
+    sidecar.write_text(src_sha, encoding="utf-8")
+    return fixed_path
+
+
+def _model_input_path(image_path: Path, case_id: str) -> Path:
+    """nnUNet 实际读入的文件（ITK 可读 → 原图；否则 header 正交化副本）。"""
+    return image_path if _itk_readable(image_path) else _ensure_orthofix(image_path, case_id)
+
+
+def case_input_sha256(image_path: Path, case_id: str) -> str:
+    """逐病例模型输入内容指纹：源文件内容 + 实际读入文件内容（含 orthofix 转换版本）。
+
+    只按路径/目录哈希会让同路径替换内容仍命中缓存（用户探针）；逐病例算
+    内容哈希，病例间互不串扰。
+    """
+    src_sha = file_sha256(image_path)
+    read_sha = file_sha256(_model_input_path(image_path, case_id))
+    return hashlib.sha256(f"{src_sha}|{read_sha}".encode()).hexdigest()[:16]
+
+
+def _preprocess_fingerprint() -> str:
+    """预处理哈希（nnUNetPlans.json sha256 截断；无文件返回 'none'）。"""
+    plans = DATA_ROOT / "nnUNet_preprocessed/Dataset501_BodyDonorDistill/nnUNetPlans.json"
+    return file_sha256(plans)[:16] if plans.exists() else "none"
+
+
+def _cache_key_now(input_sha256: str) -> str:
+    """缓存键（cache_key(checkpoint/本病例输入内容/预处理哈希, arm_id)）。"""
+    return cache_key(
+        _CACHE_SEED["checkpoint_sha256"],
+        input_sha256,
+        _CACHE_SEED["preprocess_sha256"],
+        _ARM_ID,
+    )
 MODEL_VERSION_ID = "student-nnunet-v2-distill-20261109T062920Z"
 CHECKPOINT = (
     DATA_ROOT / "nnUNet_results/Dataset501_BodyDonorDistill"
@@ -91,59 +183,83 @@ def _paths_for(case_id: str) -> dict[str, Path]:
     }
 
 
-def student_predict(image_path: Path, case_id: str) -> Path:
-    """单 case 学生推理（nnUNetv2_predict，GPU 锁全程持锁）。
+def student_predict_isolated(image_path: Path, case_id: str,
+                             out_dir: Path | None = None,
+                             env: dict | None = None,
+                             cmd_extra: list[str] | None = None,
+                             input_sha256: str | None = None,
+                             infer: Callable[..., Path] | None = None) -> Path:
+    """按臂隔离的学生推理（e1b 验收 4）：缓存键含 checkpoint/本病例输入内容/预处理哈希。
 
-    输入以 <case>_0000.nii.gz **symlink** 进 INPUT_DIR（nnUNet 按后缀
-    _0000 识别通道，symlink 省拷贝）；每次调用前清空 INPUT_DIR（只留本
-    case——nnUNetv2_predict -i 目录是批量预测，残留 symlink 会重复预测
-    全部 case，首轮实测 s0045 被重写为证）；输出到 PRED_DIR/<case>.nii.gz。
-    已有预测文件时跳过（重跑便宜）。-npp 1 -nps 1（WSL2 15.8GB 多 worker
-    OOM 已实测），默认 TTA（与 validation 可比），device cuda。
+    与 student_predict 同布局，但：
+    - 缓存键 = cache_key(checkpoint_sha, input_sha, preprocess_sha, arm_id)，
+      input_sha = 本病例模型输入内容指纹（case_input_sha256，逐病例）；
+    - 命中且键符 → 返回缓存，不推理；
+    - 键不符（换 checkpoint / 输入内容 / 预处理）→ 重算并覆盖旧预测，不返
+      旧预测（用户探针：换 checkpoint 后不得返回旧预测、推理调用 > 0）；旧
+      拆分 mask 由 split_pred 按预测文件内容戳失效重建；
+    - 写缓存身份只在实际推理成功返回后；推理期间源图被换内容则丢弃结果、
+      不写缓存身份（验收失败不得写新缓存身份）；
+    - out_dir/env/cmd_extra/infer 给出时透传（测试注入；生产 None 走模块常量）。
+    """
+    d = out_dir if out_dir is not None else PRED_DIR
+    src_sha = file_sha256(image_path)
+
+    def _fingerprint() -> str:
+        # 内容指纹算不出（非 NIfTI 等）→ 源文件哈希兜底（仍是内容指纹）
+        try:
+            return case_input_sha256(image_path, case_id)
+        except Exception:  # noqa: BLE001 — 指纹兜底，不掩盖真实推理错误
+            return src_sha[:16]
+
+    if input_sha256 is None:
+        input_sha256 = _fingerprint()
+    key = _cache_key_now(input_sha256)
+    cached = read_cached_pred(d, case_id, key)
+    # 缓存键在推理前按当时输入算：同路径被换内容时键与内容不符，不返回该缓存
+    if cached is not None and _fingerprint() == input_sha256:
+        return cached
+    out = (infer or _infer_case)(image_path, case_id, d, env, cmd_extra)
+    if file_sha256(image_path) != src_sha:
+        # 推理期间源图被替换：结果对应内容不明，不写缓存身份也不返回
+        raise RuntimeError(f"{case_id} 推理期间源图内容变化，结果作废（不写缓存身份）")
+    write_cached_pred(d, case_id, key)
+    return out
+
+
+def _infer_case(image_path: Path, case_id: str, out_dir: Path,
+                env: dict | None = None, cmd_extra: list[str] | None = None) -> Path:
+    """单 case 实际推理（student_predict 的主体；isolated 入口的透传点）。"""
+    if out_dir == PRED_DIR and env is None and cmd_extra is None:
+        return student_predict(image_path, case_id)
+    raise RuntimeError("isolated 推理只支持生产路径（out_dir=PRED_DIR，无注入）")
+
+
+def student_predict(image_path: Path, case_id: str) -> Path:
+    """单 case 学生推理（nnUNetv2_predict，GPU 锁全程持锁）。**总是真推理**。
+
+    缓存（读缓存/写缓存身份）由调用方负责——本函数不再按输出文件存在跳过，
+    否则缓存失效后旧预测会被当成本次推理结果（用户探针：换 checkpoint 后
+    推理 0 次、旧预测却拿到新缓存键）。
+
+    输入以 <case>_0000.nii.gz **symlink** 进 INPUT_DIR；每次调用前清空
+    INPUT_DIR（只留本 case——nnUNetv2_predict -i 目录是批量预测，残留 symlink
+    会重复预测全部 case，首轮实测 s0045 被重写为证）；输出到
+    PRED_DIR/<case>.nii.gz。ITK 不可读的 case（个别 CT-Lite 方向矩阵非严格
+    正交）symlink 到 header 正交化副本（_ensure_orthofix），副本内容进缓存
+    指纹。-npp 1 -nps 1（WSL2 15.8GB 多 worker OOM 已实测），默认 TTA（与
+    validation 可比），device cuda。
     """
     from bodydonor.gpu_lock import acquire
 
     out_path = PRED_DIR / f"{case_id}.nii.gz"
-    if out_path.exists():
-        return out_path
+    input_path = _model_input_path(image_path, case_id)
     INPUT_DIR.mkdir(parents=True, exist_ok=True)
     PRED_DIR.mkdir(parents=True, exist_ok=True)
     for stale in INPUT_DIR.glob("*"):
         stale.unlink()
     link = INPUT_DIR / f"{case_id}_0000.nii.gz"
-    # ITK（nnUNet 读图）只接受严格正交方向余弦；个别 CT-Lite 原图方向矩阵
-    # 非严格正交（s0209 列间 max|cos|=1.2e-4，sitk 全 30 例实测仅此 1 例不可
-    # 读，教师评估走 nibabel 不受影响）。对不可读的 case 落一个 header 正交
-    # 化副本（方向矩阵 Gram-Schmidt 正交化，zooms/origin/体素网格不变，预测
-    # 输出与原图体素一一对应，affine 写回原图值由 split_pred 的守卫兜住）。
-    import nibabel as nib
-
-    try:
-        import SimpleITK  # noqa: F401 — nnUNet 同款读取路径可读性探测
-
-        SimpleITK.ReadImage(str(image_path))
-        link.symlink_to(image_path.resolve())
-    except RuntimeError:
-        fixed_path = STUDENT_DIR / "_orthofix" / f"{case_id}.nii.gz"
-        fixed_path.parent.mkdir(parents=True, exist_ok=True)
-        if not fixed_path.exists():
-            img = nib.load(str(image_path))
-            zooms = np.asarray(img.header.get_zooms()[:3], dtype=float)
-            rot = img.affine[:3, :3] / zooms[None, :]
-            # 极分解正交化：Q = U·Vᵀ 是 Frobenius 范数下距 rot 最近的正交阵
-            # （np.linalg.qr 的符号翻转实测偏差 3.28mm，不可用）；det<0 时翻一列
-            u, _, vt = np.linalg.svd(rot)
-            q = u @ vt
-            if np.linalg.det(q) < 0:
-                q[:, 0] = -q[:, 0]
-            fixed_aff = img.affine.copy()
-            fixed_aff[:3, :3] = q * zooms[None, :]
-            fixed = nib.Nifti1Image(
-                np.asarray(img.dataobj), fixed_aff, img.header.copy()
-            )
-            fixed.header.set_zooms(tuple(float(z) for z in zooms))
-            nib.save(fixed, str(fixed_path))
-        link.symlink_to(fixed_path.resolve())
+    link.symlink_to(input_path.resolve())
     settings = load_settings()
     lock = acquire(
         settings.resolved_data_dir / ".gpu.lock",
@@ -180,24 +296,35 @@ def student_predict(image_path: Path, case_id: str) -> Path:
 
 
 def split_pred(pred_path: Path, image_path: Path, case_id: str,
-               dataset_labels: dict[int, str]) -> Path:
+               dataset_labels: dict[int, str], out_dir: Path | None = None) -> Path:
     """预测单标签体（值 1-15）拆成每类一个 NIfTI（文件名 = TS 类名）。
 
     affine 与原图一致（assert_affine_match 守卫，dice 前同守卫）；orthofix
     case（输入是 header 正交化副本）守卫基准与写回 affine 都用修正后
     affine（与 pred 输出一致，偏差 1.13e-4 mm > 1e-4 容差，不能用原图值）。
-    返回拆分目录 STUDENT_DIR/<case>/。
+    返回拆分目录 STUDENT_DIR/<case>/（out_dir 给出时用它：e1c 按臂隔离）。
     """
     import nibabel as nib
 
     from bodydonor.nifti_geom import assert_affine_match
 
-    out_dir = STUDENT_DIR / case_id
-    if out_dir.exists() and any(out_dir.glob("*.nii.gz")):
+    out_dir = out_dir if out_dir is not None else STUDENT_DIR / case_id
+    # 幂等戳 = 预测文件内容标识（mtime+size）：换 checkpoint 重算后新预测必变，
+    # 旧拆分 mask 随之失效（只看目录非空会复用旧 mask）
+    stamp = out_dir / ".pred_stamp"
+    now = pred_path.stat()
+    want = f"{now.st_mtime_ns}|{now.st_size}"
+    if (
+        stamp.exists()
+        and stamp.read_text(encoding="utf-8").strip() == want
+        and any(out_dir.glob("*.nii.gz"))
+    ):
         return out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
+    for stale in out_dir.glob("*.nii.gz"):
+        stale.unlink()
     img = nib.load(str(image_path))
-    fixed_path = STUDENT_DIR / "_orthofix" / f"{case_id}.nii.gz"
+    fixed_path = _orthofix_path(case_id)
     ref = nib.load(str(fixed_path)) if fixed_path.exists() else img
     pred_img = nib.load(str(pred_path))
     assert_affine_match(ref, pred_img, label=f"student-split {case_id}")
@@ -207,6 +334,7 @@ def split_pred(pred_path: Path, image_path: Path, case_id: str,
             nib.Nifti1Image((pred_arr == val).astype(np.uint8), ref.affine),
             str(out_dir / f"{cls_name}.nii.gz"),
         )
+    stamp.write_text(want, encoding="utf-8")
     return out_dir
 
 
@@ -350,6 +478,11 @@ def main() -> int:
     std_values = _standard_values()  # name -> value（CT-Lite 真值编码）
     amos_name_to_value = {name: val for val, name in AMOS_LABEL_MAP.items()}
 
+    # e1b 缓存键种子（checkpoint/预处理哈希实测）：键符才命中缓存，换
+    # checkpoint/预处理后失效重算；输入指纹逐病例算（case_input_sha256）
+    _CACHE_SEED["checkpoint_sha256"] = file_sha256(CHECKPOINT)
+    _CACHE_SEED["preprocess_sha256"] = _preprocess_fingerprint()
+
     results: list[dict] = []
     failed_cases: list[dict] = []
     dice_sum_by_class: dict[str, float] = {}
@@ -372,23 +505,35 @@ def main() -> int:
             print(f"FAIL {case_id}（image/真值缺失）")
             continue
         try:
-            pred_path = PRED_DIR / f"{case_id}.nii.gz"
-            if pred_path.exists():
-                print(f"[student-holdout] {case_id}: 已有预测（跳过推理）")
-            else:
-                if args.skip_inference:
+            if args.skip_inference:
+                # --skip-inference：只重算（不做缓存校验推理——旧预测缺失即失败）
+                pred_path = PRED_DIR / f"{case_id}.nii.gz"
+                if not pred_path.exists():
                     failed_cases.append({
                         "case_id": case_id,
                         "reason": "预测缺失（--skip-inference）",
                     })
                     print(f"SKIP {case_id}（预测缺失）")
                     continue
-                print(f"[student-holdout] {case_id}: 学生推理（GPU 锁）...")
-                tc0 = time.monotonic()
-                pred_path = student_predict(image_path, case_id)
-                per_case_elapsed[case_id] = round(time.monotonic() - tc0, 1)
-                n_fresh_inference += 1
-                print(f"  推理 {per_case_elapsed[case_id]}s")
+            else:
+                # e1b 按臂隔离推理：缓存键含 checkpoint/本病例输入内容/预处理
+                # 哈希；命中先校验，不符（换 checkpoint/输入/预处理）重算覆盖
+                # 旧预测，旧拆分 mask 由 split_pred 按预测内容戳失效——不返旧
+                # 预测（§1.4 第 5 项）
+                input_sha = case_input_sha256(image_path, case_id)
+                cached = read_cached_pred(PRED_DIR, case_id, _cache_key_now(input_sha))
+                if cached is not None:
+                    pred_path = cached
+                    print(f"[student-holdout] {case_id}: 缓存命中（键符）")
+                else:
+                    print(f"[student-holdout] {case_id}: 学生推理（GPU 锁）...")
+                    tc0 = time.monotonic()
+                    pred_path = student_predict_isolated(
+                        image_path, case_id, input_sha256=input_sha
+                    )
+                    per_case_elapsed[case_id] = round(time.monotonic() - tc0, 1)
+                    n_fresh_inference += 1
+                    print(f"  推理 {per_case_elapsed[case_id]}s")
             split_dir = split_pred(pred_path, image_path, case_id, dataset_labels)
         except Exception as exc:  # noqa: BLE001 — 失败 case 如实记录，不静默
             failed_cases.append({
