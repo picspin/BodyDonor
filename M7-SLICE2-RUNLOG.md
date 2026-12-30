@@ -64,6 +64,14 @@
 - GPU 锁串行；逐例 jsonl 增量落盘；日志
   `~/work/bodydonor-plans/logs/slice2-eval-*.log`。
 
+### 2.1 中间发现（2026-12-31，等待全链完成）
+
+- `chaos_old` 组（旧转换 chaos_nii/ 重跑，20 例）逐例数值与历史
+  `mri_gate/chaos_results.json` **逐位一致**（chaos_10 0.8400 / 13 0.8361 /
+  21 0.8483 / 33 前序已见），说明本切片的推理与计分路径可复现历史，口径无漂移。
+- 旧转换里 26 层 series（chaos_2/15/20/39 T1DUAL）在本脚本按原层数推理；
+  是否纳入校准资格由 B1 的 MIN_SLICES 规则单独判定（不在此处预先排除）。
+
 ## 3. MCF_T1_0021 独立核实（不并入 CHAOS 验收）
 
 - 事实：标签 affine == `diag(-1,-1,1) @ 图像 affine`（max|diff|=2.1875，原点相同）。
