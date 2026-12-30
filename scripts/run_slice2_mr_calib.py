@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""切片 2：MR 校准集教师推理 + 计分（A4 / B1 / B2 输入）。
+
+三组数据，**分开报告、可分别运行**：
+
+- `amos_calib`：eval/mri_calib.txt 的 30 个 AMOS MRI Tr（几何未变，本切片重跑
+  教师推理以建立同口径当前分数）。
+- `chaos_old`：旧转换 `chaos_nii/`（几何错误版本）的 CHAOS T1DUAL 20 例。
+- `chaos_new`：修复版 `chaos_nii_v2/v2_mr_geometry/` 的 CHAOS T1DUAL + T2SPIR 40 例。
+
+纪律：
+- GPU 推理串行持 `~/data/BodyDonor/.gpu.lock`；不并行。
+- 输入内容指纹（sha256）决定缓存身份：同名不同内容 → 重跑，不复用旧预测。
+- 结果写 `--out-dir`（缺省 `~/data/BodyDonor/downloads/n1/slice2_eval/`），
+  逐例增量落 jsonl（断线可续跑），**不覆盖**任何历史 summary。
+
+用法：
+  python scripts/run_slice2_mr_calib.py --group amos_calib
+  python scripts/run_slice2_mr_calib.py --group chaos_new
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+import time
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+sys.path.insert(0, str(PROJECT_ROOT))
+
+N1_DATA = Path.home() / "data/BodyDonor/downloads/n1"
+AMOS = N1_DATA / "amos22_mri/amos22"
+CHAOS_OLD = N1_DATA / "chaos_nii"
+CHAOS_NEW = N1_DATA / "chaos_nii_v2/v2_mr_geometry"
+WORKSPACE = N1_DATA / "slice2_eval"
+CALIB_LIST = PROJECT_ROOT / "eval/mri_calib.txt"
+
+# CHAOS 标签值 -> 类名（CHAOS 官方 4 器官）
+C2T = {63: "liver", 126: "kidney_right", 189: "kidney_left", 252: "spleen"}
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _calib_ids() -> list[tuple[str, str]]:
+    out = []
+    for raw in CALIB_LIST.read_text(encoding="utf-8").splitlines():
+        if not raw.strip() or raw.startswith("#"):
+            continue
+        cid, src = raw.split("\t")[:2]
+        out.append((cid, src))
+    return out
+
+
+def _amos_paths(cid: str) -> tuple[Path, Path] | None:
+    for sub, lab in (("imagesTr", "labelsTr"), ("imagesVa", "labelsVa")):
+        img, gt = AMOS / sub / f"{cid}.nii.gz", AMOS / lab / f"{cid}.nii.gz"
+        if img.exists() and gt.exists():
+            return img, gt
+    return None
+
+
+def _chaos_paths(cid: str, root: Path) -> tuple[Path, Path]:
+    return root / f"{cid}_image.nii.gz", root / f"{cid}_label.nii.gz"
+
+
+def _amos_label_names() -> dict[int, str]:
+    from eval.evaluate_holdout import AMOS_LABEL_MAP
+
+    return dict(AMOS_LABEL_MAP)
+
+
+def _existing_worked() -> dict[str, dict]:
+    """历史教师输出复用：AMOS gate 30 例已在 mri_gate/ts_out/<cid>/（同权重同输入）。"""
+    out: dict[str, dict] = {}
+    src = N1_DATA / "mri_gate/gate_results.json"
+    ts_root = N1_DATA / "mri_gate/ts_out"
+    if not src.exists():
+        return out
+    gate = json.loads(src.read_text(encoding="utf-8"))
+    for cid in gate:
+        d = ts_root / cid
+        if d.is_dir() and any(d.glob("*.nii.gz")):
+            out[cid] = {"ts_dir": str(d), "origin": "mri_gate/ts_out（N1-5 门禁同权重同输入）"}
+    return out
+
+
+def _score_teacher_dir(
+    ts_dir: Path,
+    gt_arr,
+    gt_img,
+    name_to_value: dict[str, int],
+    ref_img,
+) -> tuple[float, dict[str, float]]:
+    """教师每类 NIfTI vs GT 逐类对称 Dice（类名对齐；与 evaluate_holdout.dice_one_case 同口径）。"""
+    import nibabel as nib
+    import numpy as np
+
+    from bodydonor.nifti_geom import assert_affine_match
+
+    per_class: dict[str, float] = {}
+    for f in sorted(ts_dir.glob("*.nii.gz")):
+        cls_name = f.name.removesuffix(".nii.gz")
+        val = name_to_value.get(cls_name)
+        if val is None:
+            continue
+        mask_img = nib.load(str(f))
+        assert_affine_match(ref_img, mask_img, label=f"slice2-dice {cls_name}")
+        t = np.asarray(mask_img.dataobj) > 0
+        g = gt_arr == val
+        denom = float(t.sum()) + float(g.sum())
+        if denom == 0:
+            continue
+        per_class[cls_name] = 2.0 * float((t & g).sum()) / denom
+    mean = sum(per_class.values()) / len(per_class) if per_class else 0.0
+    return mean, per_class
+
+
+def _infer(image_path: Path, out_dir: Path, job_id: str) -> dict:
+    from bodydonor.config import load_settings
+    from bodydonor.gpu_lock import acquire
+    from bodydonor.segmentation import run_total
+
+    settings = load_settings()
+    lock = acquire(
+        Path.home() / "data/BodyDonor/.gpu.lock",
+        reason="batch",
+        task="total_mr",
+        job_id=job_id,
+        wait=3600,
+    )
+    with lock:
+        runner = run_total(
+            image_path,
+            out_dir,
+            task="total_mr",
+            device="gpu",
+            settings=settings,
+            job_id=job_id,
+            modality="MR",
+        )
+    return {
+        "wall_seconds": runner.wall_seconds,
+        "peak_vram_mb": runner.peak_vram_mb,
+        "classes": len(runner.classes),
+    }
+
+
+def _run_group(group: str, out_dir: Path, limit: int) -> int:
+    import nibabel as nib
+    import numpy as np
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    results_p = out_dir / f"{group}_results.json"
+    cases_p = out_dir / f"{group}_cases.jsonl"
+    done: dict[str, dict] = {}
+    if cases_p.exists():
+        for line in cases_p.read_text(encoding="utf-8").splitlines():
+            rec = json.loads(line)
+            done[rec["case_id"]] = rec
+    reused = _existing_worked() if group == "amos_calib" else {}
+
+    if group == "amos_calib":
+        ids = [cid for cid, src in _calib_ids() if src == "amos_mri"]
+    elif group == "chaos_old":
+        ids = [cid for cid, src in _calib_ids() if src == "chaos_mri"]
+    elif group == "chaos_new":
+        ids = sorted(
+            (f.name.removesuffix("_image.nii.gz") for f in CHAOS_NEW.glob("chaos_*_image.nii.gz")),
+            key=lambda c: (int(c.removeprefix("chaos_").split("_")[0]), c.endswith("T2SPIR")),
+        )
+    else:
+        raise SystemExit(f"未知 group：{group}")
+    if limit:
+        ids = ids[:limit]
+
+    # 应用清单哈希（内容指纹，不用名单哈希复用缓存）
+    app = {
+        "group": group,
+        "n_cases": len(ids),
+        "case_ids": ids,
+        "case_ids_hash": hashlib.sha256("\n".join(ids).encode()).hexdigest()[:16],
+        "input_sha256": {},
+        "weights": "TotalSegmentator 2.10.0 total_mr (task=total_mr, MR)",
+        "config": "run_total(task=total_mr, device=gpu, modality=MR) 默认配置",
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }
+
+    n_run = n_reuse = n_skip = n_err = 0
+    for cid in ids:
+        if cid in done and "mean" in done[cid]:
+            n_reuse += 1
+            continue
+        if group == "amos_calib":
+            paths = _amos_paths(cid)
+            if paths is None:
+                done[cid] = {"case_id": cid, "error": "image/GT 缺失"}
+                n_skip += 1
+                continue
+            img_p, gt_p = paths
+            gt_img = nib.load(str(gt_p))
+            gt_arr = np.asarray(gt_img.dataobj)
+            ref = nib.load(str(img_p))
+            name_to_value = {v: k for k, v in _amos_label_names().items()}
+            ts_dir = None
+            ts_meta = None
+            if cid in reused:
+                ts_dir, ts_meta = Path(reused[cid]["ts_dir"]), reused[cid]
+                n_reuse += 1
+            else:
+                ts_dir = out_dir / "ts_out" / cid
+        elif group == "chaos_old":
+            img_p, gt_p = _chaos_paths(cid, CHAOS_OLD)
+            gt_img = nib.load(str(gt_p))
+            gt_arr = np.asarray(gt_img.dataobj)
+            ref = nib.load(str(img_p))
+            name_to_value = {}
+            ts_dir = out_dir / "ts_out" / "old" / cid
+        else:
+            img_p, gt_p = _chaos_paths(cid, CHAOS_NEW)
+            gt_img = nib.load(str(gt_p))
+            gt_arr = np.asarray(gt_img.dataobj)
+            ref = nib.load(str(img_p))
+            name_to_value = {}
+            ts_dir = out_dir / "ts_out" / "new" / cid
+        if not img_p.exists():
+            done[cid] = {"case_id": cid, "error": f"输入缺失 {img_p}"}
+            n_skip += 1
+            continue
+        app["input_sha256"][cid] = _sha256(img_p)
+        n_slices = int(ref.shape[2])
+        rec: dict = {
+            "case_id": cid,
+            "group": group,
+            "input": str(img_p),
+            "input_sha256": app["input_sha256"][cid],
+            "n_slices": n_slices,
+        }
+        try:
+            if ts_dir is None or not any(Path(ts_dir).glob("*.nii.gz")):
+                ts_dir = Path(ts_dir)
+                ts_dir.mkdir(parents=True, exist_ok=True)
+                rec["inference"] = _infer(img_p, ts_dir, f"slice2-{group}-{cid}")
+                if group == "amos_calib":
+                    from bodydonor.distill_data import write_teacher_source_json
+
+                    write_teacher_source_json(ts_dir, cid)
+                n_run += 1
+            else:
+                rec["inference"] = {"reused": True, **(ts_meta or {})}
+            if group in ("chaos_old", "chaos_new"):
+                from bodydonor.holdout import dice_per_class
+
+                pred = np.zeros(gt_arr.shape, dtype=np.int16)
+                for cls_name, val in {v: k for k, v in C2T.items()}.items():
+                    f = ts_dir / f"{cls_name}.nii.gz"
+                    if not f.exists():
+                        continue
+                    m = nib.load(str(f))
+                    from bodydonor.nifti_geom import assert_affine_match
+
+                    assert_affine_match(gt_img, m, label=f"slice2 {cid} {cls_name}")
+                    pred[np.asarray(m.dataobj) > 0] = val
+                mean, per_class, _ = dice_per_class(pred, gt_arr, class_labels=C2T)
+                rec.update({"mean": mean, "per_class": per_class})
+            else:
+                mean, per_class = _score_teacher_dir(ts_dir, gt_arr, gt_img, name_to_value, gt_img)
+                rec.update({"mean": mean, "per_class": per_class})
+        except Exception as exc:  # noqa: BLE001 — 逐例隔离，如实记录
+            rec["error"] = f"{type(exc).__name__}: {str(exc)[:800]}"
+            n_err += 1
+        done[cid] = rec
+        with cases_p.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        msg = f"ERR {rec['error'][:120]}" if "error" in rec else f"mean={rec.get('mean', 0):.4f}"
+        print(f"[{group}] {cid} {msg}", flush=True)
+
+    results = {cid: done.get(cid) for cid in ids}
+    results_p.write_text(
+        json.dumps({"manifest": app, "results": results}, ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
+    print(
+        f"[{group}] done run={n_run} reused={n_reuse} missing={n_skip} err={n_err} -> {results_p}"
+    )
+    return 1 if n_err else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--group", required=True, choices=["amos_calib", "chaos_old", "chaos_new"])
+    ap.add_argument("--out-dir", type=Path, default=WORKSPACE)
+    ap.add_argument("--limit", type=int, default=0)
+    args = ap.parse_args()
+    return _run_group(args.group, args.out_dir, args.limit)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

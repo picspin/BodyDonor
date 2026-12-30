@@ -163,5 +163,6 @@
    "chaos_gate_status": "excluded",
    "chaos_gate_mean_dice": null
   }
- ]
+ ],
+ "chaos_gate_note_correction": "称呼订正（切片 2 / A5）：本文中的「CHAOS gate」/chaos_gate 是历史字段名与历史称呼，指 CHAOS 泛化层观察跑分，不是门禁；正式 MR gate 是 AMOS 30 例（eval/mri_gate.txt）。历史数值与字段名保留原样（不改旧哈希），只在当前生效文档/代码中订正称呼。"
 }

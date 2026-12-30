@@ -133,7 +133,7 @@ class TestSliceGuard:
 
 
 class TestEmptySelectedNoIndexError:
-    """N1-F2：CHAOS gate 批量脚本 selected 为空时 IndexError 回归。
+    """N1-F2：CHAOS 泛化层批量脚本 selected 为空时 IndexError 回归（非门禁）。
 
     F1 实录（chaos_2/15/20/39 T1DUAL 26 层 < MIN_SLICES=30，scan 正确排除
     → selected_series_ids 为空 → 脚本 outcome.selected_series_ids[0] 硬取

@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""切片 2 / B1+B2：有效校准清单 + 描述性校准报告（只读结果，不跑推理）。
+
+输入（`scripts/run_slice2_mr_calib.py` 产物 + 重建产物）：
+- `slice2_eval/{chaos_old,chaos_new,amos_calib}_results.json`
+- `chaos_nii_v2/v2_mr_geometry/convert_report.json`、`version.json`
+- `eval/oblique_series_quarantine.json`（历史残差，保留）
+
+输出（`--out-dir`）：
+- `valid_calib.json`：逐例几何状态 / 推理资格 / 评分资格 / 跳过原因；有效清单与
+  有效样本数（不预设 50）。
+- `descriptive.md`：描述性校准报告（AMOS 与 CHAOS 分开；四器官跨集对照）。
+
+纪律（方案 B1/B2）：
+- 几何通过不等于进入校准：仍须过 MIN_SLICES（<30 层照旧排除）。
+- 冻结名单 `eval/mri_calib.txt` 只读，不删 ID。
+- AMOS 30 例门禁不参与阈值调整，只作描述性报告。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+N1_DATA = Path.home() / "data/BodyDonor/downloads/n1"
+CALIB_LIST = PROJECT_ROOT / "eval/mri_calib.txt"
+MIN_SLICES = 30
+COMMON4 = ("liver", "kidney_right", "kidney_left", "spleen")
+
+
+def _load(p: Path) -> dict:
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def _calib_ids() -> list[tuple[str, str]]:
+    out = []
+    for raw in CALIB_LIST.read_text(encoding="utf-8").splitlines():
+        if raw.strip() and not raw.startswith("#"):
+            cid, src = raw.split("\t")[:2]
+            out.append((cid, src))
+    return out
+
+
+def _dist(values: list[float]) -> dict:
+    vals = sorted(values)
+    if not vals:
+        return {"n": 0}
+    return {
+        "n": len(vals),
+        "mean": statistics.fmean(vals),
+        "median": statistics.median(vals),
+        "min": vals[0],
+        "max": vals[-1],
+        "sd": statistics.stdev(vals) if len(vals) > 1 else 0.0,
+    }
+
+
+def _pct(vals: list[float], p: float) -> float | None:
+    """线性插值分位数（与 N1-7 基线同法）；n<2 返回 None（不硬算）。"""
+    if len(vals) < 2:
+        return None
+    s = sorted(vals)
+    k = (len(s) - 1) * p
+    f = int(k)
+    return s[f] + (s[min(f + 1, len(s) - 1)] - s[f]) * (k - f)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--slice2-dir", type=Path, default=N1_DATA / "slice2_eval")
+    ap.add_argument("--v2-dir", type=Path, default=N1_DATA / "chaos_nii_v2/v2_mr_geometry")
+    args = ap.parse_args()
+    out_dir = args.slice2_dir
+
+    old = _load(out_dir / "chaos_old_results.json").get("results", {})
+    new = _load(out_dir / "chaos_new_results.json").get("results", {})
+    amos = _load(out_dir / "amos_calib_results.json").get("results", {})
+    conv = _load(args.v2_dir / "convert_report.json")
+    ver = _load(args.v2_dir / "version.json")
+    quarantine = _load(PROJECT_ROOT / "eval/oblique_series_quarantine.json")
+    old_residual = {s["case_id"]: s["max_residual_mm"] for s in quarantine.get("series", [])}
+    geo = {f"{case}_{seq}": e for case, seqs in conv.items() for seq, e in seqs.items()}
+
+    def geometry_status(cid: str) -> tuple[str, str | None, float | None]:
+        """返回 (状态, 原因, 修复后残差)。"""
+        if not cid.startswith("chaos_"):
+            return "not_applicable", "AMOS MRI：本切片未改动其转换入口（几何沿用既有路径）", None
+        key = cid.removeprefix("chaos_")
+        e = geo.get(key)
+        if e is None:
+            return "missing", "修复版产物缺失", None
+        r = e["residual_after_mm"]
+        if r < ver.get("residual_threshold_mm", 1e-3):
+            return "passed", None, r
+        return "failed", f"修复后残差 {r:.4f} mm 超阈值", r
+
+    per_case: dict[str, dict] = {}
+    for cid, src in _calib_ids():
+        g_status, g_reason, g_res = geometry_status(cid)
+        # 推理资格：需要结果记录且非 error
+        rec = amos.get(cid) if src == "amos_mri" else new.get(cid)
+        if rec is None:
+            i_status, i_reason = "not_run", "推理结果缺失（本轮未跑）"
+            n_slices = None
+        elif "error" in rec:
+            i_status, i_reason = "failed", rec["error"][:300]
+            n_slices = rec.get("n_slices")
+        else:
+            n_slices = rec.get("n_slices")
+            i_status, i_reason = "passed", None
+        # 评分资格：MIN_SLICES（<30 排除）与几何状态
+        if i_status != "passed":
+            s_status, s_reason = "not_eligible", "推理未完成"
+        elif n_slices is not None and n_slices < MIN_SLICES:
+            s_status, s_reason = (
+                "excluded",
+                f"层数 {n_slices} < MIN_SLICES={MIN_SLICES}（几何通过不绕过层数门禁）",
+            )
+        elif g_status == "failed":
+            s_status, s_reason = "excluded", "几何未通过"
+        else:
+            s_status, s_reason = "scored", None
+        per_case[cid] = {
+            "source": src,
+            "n_slices": n_slices,
+            "geometry": {
+                "status": g_status,
+                "reason": g_reason,
+                "residual_after_mm": g_res,
+                "residual_before_mm": old_residual.get(cid),
+            },
+            "inference": {"status": i_status, "reason": i_reason},
+            "score": {"status": s_status, "reason": s_reason},
+            "mean_dice": rec.get("mean") if rec and "mean" in rec else None,
+            "per_class": rec.get("per_class") if rec else None,
+            "input_sha256": rec.get("input_sha256") if rec else None,
+        }
+
+    valid = [c for c, v in per_case.items() if v["score"]["status"] == "scored"]
+    dup = {
+        "amos_mri": [c for c in valid if c.startswith("amos_")],
+        "chaos_mri": [c for c in valid if c.startswith("chaos_")],
+    }
+    # 观察集（不是校准）：修复版 CHAOS 中不在冻结名单的 series（如 T2SPIR、
+    # 未进 calib 的 T1DUAL）。只作配对跨序列观察，不进有效校准清单。
+    observation: dict[str, dict] = {}
+    for cid, rec in new.items():
+        if cid in per_case or "mean" not in rec:
+            continue
+        g_status, g_reason, g_res = geometry_status(cid)
+        n = rec.get("n_slices")
+        if n is not None and n < MIN_SLICES:
+            observation[cid] = {
+                "status": "excluded",
+                "reason": f"层数 {n} < MIN_SLICES={MIN_SLICES}",
+                "mean_dice": None,
+                "n_slices": n,
+                "geometry": g_status,
+            }
+        elif g_status == "failed":
+            observation[cid] = {
+                "status": "excluded",
+                "reason": "几何未通过",
+                "mean_dice": None,
+                "n_slices": n,
+                "geometry": g_status,
+            }
+        else:
+            observation[cid] = {
+                "status": "observed",
+                "reason": None,
+                "mean_dice": rec["mean"],
+                "per_class": rec.get("per_class"),
+                "n_slices": n,
+                "geometry": g_status,
+                "residual_after_mm": g_res,
+            }
+
+    # 版本记录（A4）：内容哈希 + 转换版本 + 教师权重 + 推理配置
+    version_record = {
+        "calibration_version": "v2_mr_geometry_calib（切片 2）",
+        "frozen_list": {
+            "path": "eval/mri_calib.txt",
+            "ids": len(per_case),
+            "note": "冻结名单保留、未删 ID；有效清单由几何+准入规则生成",
+        },
+        "conversion": ver,
+        "inputs": {c: v["input_sha256"] for c, v in per_case.items() if v["input_sha256"]},
+        "teacher": "TotalSegmentator 2.10.0 total_mr",
+        "inference_config": "run_total(task=total_mr, device=gpu, modality=MR)；逐例 GPU 锁串行",
+        "valid_calib_ids": valid,
+        "valid_calib_hash": __import__("hashlib")
+        .sha256("\n".join(valid).encode())
+        .hexdigest()[:16],
+        "n_valid": len(valid),
+        "n_frozen": len(per_case),
+        "observation_cases": observation,
+        "observation_note": "观察集不进有效校准清单：CHAOS T2SPIR 与未进冻结名单的 T1DUAL，"
+        "只作同一患者配对跨序列观察，不是独立外部验证。",
+    }
+    (out_dir / "valid_calib.json").write_text(
+        json.dumps(
+            {"version_record": version_record, "cases": per_case}, ensure_ascii=False, indent=1
+        ),
+        encoding="utf-8",
+    )
+
+    # ---- 描述性报告 ----
+    lines: list[str] = []
+    lines.append("# 切片 2 描述性校准报告（B2，先于任何三档数值）\n")
+    lines.append(f"生成：`scripts/build_slice2_calib_report.py`；输入目录 `{out_dir}`。")
+    lines.append("本报告只描述现状，**不启用任何新阈值、不改冻结清单、不调 gate**。\n")
+    lines.append("## 1. 有效校准清单（B1）\n")
+    lines.append("| 来源 | 冻结名单 | 几何通过 | 推理完成 | 评分有效 |")
+    lines.append("|---|---|---|---|---|")
+    for src in ("amos_mri", "chaos_mri"):
+        ids = [c for c, v in per_case.items() if v["source"] == src]
+        g = sum(1 for c in ids if per_case[c]["geometry"]["status"] in ("passed", "not_applicable"))
+        i = sum(1 for c in ids if per_case[c]["inference"]["status"] == "passed")
+        s = sum(1 for c in ids if per_case[c]["score"]["status"] == "scored")
+        lines.append(f"| {src} | {len(ids)} | {g} | {i} | {s} |")
+    lines.append(
+        f"\n有效校准样本 **{len(valid)}** 例（不预设 50）：AMOS {len(dup['amos_mri'])} + "
+        f"CHAOS T1DUAL {len(dup['chaos_mri'])}。跳过原因逐例见 `valid_calib.json`。\n"
+    )
+    skip_rows = [
+        (c, v["score"]["reason"]) for c, v in per_case.items() if v["score"]["status"] != "scored"
+    ]
+    if skip_rows:
+        lines.append("| 跳过病例 | 原因 |")
+        lines.append("|---|---|")
+        for c, r in skip_rows:
+            lines.append(f"| {c} | {r} |")
+        lines.append("")
+
+    def _means(ids: list[str]) -> list[float]:
+        return [per_case[c]["mean_dice"] for c in ids if per_case[c]["mean_dice"] is not None]
+
+    amos_ids = [c for c in valid if c.startswith("amos_")]
+    chaos_t1 = [c for c in valid if c.endswith("_T1DUAL")]
+    obs_t2 = [
+        c for c, v in observation.items() if v["status"] == "observed" and c.endswith("_T2SPIR")
+    ]
+    chaos_t2 = obs_t2
+    lines.append("## 2. 描述性统计（按来源/序列分开，不混成单一分数）\n")
+    lines.append("| 集合 | n | mean | median | min | max | sd | p10 | p25 |")
+    lines.append("|---|---|---|---|---|---|---|---|---|")
+
+    def _means_obs(ids: list[str]) -> list[float]:
+        return [observation[c]["mean_dice"] for c in ids if observation[c]["mean_dice"] is not None]
+
+    for name, ids, mean_fn in (
+        ("AMOS MRI calib（14 器官）", amos_ids, _means),
+        ("CHAOS T1DUAL（4 器官，校准）", chaos_t1, _means),
+        ("CHAOS T2SPIR（4 器官，观察）", chaos_t2, _means_obs),
+    ):
+        m = mean_fn(ids)
+        d = _dist(m)
+        if d["n"]:
+            p10, p25 = _pct(m, 0.10), _pct(m, 0.25)
+            lines.append(
+                f"| {name} | {d['n']} | {d['mean']:.4f} | {d['median']:.4f} | "
+                f"{d['min']:.4f} | {d['max']:.4f} | {d['sd']:.4f} | "
+                f"{'-' if p10 is None else f'{p10:.4f}'} | "
+                f"{'-' if p25 is None else f'{p25:.4f}'} |"
+            )
+        else:
+            lines.append(f"| {name} | 0 | - | - | - | - | - | - | - |")
+    lines.append("")
+
+    def _per_class(ids: list[str], classes: tuple[str, ...]) -> dict[str, dict]:
+        out = {}
+        for cls in classes:
+            vals = [
+                per_case[c]["per_class"][cls]
+                for c in ids
+                if per_case[c]["per_class"] and cls in per_case[c]["per_class"]
+            ]
+            if vals:
+                out[cls] = {"n": len(vals), "mean": statistics.fmean(vals)}
+        return out
+
+    amos_classes = sorted({k for c in amos_ids for k in (per_case[c]["per_class"] or {})})
+    lines.append("### 2.1 逐类（AMOS 14 器官）\n")
+    lines.append("| 类 | n | mean Dice |")
+    lines.append("|---|---|---|")
+    for cls, v in sorted(
+        _per_class(amos_ids, tuple(amos_classes)).items(), key=lambda kv: kv[1]["mean"]
+    ):
+        lines.append(f"| {cls} | {v['n']} | {v['mean']:.4f} |")
+    lines.append("")
+    lines.append("### 2.2 共同四器官跨数据集对照（AMOS / CHAOS T1DUAL / CHAOS T2SPIR）\n")
+    lines.append(
+        "| 类 | AMOS n | AMOS mean | CHAOS T1 n | CHAOS T1 mean | CHAOS T2 n | CHAOS T2 mean |"
+    )
+    lines.append("|---|---|---|---|---|---|---|")
+
+    def _per_class_obs(ids: list[str], classes: tuple[str, ...]) -> dict[str, dict]:
+        out = {}
+        for cls in classes:
+            vals = [
+                observation[c].get("per_class", {}).get(cls)
+                for c in ids
+                if observation[c].get("per_class") and cls in observation[c]["per_class"]
+            ]
+            vals = [v for v in vals if v is not None]
+            if vals:
+                out[cls] = {"n": len(vals), "mean": statistics.fmean(vals)}
+        return out
+
+    a4, t14 = _per_class(amos_ids, COMMON4), _per_class(chaos_t1, COMMON4)
+    t24 = _per_class_obs(chaos_t2, COMMON4)
+    for cls in COMMON4:
+        a, b, c = a4.get(cls), t14.get(cls), t24.get(cls)
+        lines.append(
+            "| {} | {} | {} | {} | {} | {} | {} |".format(
+                cls,
+                a["n"] if a else 0,
+                f"{a['mean']:.4f}" if a else "-",
+                b["n"] if b else 0,
+                f"{b['mean']:.4f}" if b else "-",
+                c["n"] if c else 0,
+                f"{c['mean']:.4f}" if c else "-",
+            )
+        )
+    lines.append("")
+    lines.append(
+        "说明：CHAOS 与 AMOS 的类名对齐仅限四器官；CHAOS T1DUAL/T2SPIR 是同一批"
+        "患者的两个序列，T2SPIR 只作配对跨序列观察，**不构成患者独立外部验证**。"
+        "AMOS 30 例门禁（eval/mri_gate.txt）不参与本报告的任何阈值调整。\n"
+    )
+
+    # 修复前后对照（仅 T1DUAL 20 例，同一序列）
+    pairs = []
+    for cid in sorted(old, key=lambda c: (int(c.removeprefix("chaos_").split("_")[0]), c)):
+        o = old.get(cid) or {}
+        n = new.get(cid) or {}
+        if "mean" in o and "mean" in n:
+            pairs.append((cid, o["mean"], n["mean"], n["mean"] - o["mean"]))
+    if pairs:
+        lines.append("## 3. 几何修复前后的模型表现（独立结论，不作几何通过判据）\n")
+        lines.append("| 病例 | 旧转换 mean | 修复版 mean | 差 |")
+        lines.append("|---|---|---|---|")
+        for cid, a, b, d in pairs:
+            lines.append(f"| {cid} | {a:.4f} | {b:.4f} | {d:+.4f} |")
+        deltas = [d for *_, d in pairs]
+        lines.append(
+            f"\n配对 n={len(pairs)}，差值 mean {statistics.fmean(deltas):+.4f}、"
+            f"median {statistics.median(deltas):+.4f}、范围 "
+            f"{min(deltas):+.4f}…{max(deltas):+.4f}。\n"
+        )
+        lines.append(
+            "残差已修复到 < 1e-3 mm 的 series 上，Dice 变化方向与量级如上；"
+            "这是教师模型在新几何上的表现结论，几何通过与否由 A3 残差独立判定。\n"
+        )
+
+    (out_dir / "descriptive.md").write_text("\n".join(lines), encoding="utf-8")
+    print(
+        f"[report] valid={len(valid)} (amos={len(dup['amos_mri'])}, chaos={len(dup['chaos_mri'])}) "
+        f"-> {out_dir / 'valid_calib.json'}, {out_dir / 'descriptive.md'}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,5 +1,9 @@
 """N1-F2：CHAOS 泛化层全部 20 例重跑（T1DUAL + T2SPIR）。
 
+称呼订正（切片 2 / A5）：「CHAOS gate」不是门禁——CHAOS T1DUAL 属 calib，
+正式 MR gate 是 AMOS 30 例（eval/mri_gate.txt）。本脚本的输出仅是泛化观察，
+不参与任何阈值/准入判定。
+
 与 B1 同口径：run_total 直调（JSON runner，GPU），DB trial counter bypassed
 （N1-5 实录：chaos.db 试用月度上限 20 已满，run_gate_rest.sh 先例同路径）。
 门禁口径：scan+commit 正常走（selected 为空 = 层数 <30 排除，记 exclusion 不算 0）。
@@ -120,7 +124,7 @@ def main() -> None:
                 fh.write(json.dumps({"cid": cid, "result": results[cid]}) + "\n")
 
     # 逐序列统计（仅计入跑分例，excluded 不进 mean/min/max）
-    summary = {"sequences": {}, "gate_notes": []}
+    summary = {"sequences": {}, "notes": []}
     for seq in ("T1DUAL", "T2SPIR"):
         rs = {k: v for k, v in results.items() if v.get("sequence") == seq and "mean" in v}
         ex = {k: v for k, v in results.items() if v.get("sequence") == seq and v.get("excluded")}
@@ -156,7 +160,7 @@ def main() -> None:
                 "max": None,
                 "per_class": {},
             }
-    summary["gate_notes"] = [
+    summary["notes"] = [
         "N1 裁决轮重跑（2026-12-04）：A-prime 数据修复（NIfTI 体数据 .T，affine 手性修正）"
         "+ F1/F2 裁决后的评分口径（GT 最近邻重采样到 pred 网格 + affine 守卫），"
         "入口 scripts/run_chaos_gate.sh → rerun_chaos_gate_f2.py。旧 2026-11-27 的 "
