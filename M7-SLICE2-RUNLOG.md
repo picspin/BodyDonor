@@ -20,3 +20,54 @@
   无训练进程。
 
 下一步：A0 源 DICOM/GT 对应审计（逐 series 审计文件）。
+
+## 1. 阶段 A：几何修复（A0–A3、A5）
+
+- **A0 审计**：`scripts/rebuild_chaos_mr_geometry.py --src-root ...` 产出
+  `~/data/BodyDonor/downloads/n1/chaos_nii_v2/v2_mr_geometry/audit/chaos_<case>_<seq>.json`
+  ×40。每份含逐层 `k → source_file/SOPInstanceUID/InstanceNumber/IPP(LPS) → GT PNG`，
+  以及 `in_plane_ops=pixels[k].T -> NIfTI[:,:,k]`、`slice_order=IPP 法向投影升序`、
+  `mapping_rule=gt_png_same_stem`、`phase`。T1DUAL 一律取 **InPhase**，且 GT 文件茎
+  与 InPhase 层逐一相等（对 OutPhase 不相等）——GT 与源 DICOM 的逐层对应先证后用。
+  院内入口 `materialize_series_nifti` 已调用 `_expected_affine`，本切片**未改动**。
+- **A2 可表示性**（`plan_series`）：40 series 全部 IOP 逐层唯一、PixelSpacing 逐层
+  唯一、无重复 IPP、面内位移 ≤1.7e-6 mm、步进偏差 ≤2.4e-5 mm → 全部可由单一 affine
+  精确表示，**不需要重采样**。合成测试覆盖 IOP 不一致 / 重复层 / 面内位移 / 缺层
+  → 全部拒收（不静默压规则体）。
+- **A1 新入口**：`scripts/rebuild_chaos_mr_geometry.py`，产物落
+  `~/data/BodyDonor/downloads/n1/chaos_nii_v2/v2_mr_geometry/`（含 `version.json`：
+  zip sha256、转换版本、代码/几何模块 sha256）。二次运行 80 个 NIfTI 逐字节不变
+  （`second_run_identical=True`），旧 `chaos_nii/` 未被触碰。
+- **A3 验收**（逐层原始标头四角点，方案公式，未四舍五入）：
+  - 修复前（沿用隔离记录口径，旧 NIfTI affine）：12 倾斜 series 2.2466–25.8358 mm。
+  - 修复后：**全部 40 series 最大残差 1.859e-04 mm**（阈值 1e-3 mm）；写盘重读后
+    同一数值（`residual_reread_mm` 与 `residual_after_mm` 一致）。
+  - 28 轴位：重建 affine 与旧 affine 一致（<1e-3 mm），体素逐字节不变。
+  - 像素/GT/层序另行核验：每层 `NIfTI[:,:,k] == pixel_array.T`、`label[:,:,k] == PNG.T`，
+    GT 值域 {0,63,126,189,252}，image/label affine 相同。
+  - 教师读取路径实测：`.venv-totalseg` 的 SimpleITK 读修复版 chaos_21_T1DUAL，
+    size/spacing/origin/direction 与源 IOP 一致（direction 含 x/y 倾斜分量）。
+  - 阈值 1e-3 mm 的依据：实测最大 1.859e-4 mm 来自 DICOM DS 文本精度（IPP 以
+    15 位有效数字存储）与 NIfTI float32 affine 存储误差，均已含在内。
+- **A5 称呼订正**：`scripts/rerun_chaos_gate_f2.py` 文件头与隔离记录注明
+  「CHAOS gate」不是门禁（正式 MR gate = AMOS 30 例）；输出键 `gate_notes` → `notes`
+  （历史冻结的 chaos_summary.json 在仓外、不改）。
+
+测试：`tests/test_chaos_mr_geometry.py`（17）、`tests/test_rebuild_chaos_mr_geometry.py`（3）、
+`tests/test_slice2_calib_report.py`（4）、`tests/test_slice2_docs_and_guards.py`（4）、
+`tests/test_slice2_mcf_geometry.py`（3）。
+
+## 2. 阶段 B：推理与计分（进行中）
+
+- 链：`chaos_old`（旧转换 20 例）→ `chaos_new`（修复版 40 例）→ `amos_calib`
+  （30 例 AMOS Tr；与 mri_gate ts_out 零交集，需真跑）。
+- GPU 锁串行；逐例 jsonl 增量落盘；日志
+  `~/work/bodydonor-plans/logs/slice2-eval-*.log`。
+
+## 3. MCF_T1_0021 独立核实（不并入 CHAOS 验收）
+
+- 事实：标签 affine == `diag(-1,-1,1) @ 图像 affine`（max|diff|=2.1875，原点相同）。
+- 数据对照：as-is 掩膜内/外强度对比 2.65；把标签 x/y 翻转后降到 1.35–1.45，
+  简单 ±10/±20 体素平移对照 1.35–2.39 → **数据自身指向「标签体素坐标需 x/y 翻转」**。
+- 结论口径仍为「几何对齐待核实」（affine 关系已定，适用哪一侧方向需上游/用户裁决）；
+  不改 manifest、不改计数、不改排除记录。
