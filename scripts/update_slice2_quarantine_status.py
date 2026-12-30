@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""切片 2 / A4：把重建后的几何状态写回隔离记录（历史残差原样保留）。
+
+读 `v2_mr_geometry/convert_report.json` + `version.json`，给
+`eval/oblique_series_quarantine.json` 的 12 条 series 各补：
+- `geometry_status_after_rebuild`：passed / failed
+- `residual_after_mm`：逐层四角点未四舍五入最大值
+- `rebuilt_conversion_version` / `rebuilt_input_sha256`（修复版 image 内容哈希）
+历史字段（`max_residual_mm` 等）不改写。
+
+用法：python scripts/update_slice2_quarantine_status.py --v2-dir ... [--check]
+`--check` 只比对不写盘（CI/测试用）。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+QUARANTINE = PROJECT_ROOT / "eval/oblique_series_quarantine.json"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument(
+        "--v2-dir",
+        type=Path,
+        default=Path.home() / "data/BodyDonor/downloads/n1/chaos_nii_v2/v2_mr_geometry",
+    )
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    conv_p = args.v2_dir / "convert_report.json"
+    ver_p = args.v2_dir / "version.json"
+    if not conv_p.exists() or not ver_p.exists():
+        print(f"重建产物缺失：{args.v2_dir}（先跑 scripts/rebuild_chaos_mr_geometry.py）")
+        return 1
+    conv = json.loads(conv_p.read_text(encoding="utf-8"))
+    ver = json.loads(ver_p.read_text(encoding="utf-8"))
+    doc = json.loads(QUARANTINE.read_text(encoding="utf-8"))
+    stale = []
+    for s in doc["series"]:
+        case, seq = s["case_id"].removeprefix("chaos_").rsplit("_", 1)
+        e = conv[case][seq]
+        ok = e["residual_after_mm"] < ver["residual_threshold_mm"]
+        s["geometry_status_after_rebuild"] = "passed" if ok else "failed"
+        s["residual_after_mm"] = e["residual_after_mm"]
+        s["rebuilt_conversion_version"] = ver["conversion_version"]
+        s["rebuilt_input_sha256"] = e["image_sha256"]
+        if not ok:
+            stale.append(s["case_id"])
+    doc["status"] = "repaired_v2_mr_geometry" if not stale else "repair_incomplete"
+    doc["status_note"] = (
+        "2026-12-31 切片 2：12 个倾斜 series 已按源 DICOM IOP/IPP 重建几何（独立版本目录 "
+        f"{ver['conversion_version']}），历史残差（max_residual_mm）原样保留；"
+        "有效校准资格另见 ~/data/BodyDonor/downloads/n1/slice2_eval/valid_calib.json。"
+    )
+    text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+    if args.check:
+        cur = QUARANTINE.read_text(encoding="utf-8")
+        print("identical" if cur == text else "differs")
+        return 0 if cur == text else 1
+    QUARANTINE.write_text(text, encoding="utf-8")
+    print(f"updated {QUARANTINE} status={doc['status']} stale={stale}")
+    return 1 if stale else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

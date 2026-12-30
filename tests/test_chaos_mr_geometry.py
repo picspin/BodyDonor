@@ -278,6 +278,39 @@ def _quarantine() -> dict:
     return json.loads(QUARANTINE.read_text(encoding="utf-8"))
 
 
+@pytest.mark.local_artifacts
+class TestQuarantineStatusUpdate:
+    """A4：隔离记录状态回写（历史残差保留）+ 幂等。"""
+
+    def test_status_written_and_history_kept(self) -> None:
+        doc = _quarantine()
+        assert doc["status"] == "repaired_v2_mr_geometry"
+        for s in doc["series"]:
+            assert s["geometry_status_after_rebuild"] == "passed", s["case_id"]
+            assert s["residual_after_mm"] < 1e-3, s["case_id"]
+            assert s["max_residual_mm"] >= 2.2, s["case_id"]  # 历史值原样
+            assert len(s["rebuilt_input_sha256"]) == 64
+
+    def test_update_script_is_idempotent(self) -> None:
+        import subprocess
+        import sys
+
+        r = subprocess.run(
+            [sys.executable, str(REPO / "scripts/update_slice2_quarantine_status.py"), "--check"],
+            capture_output=True,
+            text=True,
+            env={
+                "PYTHONPATH": str(REPO / "src"),
+                "PATH": "/usr/bin:/bin",
+                "HOME": str(Path.home()),
+            },
+        )
+        if "重建产物缺失" in r.stdout:
+            pytest.skip("重建产物不在本机")
+        assert r.returncode == 0, r.stdout
+        assert "identical" in r.stdout
+
+
 def _needs_real() -> bool:
     return ZIP_PATH.exists() and (N1_DATA / "chaos_nii/chaos_21_T1DUAL_image.nii.gz").exists()
 
