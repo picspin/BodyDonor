@@ -4,7 +4,10 @@
 
 本测试只固化**可重复的事实**，不改 CrossPan manifest 计数、不改排除记录：
 - 标签 affine 恰等于 diag(-1,-1,1) @ 图像 affine（x/y 方向相反，原点相同）；
-- 数据自身指向标签体素坐标需 x/y 翻转（as-is 的掩膜内/外强度对比低于翻转后）。
+- 数据对照**未指向** x/y 翻转：as-is 掩膜内/外强度对比 2.647，x/y 全翻后 1.770
+  （只翻 x 1.796、只翻 y 1.976）；高分位亮组织与掩膜重合率 as-is 也更高
+  （p90：0.696 vs 0.285）。即数据自身支持「标签按原体素索引与图像对齐」，
+  affine 关系虽为 diag(-1,-1,1) 复合，哪一侧方向约定适用仍须上游/用户裁决。
 """
 
 from __future__ import annotations
@@ -37,8 +40,8 @@ class TestMcfGeometryAlignment:
         assert np.abs(img.affine - lab.affine).max() == pytest.approx(2.1875)
         assert img.header.get_zooms() == lab.header.get_zooms()
 
-    def test_data_favours_flipped_label_indexing(self) -> None:
-        """图像强度对照：翻转 x/y 后掩膜内/外对比更高（数据自身指向翻转）。"""
+    def test_data_does_not_favour_xy_flip(self) -> None:
+        """图像强度对照：as-is 掩膜内/外对比高于 x/y 翻转后（数据不支持翻转标签）。"""
         _, _, arr, lab = self._load()
         m = lab > 0
 
@@ -47,9 +50,14 @@ class TestMcfGeometryAlignment:
 
         as_is = contrast(m)
         flipped = contrast(np.flip(m, axis=(0, 1)))
-        assert flipped < as_is  # 记录事实：as-is 对比反而更高
+        assert as_is > 2.5
+        assert flipped < as_is
+        # 高分位亮组织重合率同向：as-is > 翻转
+        bright = arr >= np.percentile(arr, 90)
+        assert float((m & bright).sum() / m.sum()) > float(
+            (np.flip(m, axis=(0, 1)) & bright).sum() / m.sum()
+        )
         # 结论因此停在「affine 关系确定、适用哪一侧方向需用户裁决」
-        assert as_is > 1.5
 
     def test_exclusion_record_untouched(self) -> None:
         """本切片不改计数口径与排除记录内容（只允许新增独立核实注记）。"""
