@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""切片 2 PR15 补充统计（只读已有产物，不重跑推理）。
+
+1. P2-5 同患者 14 对（两序列都 >= MIN_SLICES=30）逐器官配对统计：
+   T2SPIR − T1DUAL 差值、均值、配对 t 95% 区间、符号检验（二项 p）。
+2. P2-5 短序列探索性附报：MIN_SLICES=30 排除的 10 个 series（T1DUAL 4 +
+   T2SPIR 6），附物理覆盖范围 / 层厚 / 层间距。
+3. P2-6 AMOS 空类双轨附报（主评分不变）：
+   - `positive_case_dice`：仅 GT 标注且存在（labeled_present）的病例均值；
+   - `confirmed_absent_fp_rate` / `confirmed_absent_fp_volume_ml`：GT 确认不存在
+     的病例中预测非空的比率与体积（ml）；
+   - `unlabeled` / `coverage_uncertain` / `not_applicable`：不参与该类质量判定，
+     单列。
+   GT 状态五分类：labeled_present / confirmed_absent / unlabeled /
+   coverage_uncertain / not_applicable。prostate/uterus/bladder 结合性别语义
+   （AMOS metadata）与盆腔解剖覆盖（hip/sacrum/gluteus 等教师标志体素 >=1000，
+   视为覆盖充分）判定，不把空标签直接当器官缺席。
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import statistics
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+N1_DATA = Path.home() / "data/BodyDonor/downloads/n1"
+MIN_SLICES = 30
+COMMON4 = ("liver", "kidney_right", "kidney_left", "spleen")
+AMOS_MAP = {
+    1: "spleen",
+    2: "kidney_right",
+    3: "kidney_left",
+    4: "gallbladder",
+    5: "esophagus",
+    6: "liver",
+    7: "stomach",
+    8: "aorta",
+    9: "inferior_vena_cava",
+    10: "pancreas",
+    11: "adrenal_gland_right",
+    12: "adrenal_gland_left",
+    13: "duodenum",
+    14: "urinary_bladder",
+    15: "prostate",
+}
+PELVIS_LANDMARKS = (
+    "hip_left",
+    "hip_right",
+    "sacrum",
+    "gluteus_maximus_left",
+    "gluteus_maximus_right",
+    "gluteus_medius_left",
+    "gluteus_medius_right",
+    "femur_left",
+    "femur_right",
+)
+PELVIS_COVERAGE_MIN_VOX = 1000
+GT_STATES = (
+    "labeled_present",
+    "confirmed_absent",
+    "unlabeled",
+    "coverage_uncertain",
+    "not_applicable",
+)
+
+
+def paired_stats(diffs: list[float]) -> dict:
+    """配对差值统计：均值 + 配对 t 95% 区间 + 符号检验（scipy）。"""
+    from scipy import stats
+
+    n = len(diffs)
+    mean = statistics.fmean(diffs)
+    sd = statistics.stdev(diffs) if n > 1 else 0.0
+    hw = float(stats.t.ppf(0.975, n - 1)) * sd / math.sqrt(n) if n > 1 else 0.0
+    pos = sum(1 for d in diffs if d > 0)
+    neg = sum(1 for d in diffs if d < 0)
+    sign_p = float(stats.binomtest(pos, pos + neg, 0.5).pvalue) if pos + neg else None
+    return {
+        "n": n,
+        "diffs": [float(d) for d in diffs],
+        "mean": float(mean),
+        "sd": float(sd),
+        "ci95_paired_t": [float(mean - hw), float(mean + hw)],
+        "n_positive": pos,
+        "n_negative": neg,
+        "sign_test_binom_p": sign_p,
+        "min": float(min(diffs)),
+        "max": float(max(diffs)),
+    }
+
+
+def pair_cases(chaos_new: dict) -> list[dict]:
+    """同患者 14 对：同一 case 的 T1DUAL 与 T2SPIR 均 >= MIN_SLICES。"""
+    by: dict[str, dict[str, str]] = {}
+    for cid, rec in chaos_new.items():
+        if rec.get("n_slices") is not None and rec["n_slices"] >= MIN_SLICES and "mean" in rec:
+            _, case, seq = cid.split("_", 2)
+            by.setdefault(case, {})[seq] = cid
+    return [
+        {"patient": case, "t1": by[case]["T1DUAL"], "t2": by[case]["T2SPIR"]}
+        for case in sorted(by, key=int)
+        if "T1DUAL" in by[case] and "T2SPIR" in by[case]
+    ]
+
+
+def paired_by_organ(chaos_new: dict, pairs: list[dict]) -> dict:
+    out = {}
+    for cls in COMMON4:
+        diffs = [
+            chaos_new[p["t2"]]["per_class"][cls] - chaos_new[p["t1"]]["per_class"][cls]
+            for p in pairs
+        ]
+        st = paired_stats(diffs)
+        worst_i = st["diffs"].index(st["min"])
+        best_i = st["diffs"].index(st["max"])
+        st["min_case"] = pairs[worst_i]["t1"].removeprefix("chaos_").removesuffix("_T1DUAL")
+        st["max_case"] = pairs[best_i]["t1"].removeprefix("chaos_").removesuffix("_T1DUAL")
+        out[cls] = st
+    return out
+
+
+def short_series_report(chaos_new: dict, src_root: Path) -> list[dict]:
+    """MIN_SLICES 排除的短序列：物理覆盖范围 / 层厚 / 层间距 + 已有分数（附报）。"""
+    import numpy as np
+    import pydicom
+
+    rows = []
+    for cid in sorted(
+        chaos_new,
+        key=lambda c: (int(c.split("_")[1]), c.endswith("T2SPIR")),
+    ):
+        rec = chaos_new[cid]
+        n_slices = rec.get("n_slices")
+        if n_slices is None or n_slices >= MIN_SLICES:
+            continue
+        _, case, seq = cid.split("_", 2)
+        d = src_root / f"Train_Sets/MR/{case}/{seq}/DICOM_anon"
+        if seq == "T1DUAL":
+            d = d / "InPhase"
+        ds = [pydicom.dcmread(str(f)) for f in sorted(d.glob("*.dcm"))]
+        iop = np.asarray(ds[0].ImageOrientationPatient, float)
+        nrm = np.cross(iop[:3], iop[3:])
+        nrm = nrm / np.linalg.norm(nrm)
+        proj = sorted(float(np.dot(np.asarray(x.ImagePositionPatient, float), nrm)) for x in ds)
+        rows.append(
+            {
+                "case_id": cid,
+                "sequence": seq,
+                "n_slices": n_slices,
+                "slice_thickness_mm": float(getattr(ds[0], "SliceThickness", 0.0)),
+                "spacing_between_slices_mm": float(getattr(ds[0], "SpacingBetweenSlices", 0.0)),
+                "step_mm": float((proj[-1] - proj[0]) / (len(ds) - 1)),
+                "coverage_mm": float(proj[-1] - proj[0]),
+                "in_plane_mm": float(ds[0].PixelSpacing[0]),
+                "mean_dice": rec.get("mean"),
+                "per_class": rec.get("per_class"),
+            }
+        )
+    return rows
+
+
+def _voxel_volume_ml(img) -> float:
+    import numpy as np
+
+    return float(abs(np.linalg.det(img.affine[:3, :3])) / 1000.0)
+
+
+def classify_gt_state(
+    cls: str,
+    *,
+    gt_present: bool,
+    sex: str | None,
+    pelvis_covered: bool,
+    has_teacher_channel: bool,
+) -> str:
+    """GT 状态五分类（prostate/uterus/bladder 结合性别与解剖覆盖；不确定归覆盖不确定）。"""
+    # 性别语义先行：女性无前列腺、男性无子宫（不因无输出通道而误判）
+    if cls == "prostate" and sex == "F":
+        return "confirmed_absent"
+    if cls == "uterus" and sex == "M":
+        return "confirmed_absent"
+    if not has_teacher_channel:
+        return "not_applicable"
+    if gt_present:
+        return "labeled_present"
+    if cls == "prostate":
+        if sex == "M":
+            return "unlabeled" if pelvis_covered else "coverage_uncertain"
+        return "coverage_uncertain"
+    if cls == "uterus":
+        if sex == "F":
+            return "unlabeled" if pelvis_covered else "coverage_uncertain"
+        return "coverage_uncertain"
+    if cls == "urinary_bladder":
+        return "unlabeled" if pelvis_covered else "coverage_uncertain"
+    # 其余器官：GT 无标注按未标注处理（不凭空标签断言缺席）
+    return "unlabeled"
+
+
+def amos_dual_track(
+    amos_ids: list[str],
+    *,
+    amos_root: Path,
+    ts_root: Path,
+    meta_csv: Path,
+) -> dict:
+    import nibabel as nib
+    import numpy as np
+
+    meta = {}
+    if meta_csv.exists():
+        for row in csv.DictReader(meta_csv.open(encoding="utf-8")):
+            meta[int(row["amos_id"])] = row
+    cells: list[dict] = []
+    for cid in amos_ids:
+        gt_p = None
+        for lab in ("labelsTr", "labelsVa"):
+            p = amos_root / lab / f"{cid}.nii.gz"
+            if p.exists():
+                gt_p = p
+                break
+        if gt_p is None:
+            continue
+        gt_img = nib.load(str(gt_p))
+        gt = np.asarray(gt_img.dataobj)
+        vv = _voxel_volume_ml(gt_img)
+        ts_dir = ts_root / cid
+        sex = meta.get(int(cid.split("_")[1]), {}).get("Patient's Sex")
+        pelvis_cover = 0
+        for lm in PELVIS_LANDMARKS:
+            f = ts_dir / f"{lm}.nii.gz"
+            if f.exists():
+                pelvis_cover += int((np.asarray(nib.load(str(f)).dataobj) > 0).sum())
+        covered = pelvis_cover >= PELVIS_COVERAGE_MIN_VOX
+        for val, cls in AMOS_MAP.items():
+            gt_present = bool((gt == val).any())
+            pred_path = ts_dir / f"{cls}.nii.gz"
+            has_channel = pred_path.exists()
+            # label 15 语义按性别：M→prostate，F→uterus；女性 case 的 label 15
+            # 不是前列腺（prostate 对该病例标注语义不适用）
+            cls_for_state = cls
+            if val == 15 and sex == "F":
+                cls_for_state = "uterus"
+            # 女性无前列腺 → confirmed_absent（有标注也算语义不适用，非假阳性）
+            if cls == "prostate" and sex == "F":
+                state = "confirmed_absent"
+            else:
+                state = classify_gt_state(
+                    cls_for_state,
+                    gt_present=gt_present,
+                    sex=sex,
+                    pelvis_covered=covered,
+                    has_teacher_channel=has_channel if cls_for_state == cls else False,
+                )
+            pred_vox = (
+                int((np.asarray(nib.load(str(pred_path)).dataobj) > 0).sum())
+                if has_channel
+                else None
+            )
+            dice = None
+            if state == "labeled_present" and has_channel and cls_for_state == cls:
+                gmask = gt == val
+                pmask = np.asarray(nib.load(str(pred_path)).dataobj) > 0
+                denom = float(pmask.sum()) + float(gmask.sum())
+                dice = 2.0 * float((pmask & gmask).sum()) / denom if denom > 0 else 0.0
+            cells.append(
+                {
+                    "case_id": cid,
+                    "class": cls,
+                    "gt_state": state,
+                    "sex": sex,
+                    "pelvis_covered": covered,
+                    "gt_voxels": int((gt == val).sum()),
+                    "pred_voxels": pred_vox,
+                    "pred_volume_ml": (float(pred_vox * vv) if pred_vox is not None else None),
+                    "dice": dice,
+                }
+            )
+    # uterus 单列（无 teacher 通道）
+    per_class = {}
+    for cls in AMOS_MAP.values():
+        rows = [c for c in cells if c["class"] == cls]
+        states = {s: sum(1 for c in rows if c["gt_state"] == s) for s in GT_STATES}
+        labeled = [c for c in rows if c["gt_state"] == "labeled_present"]
+        absents = [c for c in rows if c["gt_state"] == "confirmed_absent"]
+        fp_cases = [c for c in absents if (c["pred_voxels"] or 0) > 0]
+        per_class[cls] = {
+            "gt_state_counts": states,
+            "positive_case_dice": (
+                float(statistics.fmean([c["dice"] for c in labeled])) if labeled else None
+            ),
+            "positive_case_n": len(labeled),
+            "confirmed_absent_fp_rate": (len(fp_cases) / len(absents)) if absents else None,
+            "confirmed_absent_fp_volume_ml": (
+                float(statistics.fmean([c["pred_volume_ml"] for c in fp_cases]))
+                if fp_cases
+                else (0.0 if absents else None)
+            ),
+            "confirmed_absent_n": len(absents),
+            "unlabeled_or_uncertain_pred_nonempty": [
+                {
+                    "case_id": c["case_id"],
+                    "gt_state": c["gt_state"],
+                    "pred_volume_ml": c["pred_volume_ml"],
+                }
+                for c in rows
+                if c["gt_state"] in ("unlabeled", "coverage_uncertain")
+                and (c["pred_voxels"] or 0) > 0
+            ],
+        }
+    # 女性病例 label 15 = uterus：无 teacher 输出通道，单列
+    uterus_cells = []
+    for cid in amos_ids:
+        sex = meta.get(int(cid.split("_")[1]), {}).get("Patient's Sex")
+        if sex != "F":
+            continue
+        gt_p = None
+        for lab in ("labelsTr", "labelsVa"):
+            p = amos_root / lab / f"{cid}.nii.gz"
+            if p.exists():
+                gt_p = p
+                break
+        if gt_p is None:
+            continue
+        gt = np.asarray(nib.load(str(gt_p)).dataobj)
+        uterus_cells.append(
+            {
+                "case_id": cid,
+                "sex": sex,
+                "gt_state": "labeled_present" if (gt == 15).any() else "not_applicable",
+                "gt_voxels": int((gt == 15).sum()),
+                "teacher_channel": False,
+            }
+        )
+    return {
+        "classes": per_class,
+        "cells": cells,
+        "uterus": {
+            "n_female_cases": len(uterus_cells),
+            "n_labeled_present": sum(1 for c in uterus_cells if c["gt_state"] == "labeled_present"),
+            "teacher_channel": False,
+            "note": "total_mr 输出仅 prostate 通道、无 uterus 通道；label 15 在女性"
+            "病例代表 uterus（女性病例的 label 15 不计入 prostate Dice）。 uterus "
+            "无教师预测通道，标注状态单列、不参与预测质量判定。",
+            "cells": uterus_cells,
+        },
+        "coverage_rule": f"盆腔覆盖 = 教师 hip/sacrum/gluteus/femur 标志体素合计 >= "
+        f"{PELVIS_COVERAGE_MIN_VOX}；不足归 coverage_uncertain。",
+        "gt_state_definitions": {
+            "labeled_present": "GT 标注含该类（gt_voxels > 0）→ 正常 Dice（预测空记 0）",
+            "confirmed_absent": "解剖/性别语义确认器官不存在 → 假阳性率 + 体积 / 正确阴性",
+            "unlabeled": "盆腔覆盖充分但 GT 无该类标注 → 不参与该类质量判定，单列",
+            "coverage_uncertain": "无盆腔覆盖证据，无法判定存在/缺席 → 单列",
+            "not_applicable": "无教师输出通道或标注语义不适用 → 单列",
+        },
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--slice2-dir", type=Path, default=N1_DATA / "slice2_eval")
+    ap.add_argument("--src-root", type=Path, default=N1_DATA / "chaos_src")
+    ap.add_argument("--amos-root", type=Path, default=N1_DATA / "amos22_mri/amos22")
+    ap.add_argument(
+        "--meta-csv",
+        type=Path,
+        default=Path.home() / "data/BodyDonor/amos22_meta/labeled_data_meta_0000_0599.csv",
+    )
+    ap.add_argument("--out", type=Path, default=None)
+    args = ap.parse_args()
+    chaos_new = json.loads(
+        (args.slice2_dir / "chaos_new_results.json").read_text(encoding="utf-8")
+    )["results"]
+    amos_res = json.loads(
+        (args.slice2_dir / "amos_calib_results.json").read_text(encoding="utf-8")
+    )["results"]
+    pairs = pair_cases(chaos_new)
+    stats = paired_by_organ(chaos_new, pairs)
+    case_diffs = [chaos_new[p["t2"]]["mean"] - chaos_new[p["t1"]]["mean"] for p in pairs]
+    amos_ids = [cid for cid in amos_res if not cid.startswith("chaos_")]
+    dual = amos_dual_track(
+        sorted(amos_ids),
+        amos_root=args.amos_root,
+        ts_root=args.slice2_dir / "ts_out",
+        meta_csv=args.meta_csv,
+    )
+    out = {
+        "meta": {
+            "generated_by": "scripts/slice2_pr15_supplement.py",
+            "inputs": {
+                "chaos_new": str(args.slice2_dir / "chaos_new_results.json"),
+                "amos_calib": str(args.slice2_dir / "amos_calib_results.json"),
+                "src_root": str(args.src_root),
+                "amos_root": str(args.amos_root),
+            },
+            "note": "只读已有产物，不重跑推理。配对统计为同一患者两序列描述性观察，"
+            "不构成患者独立外部验证；主评分口径不变。",
+        },
+        "paired": {
+            "min_slices": MIN_SLICES,
+            "n_pairs": len(pairs),
+            "pairs": pairs,
+            "ci_method": "配对 t 分布 95% 置信区间（scipy.stats.t.ppf）；"
+            "符号检验为精确二项检验（p=0.5）",
+            "per_organ": stats,
+            "case_mean_diff": paired_stats(case_diffs),
+        },
+        "short_series": short_series_report(chaos_new, args.src_root),
+        "amos_dual_track": dual,
+    }
+    out_path = args.out or (args.slice2_dir / "pr15_supplement.json")
+    out_path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(
+        f"[pr15] pairs={len(pairs)} short={len(out['short_series'])} "
+        f"dual_classes={len(dual['classes'])} -> {out_path}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
