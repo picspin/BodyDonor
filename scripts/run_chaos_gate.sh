@@ -1,6 +1,12 @@
 #!/bin/bash
 # Waits for AMOS batch (pid $1) then runs CHAOS generalization inference
 # 无 pid 参数或 pid 已不存在时直接跑，不挂死等待（重跑入口）
+# 历史复现入口：读 legacy chaos_nii/（只读归档），须显式 CHAOS_ALLOW_LEGACY=1；
+# 新研究默认用 chaos_nii_v2/v2_mr_geometry/。
+if [ "${CHAOS_ALLOW_LEGACY:-}" != "1" ]; then
+  echo "run_chaos_gate.sh 是 legacy chaos_nii/ 历史复现入口；设 CHAOS_ALLOW_LEGACY=1 才放行（新研究用 v2_mr_geometry）" >&2
+  exit 2
+fi
 if [ -n "$1" ]; then while kill -0 "$1" 2>/dev/null; do sleep 10; done; fi
 exec ~/work/BodyDonor/.venv/bin/python - <<'EOF'
 import json, os, sys, traceback

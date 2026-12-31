@@ -19,6 +19,7 @@ series 的 IOP 逐层一致、IPP 步进规则、无重复层与面内位移，�
 from __future__ import annotations
 
 import io
+import json
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -35,6 +36,32 @@ INPLANE_SHIFT_TOL_MM = 1e-3
 STEP_TOL_MM = 1e-2
 
 PHASE_BY_SEQUENCE = {"T1DUAL": "InPhase", "T2SPIR": None}
+
+CONVERSION_VERSION = "v2_mr_geometry"
+# 残差阈值冻结（2026-12-31 用户裁决）：实测底噪 1.86e-4 mm，阈值 1e-3 mm 留 5 倍
+# 余量。后续新数据直接用冻结值，不按病例结果动态放宽。
+FROZEN_RESIDUAL_THRESHOLD_MM = 1e-3
+_DEFAULT_N1 = Path.home() / "data/BodyDonor/downloads/n1"
+
+
+def default_chaos_nifti_dir() -> Path:
+    """新研究默认消费的 CHAOS MR 几何产物目录（v2_mr_geometry，旧 chaos_nii 只读归档）。"""
+    return _DEFAULT_N1 / "chaos_nii_v2" / CONVERSION_VERSION
+
+
+def resolve_chaos_nifti_dir(path: Path | None = None) -> Path:
+    """解析并校验 CHAOS NIfTI 目录：必须是带版本记录的修复版，legacy chaos_nii 拒绝。"""
+    p = Path(path) if path is not None else default_chaos_nifti_dir()
+    ver_p = p / "version.json"
+    if not ver_p.exists():
+        raise ChaosSourceError(f"拒绝非版本化 CHAOS NIfTI 目录（legacy 只读归档）：{p}")
+    ver = json.loads(ver_p.read_text(encoding="utf-8"))
+    if ver.get("conversion_version") != CONVERSION_VERSION:
+        raise ChaosSourceError(
+            "CHAOS NIfTI 转换版本不符"
+            f"（{ver.get('conversion_version')!r} != {CONVERSION_VERSION}）：{p}"
+        )
+    return p
 
 
 class ChaosSourceError(RuntimeError):

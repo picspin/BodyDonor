@@ -6,7 +6,8 @@
 - `amos_calib`：eval/mri_calib.txt 的 30 个 AMOS MRI Tr（几何未变，本切片重跑
   教师推理以建立同口径当前分数）。
 - `chaos_old`：旧转换 `chaos_nii/`（几何错误版本）的 CHAOS T1DUAL 20 例。
-- `chaos_new`：修复版 `chaos_nii_v2/v2_mr_geometry/` 的 CHAOS T1DUAL + T2SPIR 40 例。
+- `chaos_new`：修复版 `chaos_nii_v2/v2_mr_geometry/` 的 CHAOS T1DUAL + T2SPIR 40 例
+  （新研究默认消费路径；`resolve_chaos_nifti_dir` 拒绝 legacy `chaos_nii/`）。
 
 纪律：
 - GPU 推理串行持 `~/data/BodyDonor/.gpu.lock`；不并行。
@@ -34,8 +35,8 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 N1_DATA = Path.home() / "data/BodyDonor/downloads/n1"
 AMOS = N1_DATA / "amos22_mri/amos22"
-CHAOS_OLD = N1_DATA / "chaos_nii"
-CHAOS_NEW = N1_DATA / "chaos_nii_v2/v2_mr_geometry"
+CHAOS_OLD = N1_DATA / "chaos_nii"  # 只读归档（历史复现），默认路径不走这里
+CHAOS_NEW = N1_DATA / "chaos_nii_v2/v2_mr_geometry"  # 经 resolve_chaos_nifti_dir 校验
 WORKSPACE = N1_DATA / "slice2_eval"
 CALIB_LIST = PROJECT_ROOT / "eval/mri_calib.txt"
 
@@ -71,6 +72,17 @@ def _amos_paths(cid: str) -> tuple[Path, Path] | None:
 
 def _chaos_paths(cid: str, root: Path) -> tuple[Path, Path]:
     return root / f"{cid}_image.nii.gz", root / f"{cid}_label.nii.gz"
+
+
+def _chaos_new_ids(root: Path = CHAOS_NEW) -> list[str]:
+    """修复版 40 series 的病例 ID（默认消费 resolve_chaos_nifti_dir 版本目录）。"""
+    from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+    vdir = resolve_chaos_nifti_dir(root)
+    return sorted(
+        (f.name.removesuffix("_image.nii.gz") for f in vdir.glob("chaos_*_image.nii.gz")),
+        key=lambda c: (int(c.removeprefix("chaos_").split("_")[0]), c.endswith("T2SPIR")),
+    )
 
 
 def _amos_label_names() -> dict[int, str]:
@@ -174,10 +186,7 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
     elif group == "chaos_old":
         ids = [cid for cid, src in _calib_ids() if src == "chaos_mri"]
     elif group == "chaos_new":
-        ids = sorted(
-            (f.name.removesuffix("_image.nii.gz") for f in CHAOS_NEW.glob("chaos_*_image.nii.gz")),
-            key=lambda c: (int(c.removeprefix("chaos_").split("_")[0]), c.endswith("T2SPIR")),
-        )
+        ids = _chaos_new_ids(CHAOS_NEW)
     else:
         raise SystemExit(f"未知 group：{group}")
     if limit:
@@ -226,7 +235,9 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
             name_to_value = {}
             ts_dir = out_dir / "ts_out" / "old" / cid
         else:
-            img_p, gt_p = _chaos_paths(cid, CHAOS_NEW)
+            from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+            img_p, gt_p = _chaos_paths(cid, resolve_chaos_nifti_dir(CHAOS_NEW))
             gt_img = nib.load(str(gt_p))
             gt_arr = np.asarray(gt_img.dataobj)
             ref = nib.load(str(img_p))

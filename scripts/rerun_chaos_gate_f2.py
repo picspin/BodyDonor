@@ -31,6 +31,20 @@ from bodydonor.nifti_geom import assert_affine_match  # noqa: E402
 from bodydonor.segmentation import run_total  # noqa: E402
 
 CHAOS_DIR = Path("/home/gogvf/data/BodyDonor/downloads/n1/chaos_nii")
+
+
+def _require_legacy_opt_in(cond: str, dest: str) -> None:
+    """历史复现入口只读 legacy chaos_nii/：须显式 CHAOS_ALLOW_LEGACY=1 才放行，
+    新研究默认走 bodydonor.chaos_mr_geometry.resolve_chaos_nifti_dir()（v2）。"""
+    import os
+
+    if os.environ.get("CHAOS_ALLOW_LEGACY") != "1":
+        raise SystemExit(
+            f"{cond} 是 legacy 只读归档（{dest}）；历史复现请设 CHAOS_ALLOW_LEGACY=1，"
+            "新研究默认用 chaos_nii_v2/v2_mr_geometry/"
+        )
+
+
 DATA = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/run_data")
 TS_OUT_ROOT = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/ts_out_f2")
 OUT_RESULTS = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/chaos_results.json")
@@ -46,6 +60,7 @@ T2C = {v: k for k, v in C2T.items()}
 
 
 def main() -> None:
+    _require_legacy_opt_in("CHAOS 泛化观察跑分", str(CHAOS_DIR))
     settings = Settings(data_dir=DATA, database=DatabaseConfig(url=f"sqlite:///{DATA}/chaos.db"))
     results = {}
     n_run = n_skip = n_err = 0
