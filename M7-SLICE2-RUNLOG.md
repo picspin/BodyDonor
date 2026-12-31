@@ -43,6 +43,9 @@
     代码；只有 `version.json` 变化（`second_run_identical=False` 即来自它），80 个
     NIfTI 与 `convert_report.json` 的 mtime/sha256 均未变（07:42、ad627be5…）。
     再跑一次 → `second_run_identical=True`。
+  - 同一校正的第一次调用把 `--out-root` 误传成版本目录本身，产生了嵌套重复
+    `v2_mr_geometry/v2_mr_geometry/`；逐文件 sha256 与正式产物完全相同后已删除，
+    随后用正确 `--out-root` 重跑。正式产物未受影响（上一条 mtime 可对）。
 - **A3 验收**（逐层原始标头四角点，方案公式，未四舍五入）：
   - 修复前（沿用隔离记录口径，旧 NIfTI affine）：12 倾斜 series 2.2466–25.8358 mm。
   - 修复后：**全部 40 series 最大残差 1.859e-04 mm**（阈值 1e-3 mm）；写盘重读后
