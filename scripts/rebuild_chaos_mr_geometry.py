@@ -25,6 +25,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 CONVERSION_VERSION = "v2_mr_geometry"
+# 残差阈值冻结（2026-12-31 用户裁决）：实测底噪 1.86e-4 mm，留 5 倍余量；
+# 后续新数据直接用冻结值，不按病例结果动态放宽。
 RESIDUAL_MAX_MM = 1e-3
 SEQUENCES = ("T1DUAL", "T2SPIR")
 

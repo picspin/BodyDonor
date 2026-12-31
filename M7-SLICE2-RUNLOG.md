@@ -123,3 +123,44 @@
   但教师预测非空现按 0 分计，影响 amos_0541（0.4639→0.5412）与 amos_0514
   （0.5703→0.6142）及 urinary_bladder 逐类值。是否改口径待用户裁决。
 - 终报 `M7-SLICE2-REPORT.md` 已写完（阶段 A / 阶段 B 分开，findings 围栏收尾）。
+
+## 5. PR15 前六项收尾（2026-12-31）
+
+依据 `SLICE2-PR15-PROMPT.md`（用户 2026-12-31 裁决：阶段 A 通过验收、阶段 B
+接受描述性结论、三档不赋值；允许整理提交与开 PR #15，本机只做本地提交）。
+
+- **P1-1 坐标关系勘误（实测三值，chaos_21_T1DUAL v2）**：DICOM k=0 IPP（LPS）
+  = (−252.334916, −231.795990, −187.719730)；SimpleITK origin =
+  (−252.334915, −231.795990, −187.719727) **≈ IPP**（差 3.47e-6 mm）；
+  Nibabel affine 平移列 = (+252.334915, +231.795990, −187.719727) **= LPS→RAS @
+  IPP**（差 3.47e-6 mm）。12 个倾斜 series 最大偏差 7.41e-6 mm。**原终报 A3 句
+  「SimpleITK origin 与首层 IPP×diag(−1,−1,1) 一致」表述错误**（SimpleITK 与
+  DICOM 同为 LPS；NIfTI 文件存 RAS，SimpleITK 读取后已换算回 LPS），已订正终报
+  该句，新增 `tests/test_slice2_pr15_coords.py::TestCoordinateConventions` 断言。
+- **P1-2 隔离状态机器可读 + 默认消费路径**：`eval/oblique_series_quarantine.json`
+  每 series 补 7 字段（legacy=quarantined / current=repaired /
+  v2_mr_geometry / geometry_passed / inference_eligible / score_eligible +
+  score_exclusion_reason：26 层 4 例 false+insufficient_slices）；历史字段与历史
+  数值原样保留（文件无哈希引用，`valid_calib_hash` 是清单哈希非文件哈希）。
+  顶层 `legacy_archive` 记旧 chaos_nii / 历史 summary 只读指纹与 40/40 image+label
+  sha256 不同（缓存不复用）。新增 `default_chaos_nifti_dir()` /
+  `resolve_chaos_nifti_dir()`（legacy 无 version.json 拒绝），
+  `run_slice2_mr_calib.py` 经其解析；历史入口 `rerun_chaos_gate_f2.py` /
+  `run_chaos_gate.sh` 读 legacy 须 `CHAOS_ALLOW_LEGACY=1`。数据目录
+  `chaos_nii/LEGACY_README.md`、`mri_gate/LEGACY_README.md` 只读标注（只加说明
+  文件，不改文件内容）。
+- **P1-4 掩膜回写验证**：`scripts/verify_slice2_mask_writeback.py` 对 chaos_new
+  40 例 × 50 类 = 2000 个预测 mask 对照 v2 原图：affine/origin/direction/spacing
+  最大偏差均 0.0，shape 全一致，层序（原生 Dice > k 轴翻转 Dice）全通过，含 12
+  个倾斜 series。
+- **P2-5 配对 / 短序列 / 双肾登记**：`scripts/slice2_pr15_supplement.py` 产
+  `slice2_eval/pr15_supplement.json`（14 对逐器官差值、配对 t 95% CI、精确二项
+  符号检验；10 个短序列物理覆盖/层厚/层间距；AMOS 双轨附报）。双肾 candidate 登记
+  在 `eval/mri_sequence_sensitive.json::sequence_sensitive_candidates`（正式名单
+  不变、仅 candidate）。
+- **P2-6 表述修订 + 双轨**：终报删「教师在切片内按像素工作」句，改为「当前推理链
+  对这组几何变化 Dice 不敏感，不能据此推断教师只利用切片内信息」；面内转置/坐标
+  约定错误与倾斜信息缺失分列两类缺陷。amos_0510 标注为正式 MR gate 独立回归检查
+  （非 calib 样本）。
+- **五项裁决记录面**：`docs/M7-SLICE2-PR15-DECISIONS.md`（MCF 继续隔离、三档不
+  赋值与 0.60 观察线、1e-3 mm 冻结、几何验收通用能力复用点、两类缺陷区分）。
