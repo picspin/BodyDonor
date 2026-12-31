@@ -58,9 +58,12 @@
   「CHAOS gate」不是门禁（正式 MR gate = AMOS 30 例）；输出键 `gate_notes` → `notes`
   （历史冻结的 chaos_summary.json 在仓外、不改）。
 
-测试：`tests/test_chaos_mr_geometry.py`（17）、`tests/test_rebuild_chaos_mr_geometry.py`（3）、
-`tests/test_slice2_calib_report.py`（4）、`tests/test_slice2_docs_and_guards.py`（4）、
-`tests/test_slice2_mcf_geometry.py`（3）。
+测试（JUnit 实测，2026-12-31）：`tests/test_chaos_mr_geometry.py` 19、
+`tests/test_rebuild_chaos_mr_geometry.py` 3、`tests/test_slice2_calib_report.py` 4、
+`tests/test_slice2_docs_and_guards.py` 4、`tests/test_slice2_mcf_geometry.py` 3，
+合计 33 passed / 0 failed / 0 skipped；受影响既有测试
+`tests/test_oblique_series_quarantine.py`＋`tests/test_mri_gate_calib.py`＋
+`tests/test_mri_baseline_n1_7.py` 14 passed、`tests/test_selector_guard.py` 8 passed。
 
 ## 2. 阶段 B：推理与计分（进行中）
 
