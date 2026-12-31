@@ -38,6 +38,11 @@
   `~/data/BodyDonor/downloads/n1/chaos_nii_v2/v2_mr_geometry/`（含 `version.json`：
   zip sha256、转换版本、代码/几何模块 sha256）。二次运行 80 个 NIfTI 逐字节不变
   （`second_run_identical=True`），旧 `chaos_nii/` 未被触碰。
+  - 复跑校正（08:07）：首轮产物写于 07:42，之后代码在 07:49 又有格式性改动，
+    故重跑一次让 `version.json` 的 `code_sha256`/`geometry_module_sha256` 指到最终
+    代码；只有 `version.json` 变化（`second_run_identical=False` 即来自它），80 个
+    NIfTI 与 `convert_report.json` 的 mtime/sha256 均未变（07:42、ad627be5…）。
+    再跑一次 → `second_run_identical=True`。
 - **A3 验收**（逐层原始标头四角点，方案公式，未四舍五入）：
   - 修复前（沿用隔离记录口径，旧 NIfTI affine）：12 倾斜 series 2.2466–25.8358 mm。
   - 修复后：**全部 40 series 最大残差 1.859e-04 mm**（阈值 1e-3 mm）；写盘重读后
@@ -66,9 +71,10 @@
 
 ### 2.1 中间发现（2026-12-31，等待全链完成）
 
-- `chaos_old` 组（旧转换 chaos_nii/ 重跑，20 例）逐例数值与历史
-  `mri_gate/chaos_results.json` **逐位一致**（chaos_10 0.8400 / 13 0.8361 /
-  21 0.8483 / 33 前序已见），说明本切片的推理与计分路径可复现历史，口径无漂移。
+- `chaos_old` 组（旧转换 chaos_nii/ 重跑，20 例）与历史 `mri_gate/chaos_results.json`
+  可比的 16 例 4 位小数全部相同，未四舍五入最大差 **5.99e-05**（4 例历史为
+  MIN_SLICES 排除、无分数；本轮按其原层数推理但不进有效校准）。差异量级即
+  GPU 推理非确定性，**不是逐位一致**；推理与计分路径可复现历史口径。
 - 旧转换里 26 层 series（chaos_2/15/20/39 T1DUAL）在本脚本按原层数推理；
   是否纳入校准资格由 B1 的 MIN_SLICES 规则单独判定（不在此处预先排除）。
 
