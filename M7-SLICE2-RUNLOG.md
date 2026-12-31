@@ -164,3 +164,13 @@
   （非 calib 样本）。
 - **五项裁决记录面**：`docs/M7-SLICE2-PR15-DECISIONS.md`（MCF 继续隔离、三档不
   赋值与 0.60 观察线、1e-3 mm 冻结、几何验收通用能力复用点、两类缺陷区分）。
+
+- **P1-3 全量测试 + ruff**：全量 tests/ 1327 tests / 1305 passed / 13 failed /
+  9 skipped / 0 error（exit 1，1204s）；JUnit 副本
+  `~/work/bodydonor-plans/logs/pr15-junit.xml`。13 失败在 main 基线 detached
+  worktree（3bf1a56）同 6 文件对照 154/13/0，失败集合逐条一致 → 全部既有基线失败
+  （真实环境/缺 gitignored 产物/nnInteractive 模型元数据缺失），本分支引入 0。
+  全量跑时 4 个 PR15 测试文件已拆为 coords/quarantine/writeback/supplement
+  （主提交前），拆分后 14/14 passed；全量日志里仍是拆分前的 3 文件
+  `test_slice2_pr15_geometry` 10 用例全过（等价）。ruff check/format 全绿。
+  本地结果，不是 CI 全绿。
