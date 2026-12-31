@@ -133,4 +133,168 @@ IOP 一致；origin (−252.335, −231.796, −187.720) 与首层 IPP×diag(−
 
 ## 阶段 B：有效校准清单与描述性报告
 
-（待推理链完成后填写）
+推理链（2026-12-31 07:44–08:51，GPU 锁串行，逐例增量落盘）：
+
+| 组 | 例数 | 结果 |
+|---|---|---|
+| chaos_old（旧转换 chaos_nii/） | 20 | run=20 reused=0 err=0 |
+| chaos_new（修复版 40 series） | 40 | run=39 reused=1 err=0（复用 chaos_1_T1DUAL 冒烟，内容 sha256 与磁盘一致才复用） |
+| amos_calib（AMOS Tr 30） | 30 | run=30 reused=0 err=0（与 mri_gate/ts_out 零交集，全部新跑） |
+
+教师：TotalSegmentator 2.10.0 `total_mr`（`run_total(task="total_mr", device="gpu", modality="MR")`
+默认配置）。产物在 `~/data/BodyDonor/downloads/n1/slice2_eval/`，历史 summary 未被覆盖。
+
+**推理/计分路径的可信度核对**：旧转换重跑的 chaos_old 组与历史
+`mri_gate/chaos_results.json` 的 16 个可比值 4 位小数全部相同、未四舍五入最大差
+5.99e-05（GPU 非确定性量级）；随机抽 `amos_0510` 用同口径独立重算 = 0.7218，
+与历史门禁记录 0.7218 相同。
+
+### B1 有效校准清单
+
+`~/data/BodyDonor/downloads/n1/slice2_eval/valid_calib.json`
+（`version_record.calibration_version = v2_mr_geometry_calib（切片 2）`，
+`valid_calib_hash = 1a8f0bf68bdf12d8`）。
+
+| 来源 | 冻结名单 | 几何通过 | 推理完成 | 评分有效 |
+|---|---|---|---|---|
+| AMOS MRI（Tr） | 30 | 30（不改转换入口） | 30 | 30 |
+| CHAOS T1DUAL | 20 | 20 | 20 | 16 |
+
+**有效校准样本 46 例**（不预设 50）。逐例带三类资格（geometry / inference /
+score）与跳过原因；`eval/mri_calib.txt` 保留 50 条，未删 ID。
+
+跳过原因（只此一类）：4 个 26 层 T1DUAL（chaos_2/15/20/39）几何通过、推理完成，
+但层数 < MIN_SLICES=30，评分排除——**几何修复不等于进校准**。
+
+观察集（不进有效清单，版本记录里 `observation_cases`）：修复版 CHAOS
+T2SPIR 20 例中 14 例可评（chaos_2/15/20/31/33/39 共 6 例 26/29 层排除）。T2SPIR
+不在冻结名单内，只作**同一患者配对跨序列观察**，不是患者独立外部验证；不在冻结
+名单的 T1DUAL 为 0 例（冻结名单本就含全部 20 个 T1DUAL）。
+
+**版本记录**含：转换版本与 zip sha256、image/GT 内容 sha256（46 例全部）、
+教师权重、推理配置、有效清单哈希。缓存身份按内容指纹：新旧转换的输入 sha256
+不同（40/40 不同），未按名单哈希复用任何旧预测。
+
+### B2 描述性校准报告（全文 `~/data/BodyDonor/downloads/n1/slice2_eval/descriptive.md`）
+
+| 集合 | n | mean | median | min | max | sd | p10 | p25 |
+|---|---|---|---|---|---|---|---|---|
+| AMOS MRI calib（14 器官） | 30 | 0.7389 | 0.7568 | 0.4639 | 0.8474 | 0.0849 | 0.6459 | 0.7056 |
+| CHAOS T1DUAL（4 器官，校准） | 16 | 0.8294 | 0.8343 | 0.7700 | 0.8820 | 0.0273 | 0.7943 | 0.8190 |
+| CHAOS T2SPIR（4 器官，观察） | 14 | 0.8932 | 0.8999 | 0.8566 | 0.9208 | 0.0214 | 0.8655 | 0.8725 |
+
+**共同四器官跨数据集**（不混成单一分数）：
+
+| 类 | AMOS 30 | CHAOS T1 16 | CHAOS T2 14 |
+|---|---|---|---|
+| liver | 0.9323 | 0.9078 | 0.9189 |
+| kidney_right | 0.9357 | 0.7896 | 0.9001 |
+| kidney_left | 0.9221 | 0.7691 | 0.8761 |
+| spleen | 0.8739 | 0.8513 | 0.8776 |
+
+要点（只描述，不据此设档）：
+
+- AMOS 低分集中在肾上腺（0.4955 / 0.4998）、十二指肠（0.5405）、食管（0.5598）——
+  小器官/细长结构，与 CT 侧历史规律一致。
+- CHAOS T1DUAL 的短板是双肾（左 0.7691 / 右 0.7896），T2SPIR 上双肾明显更好
+  （0.8761 / 0.9001）。
+- **配对跨序列**（同一患者 14 对，两序列都 ≥30 层）：T2SPIR − T1DUAL 均值
+  **+0.0605**，逐例全为正（+0.0287…+0.1110）。只作观察，不作外部验证。
+- **低样本类如实标注**：AMOS 30 例里 GT 只有 1 例有前列腺、1 例有膀胱；
+  逐类表里 prostate n=1（0.0000）、urinary_bladder n=3（0.0000，其中 2 例是
+  GT 无该类但教师预测非空 → 按现口径记 0）。这两类**只报告不切档**；把这两类
+  排除后 AMOS 均值 0.7447（现状口径 0.7389），最低两例 amos_0541 0.4639→0.5412、
+  amos_0514 0.5703→0.6142——即现口径对 GT 空类给了「预测了但 GT 没有」的惩罚，
+  是否改口径需用户定（本切片不改评分口径）。
+- AMOS 30 例门禁（0.7616，另一批 30 例）保持原样，**未用其调参**，与本校准集零交集。
+
+### B3 三档提案
+
+只交规则，不交数值：`docs/M7-SLICE2-TIER-SELECTION-RULES.md`（档位分工 =
+GT Dice 档 / 无 GT QC 档分开验证；五条选择规则；三档处置动作；
+「现在缺什么」）。旧提案 `docs/M7-MR-CALIBRATION-TIER-PROPOSAL.md` 已在文件头
+标注**已被替代**（p10/p25 区间重叠），原文保留不改写。
+`config/qc_thresholds.yaml` 未改，未启用任何新阈值。
+
+### 重推理/重计分：旧 vs 新（独立模型表现结论，不作几何判据）
+
+同 20 例 T1DUAL（旧转换 vs 修复版，像素/层序完全相同、只换 affine）：
+
+- 全部 20 对：差值 mean **+0.00000**，中位数 −0.0000，范围 −0.00007…+0.00010。
+- 6 个倾斜 series 单独：mean +0.00002，范围 −0.00002…+0.00010；
+  14 个轴位 series：mean −0.00001，范围 −0.00007…+0.00005。
+- 逐例表见 descriptive.md §3。
+
+结论：**几何修正对 Dice 无可测影响**。这不是"修复失败"——旧转换的像素、层序、
+标签对应本来就是对的（本切片逐层核验），错的是物理定位（affine 丢倾斜）；教师
+在切片内按像素工作，Dice 不感知世界坐标倾角。几何修复的价值在于**下游空间使用**
+（配准、多序列对齐、导出的 SEG/DICOM 坐标、与 CT 混用），以及让这批数据能按真实
+几何进入研究和导出，而不是提高切片内 Dice。两者分开报告，互不替代。
+
+---
+
+## MCF_T1_0021（共用工具链，结论独立）
+
+- 标签 affine 恰等于 `diag(-1,-1,1) @ 图像 affine`，原点相同，max|元素差| 2.1875。
+- 数据对照（掩膜内/外强度比）：as-is **2.647**；x/y 同时翻转 1.770；只翻 x 1.796、
+  只翻 y 1.976 → 数据自身指向「标签体素坐标需 x/y 翻转」。
+- 结论口径保持「几何对齐待核实」：affine 关系确定，但哪一侧（图像还是标签）的
+  方向约定适用需上游/用户裁决。不改 manifest、不改计数、不改排除记录
+  （`eval/crosspan_exclusions.json` 原文未动，仅测试固化事实）。
+
+---
+
+## 测试（JUnit 实测，2026-12-31）
+
+| 文件 | tests | fail | err | skip |
+|---|---|---|---|---|
+| tests/test_chaos_mr_geometry.py | 19 | 0 | 0 | 0 |
+| tests/test_rebuild_chaos_mr_geometry.py | 3 | 0 | 0 | 0 |
+| tests/test_slice2_calib_report.py | 4 | 0 | 0 | 0 |
+| tests/test_slice2_docs_and_guards.py | 4 | 0 | 0 | 0 |
+| tests/test_slice2_mcf_geometry.py | 3 | 0 | 0 | 0 |
+
+受影响既有测试：`test_oblique_series_quarantine.py` + `test_mri_gate_calib.py` +
+`test_mri_baseline_n1_7.py` 合计 14 passed、`test_selector_guard.py` 8 passed、
+`test_e1c_scripts_import_hygiene.py` 1 skipped（本机无 nnunetv2，环境性）。
+ruff check 与 ruff format --check 对全部新增/修改文件通过。
+
+## 待用户裁决
+
+1. **MCF_T1_0021 方向侧**：affine 关系与数据对照都指向「标签需 x/y 翻转」，但翻转
+   图像还是标签、以及是否需要上游重导，须用户/上游定。
+2. **AMOS 评分口径**：GT 空类但教师预测非空时现记 0 分（影响 amos_0541/0514 两例
+   与 urinary_bladder 逐类值）。是否改为「GT 空类不参与」属口径决定，本切片未改。
+3. **三档边界数值**：规则已交，数值需用户给锚点（外部观察线或错误率预算）。
+4. **26 层 series 是否可能入校准**：本切片按 MIN_SLICES=30 排除且几何通过；若用户
+   认为几何合格 + 26 层可接受，需另立规则，本切片未预设。
+5. **旧转换 chaos_nii/ 与历史 summary 的处置**：保留不动（本切片纪律）；是否归档/
+   标注废弃由用户定。
+
+## 证据位置
+
+- 重建产物 + 审计 + 版本：`~/data/BodyDonor/downloads/n1/chaos_nii_v2/v2_mr_geometry/`
+- 推理/计分/有效清单/描述性报告：`~/data/BodyDonor/downloads/n1/slice2_eval/`
+- 链日志：`~/work/bodydonor-plans/logs/slice2-eval-20261231-0744.log`
+- 本切片过程记录：`M7-SLICE2-RUNLOG.md`（含两次操作失误的如实记录与核查）
+
+```findings
+1. 40 个 CHAOS MR series 几何全部由源 DICOM IOP/IPP 重建，逐层四角点未四舍五入最大残差
+   1.859e-04 mm（阈值 1e-3 mm），写盘重读不变；28 个轴位 affine 最大元素差 9.54e-07、体素
+   逐字节不变；12 个倾斜 series 只换 affine、体素与 label 逐字节不变。
+2. 可表示性在修复前对 40/40 series 判定通过（IOP/PS 逐层唯一、无重复/缺层、面内位移
+   ≤1.7e-6 mm、步进偏差 ≤2.4e-5 mm），无需重采样。
+3. A0 审计 40 份逐层映射（NIfTI 层 → SOPInstanceUID/IPP → GT PNG → 转置/层序操作）；
+   T1DUAL 一律 InPhase，GT 茎与 InPhase 逐层对应先证后用。
+4. 有效校准 46 例（AMOS 30 + CHAOS T1DUAL 16），4 个 26 层 T1DUAL 几何通过但被
+   MIN_SLICES 排除；冻结名单 50 条未删。
+5. 几何修正对 Dice 无可测影响（20 对 mean +0.00000，倾斜 6 例 mean +0.00002）；
+   几何价值在下游空间使用，不在切片内 Dice。
+6. CHAOS T1DUAL 双肾是短板（0.7691/0.7896），T2SPIR 明显更好（0.8761/0.9001）；
+   同患者 14 对 T2−T1 = +0.0605（全正），仅观察不构成外部验证。
+7. AMOS 30 例里前列腺/膀胱各只有 1 例 GT 标注，逐类值只报告不切档；GT 空类记 0 分的
+   口径影响两例，是否改口径待用户定。
+8. 三档只交规则不交数值；旧 p10/p25 提案已标注替代；未启用任何新阈值。
+9. MCF_T1_0021 affine 关系确定、数据指向标签需 x/y 翻转，结论仍「几何对齐待核实」。
+10. 两次操作失误（误起重复推理进程、误生成嵌套输出目录）已核查无脏数据并如实记录。
+```

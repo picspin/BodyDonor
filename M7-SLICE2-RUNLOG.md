@@ -105,3 +105,19 @@
   简单 ±10/±20 体素平移对照 1.35–2.39 → **数据自身指向「标签体素坐标需 x/y 翻转」**。
 - 结论口径仍为「几何对齐待核实」（affine 关系已定，适用哪一侧方向需上游/用户裁决）；
   不改 manifest、不改计数、不改排除记录。
+
+## 4. 阶段 B 完成（2026-12-31 08:52）
+
+- 三组全部 exit 0：chaos_old 20、chaos_new 40（reused=1）、amos_calib 30，err 均 0。
+  链日志 `~/work/bodydonor-plans/logs/slice2-eval-20261231-0744.log`。
+- 报告生成：`build_slice2_calib_report.py` → `valid_calib.json`（有效 46 = AMOS 30 +
+  CHAOS T1DUAL 16，`valid_calib_hash=1a8f0bf68bdf12d8`；冻结 50 未删 ID）+
+  `descriptive.md`（按来源/序列分开，含共同四器官跨集表、T2SPIR 配对观察、
+  旧/新修复前后对照）。
+- 跳过仅一类：4 个 26 层 T1DUAL 几何通过但 < MIN_SLICES=30。
+- 口径核对：chaos_old 与历史 16 个可比值最大差 5.99e-05；抽 amos_0510 独立重算
+  0.7218 = 历史门禁值。
+- 发现（只记录，不改口径）：AMOS 30 例里 GT 仅 1 例有前列腺、1 例有膀胱；GT 空类
+  但教师预测非空现按 0 分计，影响 amos_0541（0.4639→0.5412）与 amos_0514
+  （0.5703→0.6142）及 urinary_bladder 逐类值。是否改口径待用户裁决。
+- 终报 `M7-SLICE2-REPORT.md` 已写完（阶段 A / 阶段 B 分开，findings 围栏收尾）。
