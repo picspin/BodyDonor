@@ -63,3 +63,14 @@ nnInteractive 掩膜回写按同一口径复用（不新写约定、不做大重
   affine 按未转置排布，图像与 GT 同向损坏互洽；破坏像素与标签对应，会改变 Dice。
 - **倾斜信息缺失**（本切片修复）：像素、层序、标签对应正确，仅 affine 丢失 IOP
   倾斜（残差 2.249–25.579 mm）；Dice 不变，损在物理定位（配准/对齐/导出坐标）。
+
+## 6. Slice 3B 换教师前置门（Copilot C20，本 PR 不实施）
+
+`scripts/run_slice2_mr_calib.py` 的预测/分数缓存键目前只含 image 与 GT 内容指纹
+（`input_fingerprint.json` + jsonl `input_sha256`/`gt_sha256`/`ts_dir`），**不含教师
+身份、权重 checkpoint、推理配置**。本切片教师固定为 TotalSegmentator 2.10.0
+`total_mr`，该缺口不影响现有结论。
+
+**前置门**：Slice 3B 换教师（或改权重/推理配置）之前，必须先把教师身份 + 权重
+sha + 推理配置写入指纹文件与缓存判定，否则旧教师预测会被当作新教师结果复用。
+未完成前，换教师须使用全新 `--out-dir`。
