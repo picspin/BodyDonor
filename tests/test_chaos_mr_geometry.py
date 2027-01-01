@@ -22,6 +22,7 @@ import numpy as np
 import pytest
 
 from bodydonor.chaos_mr_geometry import (
+    FROZEN_RESIDUAL_THRESHOLD_MM,
     ChaosSourceError,
     audit_series,
     layer_residuals_mm,
@@ -35,7 +36,7 @@ REPO = Path(__file__).resolve().parents[1]
 N1_DATA = Path.home() / "data/BodyDonor/downloads/n1"
 ZIP_PATH = N1_DATA / "chaos/CHAOS_Train_Sets.zip"
 QUARANTINE = REPO / "eval/oblique_series_quarantine.json"
-RESIDUAL_MAX_MM = 1e-3
+RESIDUAL_MAX_MM = FROZEN_RESIDUAL_THRESHOLD_MM
 
 
 def _save_dicom(path: Path, arr: np.ndarray, *, iop, ipp, ps, step: float, index: int) -> None:
@@ -218,6 +219,36 @@ class TestRepresentability:
         sorted(d.glob("*.dcm"))[3].unlink()
         plan = plan_series(load_layers(d))
         assert not plan.representable
+
+    @staticmethod
+    def _set(f: Path, **kw) -> None:
+        import pydicom
+
+        ds = pydicom.dcmread(str(f))
+        for k, v in kw.items():
+            setattr(ds, k, v)
+        ds.save_as(str(f), enforce_file_format=True)
+
+    def test_iop_across_round_bucket_boundary_not_rejected(self, tmp_path: Path) -> None:
+        """Minor3：IOP 差 2e-9 但跨 round(v/1e-5) 桶边界（4.999e-6 vs 5.001e-6）不假拒收。"""
+        iop = (1.0, 0.0, 0.000004999, 0.0, 1.0, 0.0)
+        d = _make_series(tmp_path / "DICOM_anon", iop=iop)
+        f = sorted(d.glob("*.dcm"))[2]
+        self._set(f, ImageOrientationPatient=[1.0, 0.0, 0.000005001, 0.0, 1.0, 0.0])
+        plan = plan_series(load_layers(d))
+        assert plan.representable, plan.reasons
+
+    def test_submicron_distinct_ipp_not_duplicate(self, tmp_path: Path) -> None:
+        """Minor3：步进 0.0004 mm（round 3 位后相同）的不同 IPP 不误判重复。"""
+        d = _make_series(tmp_path / "DICOM_anon", n=4, step=0.0004, ipp0=(0.0, 0.0, 0.0002))
+        plan = plan_series(load_layers(d))
+        assert not any("重复" in r for r in plan.reasons), plan.reasons
+
+    def test_real_iop_inconsistency_still_rejected(self, tmp_path: Path) -> None:
+        d = _make_series(tmp_path / "DICOM_anon")
+        f = sorted(d.glob("*.dcm"))[2]
+        self._set(f, ImageOrientationPatient=[1.0, 0.0, 0.0, 0.0, 0.99999, 0.0045])
+        assert any("IOP" in r for r in plan_series(load_layers(d)).reasons)
 
     def test_empty_series_raises(self, tmp_path: Path) -> None:
         d = tmp_path / "DICOM_anon"

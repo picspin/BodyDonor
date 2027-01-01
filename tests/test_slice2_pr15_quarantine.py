@@ -88,6 +88,78 @@ class TestQuarantineMachineReadable:
             assert "只读" in text and "历史复现" in text and "v2_mr_geometry" in text
 
 
+def _forge_v2(d: Path, *, n_series: int = 40) -> Path:
+    import hashlib
+
+    d.mkdir()
+    rep: dict = {}
+    for i in range(n_series):
+        case, seq = str(i // 2 + 1), ("T1DUAL", "T2SPIR")[i % 2]
+        e = {}
+        for kind in ("image", "label"):
+            f = d / f"chaos_{case}_{seq}_{kind}.nii.gz"
+            f.write_bytes(f"{case}{seq}{kind}".encode())
+            e[f"{kind}_sha256"] = hashlib.sha256(f.read_bytes()).hexdigest()
+        rep.setdefault(case, {})[seq] = e
+    (d / "convert_report.json").write_text(json.dumps(rep), encoding="utf-8")
+    (d / "version.json").write_text(
+        json.dumps({"conversion_version": "v2_mr_geometry", "n_series": n_series}),
+        encoding="utf-8",
+    )
+    return d
+
+
+class TestResolveForgedDirs:
+    """Minor4：手工伪造目录（仅 version.json / 缺文件 / 缺 report / 哈希不符）被拒。"""
+
+    def _err(self):
+        from bodydonor.chaos_mr_geometry import ChaosSourceError
+
+        return ChaosSourceError
+
+    def test_version_json_only_rejected(self, tmp_path: Path) -> None:
+        from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+        d = tmp_path / "v2_mr_geometry"
+        d.mkdir()
+        (d / "version.json").write_text(
+            json.dumps({"conversion_version": "v2_mr_geometry"}), encoding="utf-8"
+        )
+        with pytest.raises(self._err(), match="convert_report"):
+            resolve_chaos_nifti_dir(d)
+
+    def test_missing_file_rejected(self, tmp_path: Path) -> None:
+        from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+        d = _forge_v2(tmp_path / "v2_mr_geometry")
+        (d / "chaos_20_T2SPIR_label.nii.gz").unlink()
+        with pytest.raises(self._err(), match="清单不全"):
+            resolve_chaos_nifti_dir(d)
+
+    def test_short_series_count_rejected(self, tmp_path: Path) -> None:
+        from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+        with pytest.raises(self._err(), match="series 数"):
+            resolve_chaos_nifti_dir(_forge_v2(tmp_path / "v2_mr_geometry", n_series=38))
+
+    def test_tampered_content_rejected(self, tmp_path: Path) -> None:
+        from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+        d = _forge_v2(tmp_path / "v2_mr_geometry")
+        (d / "chaos_3_T1DUAL_image.nii.gz").write_bytes(b"tampered")
+        with pytest.raises(self._err(), match="sha256"):
+            resolve_chaos_nifti_dir(d)
+        assert resolve_chaos_nifti_dir(d, verify_hashes=False) == d
+
+    @pytest.mark.local_artifacts
+    def test_real_v2_passes_full_check(self) -> None:
+        from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+        if not V2.exists():
+            pytest.skip("v2_mr_geometry 不在本机")
+        assert resolve_chaos_nifti_dir(V2) == V2
+
+
 class TestDefaultConsumptionPath:
     def test_default_dir_and_legacy_rejected(self, tmp_path: Path) -> None:
         from bodydonor.chaos_mr_geometry import (
@@ -111,12 +183,8 @@ class TestDefaultConsumptionPath:
         )
         with pytest.raises(ChaosSourceError):
             resolve_chaos_nifti_dir(bad)
-        # 版本目录放行
-        good = tmp_path / "v2_mr_geometry"
-        good.mkdir()
-        (good / "version.json").write_text(
-            json.dumps({"conversion_version": "v2_mr_geometry"}), encoding="utf-8"
-        )
+        # 完整版本目录放行（40 series 文件 + convert_report 哈希对得上）
+        good = _forge_v2(tmp_path / "v2_mr_geometry")
         assert resolve_chaos_nifti_dir(good) == good
         if LEGACY.exists():
             with pytest.raises(ChaosSourceError):

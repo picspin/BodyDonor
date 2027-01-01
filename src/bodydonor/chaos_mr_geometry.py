@@ -34,6 +34,8 @@ LPS_TO_RAS = np.array([-1.0, -1.0, 1.0])
 IOP_TOL = 1e-5
 INPLANE_SHIFT_TOL_MM = 1e-3
 STEP_TOL_MM = 1e-2
+# 重复层：相邻（法向排序后）IPP 欧氏距离 <= 此值视为同一位置（精确判定，亚微米不同不算重复）
+DUP_IPP_TOL_MM = 1e-9
 
 PHASE_BY_SEQUENCE = {"T1DUAL": "InPhase", "T2SPIR": None}
 
@@ -42,6 +44,8 @@ CONVERSION_VERSION = "v2_mr_geometry"
 # 余量。后续新数据直接用冻结值，不按病例结果动态放宽。
 FROZEN_RESIDUAL_THRESHOLD_MM = 1e-3
 _DEFAULT_N1 = Path.home() / "data/BodyDonor/downloads/n1"
+# CHAOS MR Train_Sets：20 例 × (T1DUAL, T2SPIR)
+EXPECTED_SERIES = 40
 
 
 def default_chaos_nifti_dir() -> Path:
@@ -49,8 +53,14 @@ def default_chaos_nifti_dir() -> Path:
     return _DEFAULT_N1 / "chaos_nii_v2" / CONVERSION_VERSION
 
 
-def resolve_chaos_nifti_dir(path: Path | None = None) -> Path:
-    """解析并校验 CHAOS NIfTI 目录：必须是带版本记录的修复版，legacy chaos_nii 拒绝。"""
+def resolve_chaos_nifti_dir(path: Path | None = None, *, verify_hashes: bool = True) -> Path:
+    """解析并校验 CHAOS NIfTI 目录：必须是带版本记录的修复版，legacy chaos_nii 拒绝。
+
+    核验：version.json 版本号与 n_series、convert_report.json 存在且覆盖 40 series、
+    每 series image/label 文件在盘；verify_hashes 时逐文件 sha256 对 convert_report。
+    """
+    import hashlib
+
     p = Path(path) if path is not None else default_chaos_nifti_dir()
     ver_p = p / "version.json"
     if not ver_p.exists():
@@ -61,6 +71,25 @@ def resolve_chaos_nifti_dir(path: Path | None = None) -> Path:
             "CHAOS NIfTI 转换版本不符"
             f"（{ver.get('conversion_version')!r} != {CONVERSION_VERSION}）：{p}"
         )
+    rep_p = p / "convert_report.json"
+    if not rep_p.exists():
+        raise ChaosSourceError(f"convert_report.json 缺失：{p}")
+    rep = json.loads(rep_p.read_text(encoding="utf-8"))
+    entries = {f"chaos_{c}_{q}": e for c, v in rep.items() for q, e in v.items()}
+    if len(entries) != EXPECTED_SERIES or ver.get("n_series") != EXPECTED_SERIES:
+        raise ChaosSourceError(
+            f"series 数不符（report {len(entries)} / version {ver.get('n_series')!r}"
+            f" != {EXPECTED_SERIES}）：{p}"
+        )
+    for cid, e in sorted(entries.items()):
+        for kind in ("image", "label"):
+            f = p / f"{cid}_{kind}.nii.gz"
+            if not f.exists():
+                raise ChaosSourceError(f"文件清单不全，缺 {f.name}：{p}")
+            if verify_hashes:
+                want = e.get(f"{kind}_sha256")
+                if not want or hashlib.sha256(f.read_bytes()).hexdigest() != want:
+                    raise ChaosSourceError(f"{f.name} sha256 与 convert_report 不符：{p}")
     return p
 
 
@@ -224,8 +253,9 @@ def plan_series(ls: LayerSet) -> Plan:
         return Plan(False, [f"层数 {ls.n} < 2，无法由 affine 表示"])
     iops = np.asarray([np.asarray(d.ImageOrientationPatient, float) for d in ls.layers])
     iop_ref = iops[0]
-    if len({tuple(np.round(v / IOP_TOL).astype(int)) for v in iops}) != 1:
-        reasons.append(f"IOP 逐层不一致（{len({tuple(v) for v in iops})} 个不同值）")
+    iop_dev = float(np.abs(iops - iop_ref).max())
+    if iop_dev > IOP_TOL:
+        reasons.append(f"IOP 逐层不一致（最大偏差 {iop_dev:.3e} > {IOP_TOL}）")
     pss = np.asarray([np.asarray(d.PixelSpacing, float) for d in ls.layers])
     if np.abs(pss - pss[0]).max() > 1e-6:
         reasons.append("PixelSpacing 逐层不一致")
@@ -241,7 +271,8 @@ def plan_series(ls: LayerSet) -> Plan:
         reasons.append("IPP 法向步进非正（层序或方向异常）")
     elif np.abs(proj - step).max() > STEP_TOL_MM:
         reasons.append(f"IPP 步进不规则或存在重复/缺层（偏差 {np.abs(proj - step).max():.6f} mm）")
-    if np.unique(np.round(ipps, 3), axis=0).shape[0] != len(ipps):
+    # ls.layers 已按法向投影排序：重复层必相邻
+    if (np.linalg.norm(diffs, axis=1) <= DUP_IPP_TOL_MM).any():
         reasons.append("重复层（相同 IPP 多帧）")
     return Plan(not reasons, reasons, normal=normal, step_mm=step)
 
