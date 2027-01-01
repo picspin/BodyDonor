@@ -7,6 +7,19 @@ if [ "${CHAOS_ALLOW_LEGACY:-}" != "1" ]; then
   echo "run_chaos_gate.sh 是 legacy chaos_nii/ 历史复现入口；设 CHAOS_ALLOW_LEGACY=1 才放行（新研究用 v2_mr_geometry）" >&2
   exit 2
 fi
+# mri_gate/ 归档（results/summary/DB/storage）只读：输出须落 CHAOS_LEGACY_OUT 独立新目录
+ARCHIVE="$HOME/data/BodyDonor/downloads/n1/mri_gate"
+LEGACY_IN="$HOME/data/BodyDonor/downloads/n1/chaos_nii"
+if [ -z "${CHAOS_LEGACY_OUT:-}" ]; then
+  echo "须设 CHAOS_LEGACY_OUT=<独立新目录>；mri_gate/ 归档只作输入、不写回" >&2
+  exit 2
+fi
+OUT_ABS=$(realpath -m "$CHAOS_LEGACY_OUT")
+for g in "$ARCHIVE" "$LEGACY_IN"; do
+  G=$(realpath -m "$g")
+  case "$OUT_ABS/" in "$G"/*) echo "CHAOS_LEGACY_OUT=$OUT_ABS 在只读归档 $G 内，拒绝" >&2; exit 2;; esac
+done
+export CHAOS_LEGACY_OUT="$OUT_ABS"
 if [ -n "$1" ]; then while kill -0 "$1" 2>/dev/null; do sleep 10; done; fi
 exec ~/work/BodyDonor/.venv/bin/python - <<'EOF'
 import json, os, sys, traceback
@@ -26,7 +39,8 @@ from bodydonor.nifti_geom import assert_affine_match
 from nibabel.processing import resample_from_to
 
 chaos_dir = Path.home()/"data/BodyDonor/downloads/n1/chaos_nii"
-data = Path.home()/"data/BodyDonor/downloads/n1/mri_gate/run_data"
+data = Path(os.environ["CHAOS_LEGACY_OUT"])/"run_data"
+data.mkdir(parents=True, exist_ok=True)
 settings = Settings(data_dir=data, database=DatabaseConfig(url=f"sqlite:///{data}/chaos.db"))
 
 # CHAOS 63=liver 126=kidney_right 189=kidney_left 252=spleen
@@ -71,9 +85,7 @@ for seq in ("T1DUAL","T2SPIR"):
         except Exception as e:
             results[cid] = {"error": f"{type(e).__name__}: {e}"}
             print(f"{cid} ERROR {e}", flush=True)
-# 默认不写 chaos_results.json（ts_out_f2 口径的权威结果，防覆盖）；显式 OUT 环境变量才写
-out = os.environ.get("CHAOS_GATE_OUT")
-if out:
-    json.dump(results, open(out, "w"), indent=1)
+# 结果只写 CHAOS_LEGACY_OUT（不写归档 mri_gate/chaos_results.json）
+json.dump(results, open(Path(os.environ["CHAOS_LEGACY_OUT"])/"chaos_gate_results.json", "w"), indent=1)
 print("CHAOSDONE")
 EOF
