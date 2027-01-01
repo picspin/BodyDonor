@@ -74,10 +74,11 @@ class TestCoordinateConventions:
         self._require()
         ids = _oblique_ids()
         assert len(ids) == 12
+        # 先收集缺失清单：v2 目录在盘时单例缺失即 fail（不 skip 掩盖其余已通过例）
+        missing = [cid for cid in ids if not (V2 / f"{cid}_image.nii.gz").exists()]
+        assert not missing, f"v2 目录在盘但缺倾斜 series：{missing}"
         for cid in ids:
             img_p = V2 / f"{cid}_image.nii.gz"
-            if not img_p.exists():
-                pytest.skip(f"缺失 {img_p}")
             ipp = _first_ipp_lps(cid)
             ras = ipp * np.array([-1.0, -1.0, 1.0])
             img = nib.load(str(img_p))
