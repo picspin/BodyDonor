@@ -7,8 +7,10 @@
    T2SPIR 6），附物理覆盖范围 / 层厚 / 层间距。
 3. P2-6 AMOS 空类双轨附报（主评分不变）：
    - `positive_case_dice`：仅 GT 标注且存在（labeled_present）的病例均值；
-   - `confirmed_absent_fp_rate` / `confirmed_absent_fp_volume_ml`：GT 确认不存在
-     的病例中预测非空的比率与体积（ml）；
+   - `confirmed_absent_fp_rate`：GT 确认不存在的病例中预测非空的比率；
+   - `confirmed_absent_fp_volume_ml_mean_over_fp_cases`：仅预测非空（假阳性）病例的
+     预测体积均值（ml）；`confirmed_absent_pred_volume_ml_mean_over_all_absent`：全部
+     confirmed_absent 病例（预测空记 0）的预测体积均值（ml）；
    - `unlabeled` / `coverage_uncertain` / `not_applicable`：不参与该类质量判定，
      单列。
    GT 状态五分类：labeled_present / confirmed_absent / unlabeled /
@@ -28,8 +30,11 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from bodydonor.series_selector import MIN_SLICES  # noqa: E402
+
 N1_DATA = Path.home() / "data/BodyDonor/downloads/n1"
-MIN_SLICES = 30
 COMMON4 = ("liver", "kidney_right", "kidney_left", "spleen")
 AMOS_MAP = {
     1: "spleen",
@@ -202,6 +207,15 @@ def classify_gt_state(
     return "unlabeled"
 
 
+def _amos_gt_path(amos_root: Path, cid: str) -> Path:
+    """AMOS GT 路径；缺失即报错（不静默 continue 缩小分母）。"""
+    for lab in ("labelsTr", "labelsVa"):
+        p = amos_root / lab / f"{cid}.nii.gz"
+        if p.exists():
+            return p
+    raise FileNotFoundError(f"AMOS GT 缺失：{cid}（{amos_root}/labelsTr|labelsVa）")
+
+
 def amos_dual_track(
     amos_ids: list[str],
     *,
@@ -218,15 +232,7 @@ def amos_dual_track(
             meta[int(row["amos_id"])] = row
     cells: list[dict] = []
     for cid in amos_ids:
-        gt_p = None
-        for lab in ("labelsTr", "labelsVa"):
-            p = amos_root / lab / f"{cid}.nii.gz"
-            if p.exists():
-                gt_p = p
-                break
-        if gt_p is None:
-            continue
-        gt_img = nib.load(str(gt_p))
+        gt_img = nib.load(str(_amos_gt_path(amos_root, cid)))
         gt = np.asarray(gt_img.dataobj)
         vv = _voxel_volume_ml(gt_img)
         ts_dir = ts_root / cid
@@ -296,10 +302,17 @@ def amos_dual_track(
             ),
             "positive_case_n": len(labeled),
             "confirmed_absent_fp_rate": (len(fp_cases) / len(absents)) if absents else None,
-            "confirmed_absent_fp_volume_ml": (
+            # 分母不同，两口径并列且字段名自带分母，避免把 FP 病例均值误读为全体均值
+            "confirmed_absent_fp_volume_ml_mean_over_fp_cases": (
                 float(statistics.fmean([c["pred_volume_ml"] for c in fp_cases]))
                 if fp_cases
-                else (0.0 if absents else None)
+                else None
+            ),
+            "confirmed_absent_fp_n": len(fp_cases),
+            "confirmed_absent_pred_volume_ml_mean_over_all_absent": (
+                float(statistics.fmean([c["pred_volume_ml"] or 0.0 for c in absents]))
+                if absents
+                else None
             ),
             "confirmed_absent_n": len(absents),
             "unlabeled_or_uncertain_pred_nonempty": [
@@ -319,15 +332,7 @@ def amos_dual_track(
         sex = meta.get(int(cid.split("_")[1]), {}).get("Patient's Sex")
         if sex != "F":
             continue
-        gt_p = None
-        for lab in ("labelsTr", "labelsVa"):
-            p = amos_root / lab / f"{cid}.nii.gz"
-            if p.exists():
-                gt_p = p
-                break
-        if gt_p is None:
-            continue
-        gt = np.asarray(nib.load(str(gt_p)).dataobj)
+        gt = np.asarray(nib.load(str(_amos_gt_path(amos_root, cid))).dataobj)
         uterus_cells.append(
             {
                 "case_id": cid,
@@ -353,9 +358,12 @@ def amos_dual_track(
         f"{PELVIS_COVERAGE_MIN_VOX}；不足归 coverage_uncertain。",
         "gt_state_definitions": {
             "labeled_present": "GT 标注含该类（gt_voxels > 0）→ 正常 Dice（预测空记 0）",
-            "confirmed_absent": "解剖/性别语义确认器官不存在 → 假阳性率 + 体积 / 正确阴性",
-            "unlabeled": "盆腔覆盖充分但 GT 无该类标注 → 不参与该类质量判定，单列",
-            "coverage_uncertain": "无盆腔覆盖证据，无法判定存在/缺席 → 单列",
+            "confirmed_absent": "解剖/性别语义确认器官不存在 → 假阳性率 + 体积（FP 病例均值"
+            "与全体 confirmed_absent 均值分列）/ 正确阴性",
+            "unlabeled": "GT 无该类标注且不能确认缺席（prostate/uterus/urinary_bladder 另须"
+            "盆腔覆盖充分；其余器官 GT 空即记此）→ 不参与该类质量判定，单列",
+            "coverage_uncertain": "仅 prostate/uterus/urinary_bladder：无盆腔覆盖证据，"
+            "无法判定存在/缺席 → 单列",
             "not_applicable": "无教师输出通道或标注语义不适用 → 单列",
         },
     }

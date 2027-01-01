@@ -160,4 +160,85 @@ def test_real_supplement_output_consistent() -> None:
         }
         assert "positive_case_dice" in v
         assert "confirmed_absent_fp_rate" in v
-        assert "confirmed_absent_fp_volume_ml" in v
+        assert "confirmed_absent_fp_volume_ml_mean_over_fp_cases" in v
+        assert "confirmed_absent_pred_volume_ml_mean_over_all_absent" in v
+        assert "confirmed_absent_fp_volume_ml" not in v
+    # 分母未无声缩小：30 例全部进入 cells
+    assert len({c["case_id"] for c in d["amos_dual_track"]["cells"]}) == 30
+
+
+# ---------------------------------------------------------------------------
+# Minor5（pr15-fix）：口径
+# ---------------------------------------------------------------------------
+
+
+def test_min_slices_imported_from_series_selector() -> None:
+    from bodydonor import series_selector
+
+    mod = _load()
+    assert mod.MIN_SLICES is series_selector.MIN_SLICES
+    assert "MIN_SLICES = 30" not in (REPO / "scripts/slice2_pr15_supplement.py").read_text(
+        encoding="utf-8"
+    )
+
+
+def _fake_amos(tmp_path: Path, *, with_gt: tuple[str, ...], pred_prostate: dict[str, int]):
+    import nibabel as nib
+    import numpy as np
+
+    root, ts = tmp_path / "amos", tmp_path / "ts"
+    (root / "labelsTr").mkdir(parents=True)
+    meta = tmp_path / "meta.csv"
+    lines = ["amos_id,Patient's Sex"]
+    for cid in ("amos_0001", "amos_0002", "amos_0003"):
+        if cid in with_gt:
+            nib.save(
+                nib.Nifti1Image(np.zeros((4, 4, 4), np.uint8), np.eye(4)),
+                str(root / "labelsTr" / f"{cid}.nii.gz"),
+            )
+        (ts / cid).mkdir(parents=True)
+        m = np.zeros((4, 4, 4), np.uint8)
+        m.flat[: pred_prostate.get(cid, 0)] = 1
+        nib.save(nib.Nifti1Image(m, np.eye(4)), str(ts / cid / "prostate.nii.gz"))
+        lines.append(f"{int(cid.split('_')[1])},F")
+    meta.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return root, ts, meta
+
+
+def test_amos_gt_missing_raises(tmp_path: Path) -> None:
+    mod = _load()
+    root, ts, meta = _fake_amos(tmp_path, with_gt=("amos_0001", "amos_0002"), pred_prostate={})
+    with pytest.raises(FileNotFoundError, match="amos_0003"):
+        mod.amos_dual_track(
+            ["amos_0001", "amos_0002", "amos_0003"], amos_root=root, ts_root=ts, meta_csv=meta
+        )
+
+
+def test_fp_volume_fields_distinguish_denominators(tmp_path: Path) -> None:
+    mod = _load()
+    ids = ("amos_0001", "amos_0002", "amos_0003")
+    # 三名女性 → prostate confirmed_absent；仅 0001 预测 8 vox（1 mm³/vox → 0.008 ml）
+    root, ts, meta = _fake_amos(tmp_path, with_gt=ids, pred_prostate={"amos_0001": 8})
+    pr = mod.amos_dual_track(list(ids), amos_root=root, ts_root=ts, meta_csv=meta)["classes"][
+        "prostate"
+    ]
+    assert pr["confirmed_absent_n"] == 3 and pr["confirmed_absent_fp_n"] == 1
+    assert pr["confirmed_absent_fp_volume_ml_mean_over_fp_cases"] == pytest.approx(0.008)
+    assert pr["confirmed_absent_pred_volume_ml_mean_over_all_absent"] == pytest.approx(0.008 / 3)
+    assert "confirmed_absent_fp_volume_ml" not in pr
+
+
+def test_unlabeled_definition_matches_code(tmp_path: Path) -> None:
+    """其余器官 GT 空 → unlabeled（无盆腔覆盖条件）；定义文字须写明这一点。"""
+    mod = _load()
+    assert (
+        mod.classify_gt_state(
+            "spleen", gt_present=False, sex="M", pelvis_covered=False, has_teacher_channel=True
+        )
+        == "unlabeled"
+    )
+    root, ts, meta = _fake_amos(tmp_path, with_gt=("amos_0001",), pred_prostate={})
+    defs = mod.amos_dual_track(["amos_0001"], amos_root=root, ts_root=ts, meta_csv=meta)[
+        "gt_state_definitions"
+    ]
+    assert "其余器官 GT 空即记此" in defs["unlabeled"]

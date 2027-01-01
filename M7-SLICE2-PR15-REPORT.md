@@ -208,8 +208,9 @@ amos_0510）、**不是 calib 样本**（`eval/mri_calib.txt` 30 例中无 amos_
 
 **AMOS 空类双轨附报**（`pr15_supplement.json::amos_dual_track`，**主评分不变**）：
 对 AMOS calib 30 例 14 类给出三组新读数——`positive_case_dice`（仅
-`labeled_present` 病例）、`confirmed_absent_fp_rate` / `confirmed_absent_fp_volume_ml`
-（`confirmed_absent` 病例的假阳性率与预测体积 ml）。GT 状态五分类：
+`labeled_present` 病例）、`confirmed_absent_fp_rate` / `confirmed_absent_fp_volume_ml_mean_over_fp_cases`（仅 FP 病例均值）/
+`confirmed_absent_pred_volume_ml_mean_over_all_absent`（全体 absent 均值，预测空记 0）
+（pr15-fix Minor5 由原 `confirmed_absent_fp_volume_ml` 拆名双报）。GT 状态五分类：
 `labeled_present`（GT 有该类 → 正常 Dice，预测空记 0）、`confirmed_absent`（解剖/
 性别语义确认不存在 → 假阳性率 + 体积 / 正确阴性）、`unlabeled`（盆腔覆盖充分但
 GT 无该类标注 → 不参与该类质量判定，单列）、`coverage_uncertain`（无盆腔覆盖
@@ -226,13 +227,13 @@ GT 无该类标注 → 不参与该类质量判定，单列）、`coverage_uncer
   否则 `coverage_uncertain`。
 - 盆腔覆盖规则：教师 `hip_left/right`、`sacrum`、`gluteus_maximus/medius_left/right`、
   `femur_left/right` 标志体素合计 ≥ 1000。
-- 其余器官：GT 空标签按 `unlabeled` 单列（不凭空标签断言缺席）。
+- 其余器官：GT 空标签按 `unlabeled` 单列（不凭空标签断言缺席；不要求盆腔覆盖，`gt_state_definitions` 文字已对齐，pr15-fix Minor5）。
 
 **数值**（30 例）：
 
-| 类 | labeled_present | confirmed_absent | unlabeled | coverage_uncertain | not_applicable | positive_case_dice (n) | confirmed_absent fp_rate / fp_volume_ml (n) |
+| 类 | labeled_present | confirmed_absent | unlabeled | coverage_uncertain | not_applicable | positive_case_dice (n) | confirmed_absent fp_rate / 全体 absent 预测体积均值 ml（FP 病例均值）(n) |
 |---|---|---|---|---|---|---|---|
-| prostate | 1 | 11 | 6 | 12 | 0 | 0.0 (1, amos_0596 预测空) | 0.0 / 0.0 ml (11, 全正确阴性) |
+| prostate | 1 | 11 | 6 | 12 | 0 | 0.0 (1, amos_0596 预测空) | 0.0 / 0.0 ml（FP 病例无 → null）(11, 全正确阴性) |
 | urinary_bladder | 1 | 0 | 10 | 19 | 0 | 0.0 (1, amos_0596 预测 55 vox) | null（无 confirmed_absent） |
 | uterus（单列，无教师通道） | 0/11 女 | — | — | — | — | — | — |
 | 其余 12 类 | 29–30 | 0 | 0–1 | 0 | 0 | 与原 per-class mean 相同（如 liver 0.9323、spleen 0.9041 n=29、pancreas 0.7627、kidney_right 0.9357、kidney_left 0.9221） | null |
