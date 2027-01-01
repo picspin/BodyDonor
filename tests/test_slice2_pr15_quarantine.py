@@ -95,7 +95,15 @@ def _forge_v2(d: Path, *, n_series: int = 40) -> Path:
     rep: dict = {}
     for i in range(n_series):
         case, seq = str(i // 2 + 1), ("T1DUAL", "T2SPIR")[i % 2]
-        e = {}
+        e = {
+            "n_slices": 30,
+            "n_slices_with_gt": 30,
+            "pixel_layer_check": True,
+            "gt_layer_check": True,
+            "gt_covers_all_layers": True,
+            "residual_after_mm": 1e-4,
+            "residual_reread_mm": 1e-4,
+        }
         for kind in ("image", "label"):
             f = d / f"chaos_{case}_{seq}_{kind}.nii.gz"
             f.write_bytes(f"{case}{seq}{kind}".encode())
@@ -103,7 +111,13 @@ def _forge_v2(d: Path, *, n_series: int = 40) -> Path:
         rep.setdefault(case, {})[seq] = e
     (d / "convert_report.json").write_text(json.dumps(rep), encoding="utf-8")
     (d / "version.json").write_text(
-        json.dumps({"conversion_version": "v2_mr_geometry", "n_series": n_series}),
+        json.dumps(
+            {
+                "conversion_version": "v2_mr_geometry",
+                "n_series": n_series,
+                "residual_threshold_mm": 1e-3,
+            }
+        ),
         encoding="utf-8",
     )
     return d
@@ -150,6 +164,55 @@ class TestResolveForgedDirs:
         with pytest.raises(self._err(), match="sha256"):
             resolve_chaos_nifti_dir(d)
         assert resolve_chaos_nifti_dir(d, verify_hashes=False) == d
+
+    def test_tampered_threshold_rejected(self, tmp_path: Path) -> None:
+        """C2：version.json 阈值与冻结常量不一致 → 拒绝（不信任可变产物值）。"""
+        from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+        d = _forge_v2(tmp_path / "v2_mr_geometry")
+        ver = json.loads((d / "version.json").read_text(encoding="utf-8"))
+        ver["residual_threshold_mm"] = 1.0
+        (d / "version.json").write_text(json.dumps(ver), encoding="utf-8")
+        with pytest.raises(self._err(), match="冻结阈值"):
+            resolve_chaos_nifti_dir(d)
+
+    @pytest.mark.parametrize(
+        "patch",
+        [
+            {"pixel_layer_check": False},
+            {"gt_layer_check": False},
+            {"gt_covers_all_layers": False},
+            {"n_slices_with_gt": 29},
+            {"residual_after_mm": 5e-3},
+            {"residual_reread_mm": 5e-3},
+        ],
+    )
+    def test_acceptance_failure_rejected(self, tmp_path: Path, patch: dict) -> None:
+        """C24：pixel/GT 标志 False 或残差超冻结阈值 → resolve 拒绝（与 build 同判定）。"""
+        from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+        d = _forge_v2(tmp_path / "v2_mr_geometry")
+        rep = json.loads((d / "convert_report.json").read_text(encoding="utf-8"))
+        rep["5"]["T1DUAL"].update(patch)
+        (d / "convert_report.json").write_text(json.dumps(rep), encoding="utf-8")
+        with pytest.raises(self._err(), match="验收未通过"):
+            resolve_chaos_nifti_dir(d)
+
+    def test_legacy_field_name_gt_coverage_by_counts(self, tmp_path: Path) -> None:
+        """盘上旧报告只有 gt_names_subset_of_dcm（恒真）：覆盖按 n_slices_with_gt 判。"""
+        from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+        d = _forge_v2(tmp_path / "v2_mr_geometry")
+        rep = json.loads((d / "convert_report.json").read_text(encoding="utf-8"))
+        for v in rep.values():
+            for e in v.values():
+                e["gt_names_subset_of_dcm"] = e.pop("gt_covers_all_layers")
+        (d / "convert_report.json").write_text(json.dumps(rep), encoding="utf-8")
+        assert resolve_chaos_nifti_dir(d) == d
+        rep["3"]["T2SPIR"]["n_slices_with_gt"] = 10
+        (d / "convert_report.json").write_text(json.dumps(rep), encoding="utf-8")
+        with pytest.raises(self._err(), match="GT 未覆盖"):
+            resolve_chaos_nifti_dir(d)
 
     @pytest.mark.local_artifacts
     def test_real_v2_passes_full_check(self) -> None:
@@ -234,3 +297,49 @@ class TestDefaultConsumptionPath:
         for s in doc["series"]:
             p = V2 / f"{s['case_id']}_image.nii.gz"
             assert hashlib.sha256(p.read_bytes()).hexdigest() == s["rebuilt_input_sha256"]
+
+
+class TestQuarantineUpdateFailClosed:
+    """C17/C2/C24：update_slice2_quarantine_status 用冻结阈值 + 完整验收，不信任 version.json。"""
+
+    def _setup(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+        mod = _load_script("update_slice2_quarantine_status.py")
+        d = _forge_v2(tmp_path / "v2_mr_geometry")
+        q = tmp_path / "quarantine.json"
+        q.write_text(
+            json.dumps({"series": [{"case_id": "chaos_1_T1DUAL", "n_slices": 30}]}),
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(mod, "QUARANTINE", q)
+        monkeypatch.setattr(mod, "N1_DATA", tmp_path / "nodata")
+        monkeypatch.setattr("sys.argv", ["x", "--v2-dir", str(d)])
+        return mod, d, q
+
+    def test_tampered_threshold_rejected(self, tmp_path: Path, monkeypatch) -> None:
+        mod, d, q = self._setup(tmp_path, monkeypatch)
+        before = q.read_text(encoding="utf-8")
+        ver = json.loads((d / "version.json").read_text(encoding="utf-8"))
+        ver["residual_threshold_mm"] = 1.0
+        (d / "version.json").write_text(json.dumps(ver), encoding="utf-8")
+        assert mod.main() == 1
+        assert q.read_text(encoding="utf-8") == before
+
+    @pytest.mark.parametrize("patch", [{"pixel_layer_check": False}, {"residual_reread_mm": 5e-3}])
+    def test_acceptance_failure_marks_failed(self, tmp_path, monkeypatch, patch) -> None:
+        mod, d, q = self._setup(tmp_path, monkeypatch)
+        rep = json.loads((d / "convert_report.json").read_text(encoding="utf-8"))
+        rep["1"]["T1DUAL"].update(patch)
+        (d / "convert_report.json").write_text(json.dumps(rep), encoding="utf-8")
+        assert mod.main() == 1
+        s = json.loads(q.read_text(encoding="utf-8"))["series"][0]
+        assert s["geometry_status_after_rebuild"] == "failed"
+        assert s["score_eligible"] is False
+
+    def test_missing_entry_marks_failed(self, tmp_path, monkeypatch) -> None:
+        mod, d, q = self._setup(tmp_path, monkeypatch)
+        rep = json.loads((d / "convert_report.json").read_text(encoding="utf-8"))
+        rep["1"].pop("T1DUAL")
+        (d / "convert_report.json").write_text(json.dumps(rep), encoding="utf-8")
+        assert mod.main() == 1
+        s = json.loads(q.read_text(encoding="utf-8"))["series"][0]
+        assert s["geometry_status_after_rebuild"] == "failed"

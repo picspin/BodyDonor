@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
 QUARANTINE = PROJECT_ROOT / "eval/oblique_series_quarantine.json"
 N1_DATA = Path.home() / "data/BodyDonor/downloads/n1"
 MIN_SLICES = 30
@@ -88,18 +89,31 @@ def main() -> int:
     if not conv_p.exists() or not ver_p.exists():
         print(f"重建产物缺失：{args.v2_dir}（先跑 scripts/rebuild_chaos_mr_geometry.py）")
         return 1
+    from bodydonor.chaos_mr_geometry import (
+        ChaosSourceError,
+        check_version_threshold,
+        series_acceptance_failures,
+    )
+
     conv = json.loads(conv_p.read_text(encoding="utf-8"))
     ver = json.loads(ver_p.read_text(encoding="utf-8"))
+    try:  # 阈值以冻结常量为准，不信任 version.json 可变值
+        check_version_threshold(ver)
+    except ChaosSourceError as exc:
+        print(f"拒绝：{exc}")
+        return 1
     doc = json.loads(QUARANTINE.read_text(encoding="utf-8"))
     stale = []
     for s in doc["series"]:
         case, seq = s["case_id"].removeprefix("chaos_").rsplit("_", 1)
-        e = conv[case][seq]
-        ok = e["residual_after_mm"] < ver["residual_threshold_mm"]
+        e = conv.get(case, {}).get(seq)
+        if e is None:  # convert_report 无该例 = 未修复（fail-closed）
+            e = {}
+        ok = bool(e) and not series_acceptance_failures(e)
         s["geometry_status_after_rebuild"] = "passed" if ok else "failed"
-        s["residual_after_mm"] = e["residual_after_mm"]
+        s["residual_after_mm"] = e.get("residual_after_mm")
         s["rebuilt_conversion_version"] = ver["conversion_version"]
-        s["rebuilt_input_sha256"] = e["image_sha256"]
+        s["rebuilt_input_sha256"] = e.get("image_sha256")
         if not ok:
             stale.append(s["case_id"])
         n_slices = s["n_slices"]
@@ -110,7 +124,9 @@ def main() -> int:
         s["geometry_passed"] = bool(ok)
         s["inference_eligible"] = bool(ok)
         s["score_eligible"] = bool(score_ok)
-        s["score_exclusion_reason"] = None if score_ok else "insufficient_slices"
+        s["score_exclusion_reason"] = (
+            None if score_ok else ("geometry_failed" if not ok else "insufficient_slices")
+        )
     doc["status"] = "repaired_v2_mr_geometry" if not stale else "repair_incomplete"
     doc["legacy_archive"] = _legacy_archive(args.v2_dir)
     doc["status_note"] = (

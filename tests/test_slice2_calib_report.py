@@ -23,6 +23,21 @@ def _write(p: Path, obj) -> None:
     p.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
 
 
+def _entry(r: float, img: str) -> dict:
+    """完整验收通过的 convert_report 条目（image 指纹 = 结果 input_sha256）。"""
+    return {
+        "n_slices": 34,
+        "n_slices_with_gt": 34,
+        "pixel_layer_check": True,
+        "gt_layer_check": True,
+        "gt_covers_all_layers": True,
+        "residual_after_mm": r,
+        "residual_reread_mm": r,
+        "image_sha256": img * 64,
+        "label_sha256": "f" * 64,
+    }
+
+
 def _fixture(tmp_path: Path, *, include_all: bool = True) -> tuple[Path, Path]:
     s2 = tmp_path / "slice2"
     v2 = tmp_path / "v2"
@@ -43,18 +58,21 @@ def _fixture(tmp_path: Path, *, include_all: bool = True) -> tuple[Path, Path]:
             "per_class": {"liver": 0.91},
             "n_slices": 34,
             "input_sha256": "a" * 64,
+            "gt_sha256": "f" * 64,
         },
         "chaos_2_T1DUAL": {
             "mean": 0.79,
             "per_class": {"liver": 0.92},
             "n_slices": 26,
             "input_sha256": "b" * 64,
+            "gt_sha256": "f" * 64,
         },
         "chaos_21_T2SPIR": {
             "mean": 0.85,
             "per_class": {"liver": 0.93},
             "n_slices": 31,
             "input_sha256": "c" * 64,
+            "gt_sha256": "f" * 64,
         },
     }
     if include_all:
@@ -81,8 +99,8 @@ def _fixture(tmp_path: Path, *, include_all: bool = True) -> tuple[Path, Path]:
         },
     )
     conv = {
-        "21": {"T1DUAL": {"residual_after_mm": 1e-5}, "T2SPIR": {"residual_after_mm": 2e-5}},
-        "2": {"T1DUAL": {"residual_after_mm": 3e-5}},
+        "21": {"T1DUAL": _entry(1e-5, "a"), "T2SPIR": _entry(2e-5, "c")},
+        "2": {"T1DUAL": _entry(3e-5, "b")},
     }
     _write(v2 / "convert_report.json", conv)
     _write(
@@ -163,3 +181,97 @@ def test_geometry_rerun_reports_before_and_after(tmp_path: Path) -> None:
     assert g["residual_after_mm"] == pytest.approx(1e-5)
     # 历史残差保留（来自 quarantine 记录），不改写
     assert g["residual_before_mm"] is None or g["residual_before_mm"] > 0
+
+
+# ---------------------------------------------------------------------------
+# PR15 Copilot 批次 1（C1/C2/C24/C26/C17）：准入 fail-closed
+# ---------------------------------------------------------------------------
+
+
+def _doc(s2: Path) -> dict:
+    return json.loads((s2 / "valid_calib.json").read_text(encoding="utf-8"))
+
+
+def _edit(p: Path, fn) -> None:
+    obj = json.loads(p.read_text(encoding="utf-8"))
+    fn(obj)
+    _write(p, obj)
+
+
+def test_geometry_missing_excluded_from_score_and_observation(tmp_path: Path) -> None:
+    s2, v2 = _fixture(tmp_path)
+    _edit(v2 / "convert_report.json", lambda c: c.pop("21"))
+    assert _run(s2, v2).returncode == 0
+    doc = _doc(s2)
+    c21 = doc["cases"]["chaos_21_T1DUAL"]
+    assert c21["geometry"]["status"] == "missing"
+    assert c21["score"]["status"] == "excluded"
+    assert "chaos_21_T1DUAL" not in doc["version_record"]["valid_calib_ids"]
+    obs = doc["version_record"]["observation_cases"]["chaos_21_T2SPIR"]
+    assert obs["status"] == "excluded" and obs["mean_dice"] is None
+
+
+def test_tampered_version_threshold_rejected(tmp_path: Path) -> None:
+    s2, v2 = _fixture(tmp_path)
+    # 放宽阈值到 1.0 让 0.5 mm 残差"通过"：必须拒绝整份报告
+    _edit(v2 / "version.json", lambda v: v.update(residual_threshold_mm=1.0))
+    _edit(v2 / "convert_report.json", lambda c: c["21"]["T1DUAL"].update(residual_after_mm=0.5))
+    r = _run(s2, v2)
+    assert r.returncode != 0
+    assert "冻结阈值" in r.stderr
+    assert not (s2 / "valid_calib.json").exists()
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"pixel_layer_check": False},
+        {"gt_layer_check": False},
+        {"gt_covers_all_layers": False},
+        {"n_slices_with_gt": 33},
+        {"residual_after_mm": 2e-3},
+        {"residual_reread_mm": 2e-3},
+    ],
+)
+def test_acceptance_flag_or_residual_failure_excluded(tmp_path: Path, patch: dict) -> None:
+    s2, v2 = _fixture(tmp_path)
+    _edit(v2 / "convert_report.json", lambda c: c["21"]["T1DUAL"].update(patch))
+    assert _run(s2, v2).returncode == 0
+    c21 = _doc(s2)["cases"]["chaos_21_T1DUAL"]
+    assert c21["geometry"]["status"] == "failed", c21["geometry"]
+    assert c21["score"]["status"] == "excluded"
+
+
+@pytest.mark.parametrize("field", ["input_sha256", "gt_sha256"])
+def test_fingerprint_mismatch_excluded(tmp_path: Path, field: str) -> None:
+    s2, v2 = _fixture(tmp_path)
+    _edit(
+        s2 / "chaos_new_results.json",
+        lambda d: d["results"]["chaos_21_T1DUAL"].update({field: "9" * 64}),
+    )
+    assert _run(s2, v2).returncode == 0
+    c21 = _doc(s2)["cases"]["chaos_21_T1DUAL"]
+    assert c21["fingerprint"]["status"] == "mismatch"
+    assert c21["score"]["status"] == "excluded"
+
+
+def test_legacy_result_without_gt_sha_checked_against_disk(tmp_path: Path) -> None:
+    """存量结果无 gt_sha256：盘上 label 哈希对 convert_report 一致 → 显式 gt_unrecorded 计分；
+    盘上缺失/不一致 → mismatch 排除（不静默放行）。"""
+    import hashlib
+
+    s2, v2 = _fixture(tmp_path)
+    _edit(s2 / "chaos_new_results.json", lambda d: d["results"]["chaos_21_T1DUAL"].pop("gt_sha256"))
+    assert _run(s2, v2).returncode == 0
+    assert _doc(s2)["cases"]["chaos_21_T1DUAL"]["fingerprint"]["status"] == "mismatch"
+
+    lab = v2 / "chaos_21_T1DUAL_label.nii.gz"
+    lab.write_bytes(b"label")
+    sha = hashlib.sha256(b"label").hexdigest()
+    _edit(v2 / "convert_report.json", lambda c: c["21"]["T1DUAL"].update(label_sha256=sha))
+    assert _run(s2, v2).returncode == 0
+    doc = _doc(s2)
+    c21 = doc["cases"]["chaos_21_T1DUAL"]
+    assert c21["fingerprint"]["status"] == "gt_unrecorded"
+    assert c21["score"]["status"] == "scored"
+    assert "chaos_21_T1DUAL" in doc["version_record"]["gt_fingerprint_unrecorded"]

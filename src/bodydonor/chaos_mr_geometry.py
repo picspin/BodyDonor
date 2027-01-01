@@ -53,11 +53,43 @@ def default_chaos_nifti_dir() -> Path:
     return _DEFAULT_N1 / "chaos_nii_v2" / CONVERSION_VERSION
 
 
+def check_version_threshold(ver: dict) -> None:
+    """version.json 的 residual_threshold_mm 必须等于冻结常量（不信任可变产物值）。"""
+    t = ver.get("residual_threshold_mm")
+    if t != FROZEN_RESIDUAL_THRESHOLD_MM:
+        raise ChaosSourceError(
+            f"version.json residual_threshold_mm={t!r} 与冻结阈值 "
+            f"{FROZEN_RESIDUAL_THRESHOLD_MM} 不一致（拒绝信任可变产物值）"
+        )
+
+
+def series_acceptance_failures(e: dict) -> list[str]:
+    """convert_report 单 series 完整验收（build / quarantine / resolve 共用）。
+
+    像素/GT 层标志 + GT 全层覆盖 + 数学残差 + 写盘重读残差均须 < 冻结阈值。
+    GT 覆盖按 n_slices_with_gt == n_slices 判定（新字段 gt_covers_all_layers 存在时
+    须同为 True；旧报告字段 gt_names_subset_of_dcm 恒真、不作覆盖证据）。
+    """
+    bad: list[str] = []
+    for flag in ("pixel_layer_check", "gt_layer_check"):
+        if e.get(flag) is not True:
+            bad.append(f"{flag}={e.get(flag)!r}")
+    n, n_gt = e.get("n_slices"), e.get("n_slices_with_gt")
+    if n is None or n_gt != n or e.get("gt_covers_all_layers", True) is not True:
+        bad.append(f"GT 未覆盖全部层（{n_gt}/{n}）")
+    for key in ("residual_after_mm", "residual_reread_mm"):
+        r = e.get(key)
+        if not isinstance(r, (int, float)) or not r < FROZEN_RESIDUAL_THRESHOLD_MM:
+            bad.append(f"{key}={r!r} 未低于冻结阈值 {FROZEN_RESIDUAL_THRESHOLD_MM}")
+    return bad
+
+
 def resolve_chaos_nifti_dir(path: Path | None = None, *, verify_hashes: bool = True) -> Path:
     """解析并校验 CHAOS NIfTI 目录：必须是带版本记录的修复版，legacy chaos_nii 拒绝。
 
-    核验：version.json 版本号与 n_series、convert_report.json 存在且覆盖 40 series、
-    每 series image/label 文件在盘；verify_hashes 时逐文件 sha256 对 convert_report。
+    核验：version.json 版本号/冻结阈值与 n_series、convert_report.json 存在且覆盖
+    40 series、逐 series 完整验收（series_acceptance_failures）、每 series
+    image/label 文件在盘；verify_hashes 时逐文件 sha256 对 convert_report。
     """
     import hashlib
 
@@ -74,6 +106,7 @@ def resolve_chaos_nifti_dir(path: Path | None = None, *, verify_hashes: bool = T
     rep_p = p / "convert_report.json"
     if not rep_p.exists():
         raise ChaosSourceError(f"convert_report.json 缺失：{p}")
+    check_version_threshold(ver)
     rep = json.loads(rep_p.read_text(encoding="utf-8"))
     entries = {f"chaos_{c}_{q}": e for c, v in rep.items() for q, e in v.items()}
     if len(entries) != EXPECTED_SERIES or ver.get("n_series") != EXPECTED_SERIES:
@@ -82,6 +115,9 @@ def resolve_chaos_nifti_dir(path: Path | None = None, *, verify_hashes: bool = T
             f" != {EXPECTED_SERIES}）：{p}"
         )
     for cid, e in sorted(entries.items()):
+        bad = series_acceptance_failures(e)
+        if bad:
+            raise ChaosSourceError(f"{cid} 验收未通过：{'；'.join(bad)}：{p}")
         for kind in ("image", "label"):
             f = p / f"{cid}_{kind}.nii.gz"
             if not f.exists():

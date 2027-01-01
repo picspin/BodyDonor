@@ -20,11 +20,14 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import statistics
+import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
 N1_DATA = Path.home() / "data/BodyDonor/downloads/n1"
 CALIB_LIST = PROJECT_ROOT / "eval/mri_calib.txt"
 MIN_SLICES = 30
@@ -83,19 +86,54 @@ def main() -> int:
     quarantine = _load(PROJECT_ROOT / "eval/oblique_series_quarantine.json")
     old_residual = {s["case_id"]: s["max_residual_mm"] for s in quarantine.get("series", [])}
     geo = {f"{case}_{seq}": e for case, seqs in conv.items() for seq, e in seqs.items()}
+    from bodydonor.chaos_mr_geometry import (
+        ChaosSourceError,
+        check_version_threshold,
+        series_acceptance_failures,
+    )
+
+    try:  # 阈值以冻结常量为准；version.json 被改动即拒绝整份报告
+        check_version_threshold(ver)
+    except ChaosSourceError as exc:
+        print(f"[report] 拒绝：{exc}", file=sys.stderr)
+        return 1
 
     def geometry_status(cid: str) -> tuple[str, str | None, float | None]:
-        """返回 (状态, 原因, 修复后残差)。"""
+        """返回 (状态, 原因, 修复后残差)；missing 与 failed 同样 fail-closed。"""
         if not cid.startswith("chaos_"):
             return "not_applicable", "AMOS MRI：本切片未改动其转换入口（几何沿用既有路径）", None
         key = cid.removeprefix("chaos_")
         e = geo.get(key)
         if e is None:
-            return "missing", "修复版产物缺失", None
-        r = e["residual_after_mm"]
-        if r < ver.get("residual_threshold_mm", 1e-3):
+            return "missing", "修复版产物缺失（convert_report 无该例）", None
+        r = e.get("residual_after_mm")
+        bad = series_acceptance_failures(e)
+        if not bad:
             return "passed", None, r
-        return "failed", f"修复后残差 {r:.4f} mm 超阈值", r
+        return "failed", "验收未通过：" + "；".join(bad), r
+
+    def fingerprint_status(cid: str, rec: dict | None) -> tuple[str, str | None]:
+        """结果 input/gt 指纹 vs convert_report image/label 指纹（仅 CHAOS）。
+
+        存量结果无 gt_sha256：显式记 gt_unrecorded（仍计分，逐例可查、版本记录列出），
+        image 指纹必须在且一致；任一已记录指纹不一致 → mismatch 排除。
+        """
+        if not cid.startswith("chaos_") or rec is None:
+            return "not_applicable", None
+        e = geo.get(cid.removeprefix("chaos_")) or {}
+        img, gt = rec.get("input_sha256"), rec.get("gt_sha256")
+        if not img or img != e.get("image_sha256"):
+            return "mismatch", "结果 input_sha256 与 convert_report image_sha256 不一致或缺失"
+        if gt is None:
+            # 存量口径：结果无 gt_sha256 → 以盘上 v2 label 实测哈希对 convert_report
+            lab = args.v2_dir / f"{cid}_label.nii.gz"
+            disk = hashlib.sha256(lab.read_bytes()).hexdigest() if lab.exists() else None
+            if disk is None or disk != e.get("label_sha256"):
+                return "mismatch", "结果无 gt_sha256 且盘上 label 与 convert_report 不一致/缺失"
+            return "gt_unrecorded", "存量结果未记录 gt_sha256（盘上 label 哈希已核对一致）"
+        if gt != e.get("label_sha256"):
+            return "mismatch", "结果 gt_sha256 与 convert_report label_sha256 不一致"
+        return "matched", None
 
     per_case: dict[str, dict] = {}
     for cid, src in _calib_ids():
@@ -111,7 +149,8 @@ def main() -> int:
         else:
             n_slices = rec.get("n_slices")
             i_status, i_reason = "passed", None
-        # 评分资格：MIN_SLICES（<30 排除）与几何状态
+        f_status, f_reason = fingerprint_status(cid, rec)
+        # 评分资格：MIN_SLICES（<30 排除）、几何状态与输入指纹
         if i_status != "passed":
             s_status, s_reason = "not_eligible", "推理未完成"
         elif n_slices is not None and n_slices < MIN_SLICES:
@@ -119,8 +158,10 @@ def main() -> int:
                 "excluded",
                 f"层数 {n_slices} < MIN_SLICES={MIN_SLICES}（几何通过不绕过层数门禁）",
             )
-        elif g_status == "failed":
-            s_status, s_reason = "excluded", "几何未通过"
+        elif g_status in ("failed", "missing"):
+            s_status, s_reason = "excluded", f"几何未通过（{g_status}）"
+        elif f_status == "mismatch":
+            s_status, s_reason = "excluded", f"输入指纹不一致：{f_reason}"
         else:
             s_status, s_reason = "scored", None
         per_case[cid] = {
@@ -134,6 +175,7 @@ def main() -> int:
             },
             "inference": {"status": i_status, "reason": i_reason},
             "score": {"status": s_status, "reason": s_reason},
+            "fingerprint": {"status": f_status, "reason": f_reason},
             "mean_dice": rec.get("mean") if rec and "mean" in rec else None,
             "per_class": rec.get("per_class") if rec else None,
             "input_sha256": rec.get("input_sha256") if rec else None,
@@ -151,6 +193,7 @@ def main() -> int:
         if cid in per_case or "mean" not in rec:
             continue
         g_status, g_reason, g_res = geometry_status(cid)
+        f_status, f_reason = fingerprint_status(cid, rec)
         n = rec.get("n_slices")
         if n is not None and n < MIN_SLICES:
             observation[cid] = {
@@ -160,10 +203,12 @@ def main() -> int:
                 "n_slices": n,
                 "geometry": g_status,
             }
-        elif g_status == "failed":
+        elif g_status in ("failed", "missing") or f_status == "mismatch":
             observation[cid] = {
                 "status": "excluded",
-                "reason": "几何未通过",
+                "reason": f"几何未通过（{g_status}）"
+                if g_status in ("failed", "missing")
+                else f"输入指纹不一致：{f_reason}",
                 "mean_dice": None,
                 "n_slices": n,
                 "geometry": g_status,
@@ -177,6 +222,7 @@ def main() -> int:
                 "n_slices": n,
                 "geometry": g_status,
                 "residual_after_mm": g_res,
+                "fingerprint": f_status,
             }
 
     # 版本记录（A4）：内容哈希 + 转换版本 + 教师权重 + 推理配置
@@ -192,10 +238,15 @@ def main() -> int:
         "teacher": "TotalSegmentator 2.10.0 total_mr",
         "inference_config": "run_total(task=total_mr, device=gpu, modality=MR)；逐例 GPU 锁串行",
         "valid_calib_ids": valid,
-        "valid_calib_hash": __import__("hashlib")
-        .sha256("\n".join(valid).encode())
-        .hexdigest()[:16],
+        "valid_calib_hash": hashlib.sha256("\n".join(valid).encode()).hexdigest()[:16],
         "n_valid": len(valid),
+        "gt_fingerprint_unrecorded": sorted(
+            [c for c, v in per_case.items() if v["fingerprint"]["status"] == "gt_unrecorded"]
+            + [c for c, v in observation.items() if v.get("fingerprint") == "gt_unrecorded"]
+        ),
+        "gt_fingerprint_note": "存量 CHAOS 结果未记录 gt_sha256：image 指纹逐例对 "
+        "convert_report 核对一致，label 以盘上 v2 label 实测哈希对 convert_report 核验；"
+        "显式列出、不静默放行。新跑结果带 gt_sha256 后按一致性判定。",
         "n_frozen": len(per_case),
         "observation_cases": observation,
         "observation_note": "观察集不进有效校准清单：CHAOS T2SPIR 与未进冻结名单的 T1DUAL，"
