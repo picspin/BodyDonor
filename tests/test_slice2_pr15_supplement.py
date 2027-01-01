@@ -242,3 +242,60 @@ def test_unlabeled_definition_matches_code(tmp_path: Path) -> None:
         "gt_state_definitions"
     ]
     assert "其余器官 GT 空即记此" in defs["unlabeled"]
+
+
+# ---------------------------------------------------------------------------
+# PR15 Copilot 批次 4（C10/C14）：缺失预测不静默
+# ---------------------------------------------------------------------------
+
+
+def test_missing_prediction_not_counted_as_absent(tmp_path: Path) -> None:
+    """prostate 预测文件缺失：记 pred_missing，不进 confirmed_absent 分母、不按 0 计 FP。"""
+    mod = _load()
+    ids = ("amos_0001", "amos_0002", "amos_0003")
+    root, ts, meta = _fake_amos(tmp_path, with_gt=ids, pred_prostate={"amos_0001": 8})
+    (ts / "amos_0002" / "prostate.nii.gz").unlink()
+    pr = mod.amos_dual_track(list(ids), amos_root=root, ts_root=ts, meta_csv=meta)["classes"][
+        "prostate"
+    ]
+    assert pr["prediction_missing_n"] == 1
+    assert pr["confirmed_absent_n"] == 2
+    assert pr["confirmed_absent_fp_rate"] == pytest.approx(0.5)
+    assert pr["confirmed_absent_pred_volume_ml_mean_over_all_absent"] == pytest.approx(0.004)
+
+
+def test_pred_dirs_follow_calib_records(tmp_path: Path) -> None:
+    """附报读 calib 记录的实际预测目录（复用 mri_gate 目录时可读）；目录缺失报错。"""
+    mod = _load()
+    local, hist = tmp_path / "ts_out", tmp_path / "mri_gate/ts_out"
+    (local / "amos_0001").mkdir(parents=True)
+    (hist / "amos_0002").mkdir(parents=True)
+    res = {
+        "amos_0001": {"mean": 0.8},
+        "amos_0002": {
+            "mean": 0.8,
+            "inference": {"reused": True, "ts_dir": str(hist / "amos_0002")},
+        },
+        "amos_0003": {"mean": 0.8, "ts_dir": str(hist / "amos_0003")},
+    }
+    with pytest.raises(FileNotFoundError, match="amos_0003"):
+        mod.amos_pred_dirs(res, local)
+    del res["amos_0003"]
+    dirs = mod.amos_pred_dirs(res, local)
+    assert dirs == {"amos_0001": local / "amos_0001", "amos_0002": hist / "amos_0002"}
+
+
+def test_reused_dir_read_in_dual_track(tmp_path: Path) -> None:
+    """ts_dirs 指向非本地目录时读该目录（不把合法复用误判为缺失）。"""
+    mod = _load()
+    root, ts, meta = _fake_amos(tmp_path, with_gt=("amos_0001",), pred_prostate={"amos_0001": 8})
+    moved = tmp_path / "elsewhere"
+    (ts / "amos_0001").rename(moved)
+    pr = mod.amos_dual_track(
+        ["amos_0001"],
+        amos_root=root,
+        ts_root=ts,
+        meta_csv=meta,
+        ts_dirs={"amos_0001": moved},
+    )["classes"]["prostate"]
+    assert pr["prediction_missing_n"] == 0 and pr["confirmed_absent_fp_n"] == 1

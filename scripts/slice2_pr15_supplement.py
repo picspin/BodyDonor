@@ -13,6 +13,9 @@
      confirmed_absent 病例（预测空记 0）的预测体积均值（ml）；
    - `unlabeled` / `coverage_uncertain` / `not_applicable`：不参与该类质量判定，
      单列。
+   预测文件缺失（pred_missing）≠ 空预测：不进 confirmed_absent 分母、不按 0 计 FP、
+   不计 Dice，逐类 `prediction_missing_n` 单列。预测目录按 calib 结果记录的实际
+   目录读取（复用 mri_gate 历史目录时也一致），目录缺失即报错。
    GT 状态五分类：labeled_present / confirmed_absent / unlabeled /
    coverage_uncertain / not_applicable。prostate/uterus/bladder 结合性别语义
    （AMOS metadata）与盆腔解剖覆盖（hip/sacrum/gluteus 等教师标志体素 >=1000，
@@ -216,15 +219,36 @@ def _amos_gt_path(amos_root: Path, cid: str) -> Path:
     raise FileNotFoundError(f"AMOS GT 缺失：{cid}（{amos_root}/labelsTr|labelsVa）")
 
 
+def amos_pred_dirs(amos_res: dict, default_root: Path) -> dict[str, Path]:
+    """calib 结果逐例的实际预测目录（新记录 ts_dir > 复用记录 inference.ts_dir > 本地缺省）。
+
+    目录不存在即报错（不把整例静默当空预测）。
+    """
+    out = {}
+    for cid, rec in amos_res.items():
+        rec = rec or {}
+        d = rec.get("ts_dir") or (rec.get("inference") or {}).get("ts_dir")
+        p = Path(d) if d else default_root / cid
+        if not p.is_dir():
+            raise FileNotFoundError(f"AMOS 预测目录缺失：{cid} -> {p}")
+        out[cid] = p
+    return out
+
+
 def amos_dual_track(
     amos_ids: list[str],
     *,
     amos_root: Path,
     ts_root: Path,
     meta_csv: Path,
+    ts_dirs: dict[str, Path] | None = None,
 ) -> dict:
     import nibabel as nib
     import numpy as np
+
+    from bodydonor.ontology import load_total_mr_classes
+
+    teacher_classes = {c["totalseg_class"] for c in load_total_mr_classes()}
 
     meta = {}
     if meta_csv.exists():
@@ -235,7 +259,7 @@ def amos_dual_track(
         gt_img = nib.load(str(_amos_gt_path(amos_root, cid)))
         gt = np.asarray(gt_img.dataobj)
         vv = _voxel_volume_ml(gt_img)
-        ts_dir = ts_root / cid
+        ts_dir = (ts_dirs or {}).get(cid, ts_root / cid)
         sex = meta.get(int(cid.split("_")[1]), {}).get("Patient's Sex")
         pelvis_cover = 0
         for lm in PELVIS_LANDMARKS:
@@ -246,7 +270,9 @@ def amos_dual_track(
         for val, cls in AMOS_MAP.items():
             gt_present = bool((gt == val).any())
             pred_path = ts_dir / f"{cls}.nii.gz"
-            has_channel = pred_path.exists()
+            # 通道存在与否看教师类表；文件缺失是 pred_missing（不是"无通道"，也不是空预测）
+            has_channel = cls in teacher_classes
+            pred_missing = has_channel and not pred_path.exists()
             # label 15 语义按性别：M→prostate，F→uterus；女性 case 的 label 15
             # 不是前列腺（prostate 对该病例标注语义不适用）
             cls_for_state = cls
@@ -265,11 +291,16 @@ def amos_dual_track(
                 )
             pred_vox = (
                 int((np.asarray(nib.load(str(pred_path)).dataobj) > 0).sum())
-                if has_channel
+                if has_channel and not pred_missing
                 else None
             )
             dice = None
-            if state == "labeled_present" and has_channel and cls_for_state == cls:
+            if (
+                state == "labeled_present"
+                and has_channel
+                and not pred_missing
+                and cls_for_state == cls
+            ):
                 gmask = gt == val
                 pmask = np.asarray(nib.load(str(pred_path)).dataobj) > 0
                 denom = float(pmask.sum()) + float(gmask.sum())
@@ -279,6 +310,7 @@ def amos_dual_track(
                     "case_id": cid,
                     "class": cls,
                     "gt_state": state,
+                    "pred_missing": pred_missing,
                     "sex": sex,
                     "pelvis_covered": covered,
                     "gt_voxels": int((gt == val).sum()),
@@ -292,11 +324,13 @@ def amos_dual_track(
     for cls in AMOS_MAP.values():
         rows = [c for c in cells if c["class"] == cls]
         states = {s: sum(1 for c in rows if c["gt_state"] == s) for s in GT_STATES}
-        labeled = [c for c in rows if c["gt_state"] == "labeled_present"]
-        absents = [c for c in rows if c["gt_state"] == "confirmed_absent"]
+        scored = [c for c in rows if not c["pred_missing"]]
+        labeled = [c for c in scored if c["gt_state"] == "labeled_present"]
+        absents = [c for c in scored if c["gt_state"] == "confirmed_absent"]
         fp_cases = [c for c in absents if (c["pred_voxels"] or 0) > 0]
         per_class[cls] = {
             "gt_state_counts": states,
+            "prediction_missing_n": sum(1 for c in rows if c["pred_missing"]),
             "positive_case_dice": (
                 float(statistics.fmean([c["dice"] for c in labeled])) if labeled else None
             ),
@@ -391,11 +425,13 @@ def main() -> int:
     stats = paired_by_organ(chaos_new, pairs)
     case_diffs = [chaos_new[p["t2"]]["mean"] - chaos_new[p["t1"]]["mean"] for p in pairs]
     amos_ids = [cid for cid in amos_res if not cid.startswith("chaos_")]
+    ts_dirs = amos_pred_dirs({c: amos_res[c] for c in amos_ids}, args.slice2_dir / "ts_out")
     dual = amos_dual_track(
         sorted(amos_ids),
         amos_root=args.amos_root,
         ts_root=args.slice2_dir / "ts_out",
         meta_csv=args.meta_csv,
+        ts_dirs=ts_dirs,
     )
     out = {
         "meta": {
@@ -405,6 +441,7 @@ def main() -> int:
                 "amos_calib": str(args.slice2_dir / "amos_calib_results.json"),
                 "src_root": str(args.src_root),
                 "amos_root": str(args.amos_root),
+                "amos_pred_dirs": {c: str(p) for c, p in sorted(ts_dirs.items())},
             },
             "note": "只读已有产物，不重跑推理。配对统计为同一患者两序列描述性观察，"
             "不构成患者独立外部验证；主评分口径不变。",
