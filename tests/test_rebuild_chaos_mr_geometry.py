@@ -27,7 +27,7 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def _build_synthetic_zip(zip_path: Path, tmp_root: Path) -> None:
+def _build_synthetic_zip(zip_path: Path, tmp_root: Path, *, drop_gt: int | None = None) -> None:
     """用合成 DICOM 组一个 CHAOS 布局的 zip（Train_Sets/MR/<case>/<seq>/...）。"""
     from tests.test_chaos_mr_geometry import _make_series
 
@@ -42,13 +42,15 @@ def _build_synthetic_zip(zip_path: Path, tmp_root: Path) -> None:
             base = src / f"Train_Sets/MR/{case}/{seq}"
             sub = base / "DICOM_anon" / phase if phase else base / "DICOM_anon"
             _make_series(sub, n=5, iop=iop, stem_prefix="IMG-0004")
-            for f in sorted(sub.glob("*.dcm")):
+            for idx, f in enumerate(sorted(sub.glob("*.dcm"))):
                 zf.write(
                     f,
                     f"Train_Sets/MR/{case}/{seq}/DICOM_anon/"
                     + (f"{phase}/" if phase else "")
                     + f.name,
                 )
+                if drop_gt is not None and idx == drop_gt and seq == "T2SPIR":
+                    continue  # 该层 GT 缺失
                 (base / "Ground").mkdir(parents=True, exist_ok=True)
                 from PIL import Image
 
@@ -106,6 +108,60 @@ class TestSyntheticRebuildRun:
         assert rep["7"]["T1DUAL"]["phase"] == "InPhase"
         assert rep["7"]["T1DUAL"]["pixel_layer_check"] is True
         assert rep["7"]["T1DUAL"]["image_sha256"]
+
+
+class TestAuditOnlyAndGates:
+    def test_audit_only_writes_nothing(self, tmp_path: Path) -> None:
+        zip_path = tmp_path / "chaos.zip"
+        _build_synthetic_zip(zip_path, tmp_path)
+        out_root = tmp_path / "out"
+        r = _run(zip_path, out_root, "--audit-only")
+        assert r.returncode == 0, r.stdout + r.stderr[-2000:]
+        assert not out_root.exists()
+
+    def test_gt_missing_layer_fails(self, tmp_path: Path) -> None:
+        zip_path = tmp_path / "chaos.zip"
+        _build_synthetic_zip(zip_path, tmp_path, drop_gt=2)
+        r = _run(zip_path, tmp_path / "out", "--audit-only")
+        assert r.returncode != 0, r.stdout
+        assert "chaos_7_T2SPIR" in r.stdout
+
+    def test_audit_only_math_residual_gated(self, tmp_path: Path) -> None:
+        """r_math 超冻结阈值 → audit-only 也 exit 1（阈值临时压到 0 模拟超限）。"""
+        zip_path = tmp_path / "chaos.zip"
+        _build_synthetic_zip(zip_path, tmp_path)
+        shim = tmp_path / "shim"
+        shim.mkdir()
+        (shim / "sitecustomize.py").write_text(
+            "import bodydonor.chaos_mr_geometry as m\nm.FROZEN_RESIDUAL_THRESHOLD_MM = 0.0\n"
+        )
+        r = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--zip",
+                str(zip_path),
+                "--out-root",
+                str(tmp_path / "out"),
+                "--audit-only",
+            ],
+            capture_output=True,
+            text=True,
+            env={
+                "PYTHONPATH": f"{shim}:{REPO / 'src'}",
+                "PATH": "/usr/bin:/bin",
+                "HOME": str(Path.home()),
+            },
+        )
+        assert r.returncode != 0, r.stdout + r.stderr[-2000:]
+        assert "数学残差" in r.stdout
+
+    def test_threshold_single_source(self) -> None:
+        text = SCRIPT.read_text(encoding="utf-8")
+        assert "RESIDUAL_MAX_MM = 1e-3" not in text
+        assert "FROZEN_RESIDUAL_THRESHOLD_MM" in text
+        t2 = (REPO / "tests/test_chaos_mr_geometry.py").read_text(encoding="utf-8")
+        assert "RESIDUAL_MAX_MM = 1e-3" not in t2
 
 
 @pytest.mark.local_artifacts

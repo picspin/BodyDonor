@@ -11,6 +11,9 @@
 
 用法：
   python scripts/rebuild_chaos_mr_geometry.py --zip ... --out-root ... [--audit-only]
+
+--audit-only：只核验（数学残差门控 + 像素/GT/层序），**不写盘**（不建目录、不写
+NIfTI/convert_report/version/audit）；任一不过 exit 1。
 """
 
 from __future__ import annotations
@@ -24,10 +27,11 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-CONVERSION_VERSION = "v2_mr_geometry"
-# 残差阈值冻结（2026-12-31 用户裁决）：实测底噪 1.86e-4 mm，留 5 倍余量；
-# 后续新数据直接用冻结值，不按病例结果动态放宽。
-RESIDUAL_MAX_MM = 1e-3
+from bodydonor.chaos_mr_geometry import CONVERSION_VERSION  # noqa: E402
+from bodydonor.chaos_mr_geometry import (  # noqa: E402
+    FROZEN_RESIDUAL_THRESHOLD_MM as RESIDUAL_MAX_MM,  # 冻结阈值单点定义
+)
+
 SEQUENCES = ("T1DUAL", "T2SPIR")
 
 
@@ -85,9 +89,9 @@ def main() -> int:
     args = ap.parse_args()
 
     out_dir = args.out_root / CONVERSION_VERSION
-    out_dir.mkdir(parents=True, exist_ok=True)
     audit_dir = out_dir / "audit"
-    audit_dir.mkdir(exist_ok=True)
+    if not args.audit_only:
+        audit_dir.mkdir(parents=True, exist_ok=True)
 
     report: dict[str, dict] = {}
     residual_max = 0.0
@@ -110,6 +114,8 @@ def main() -> int:
             )
             r_math = float(layer_residuals_mm(img.affine, ls).max())
             residual_max = max(residual_max, r_math)
+            if not r_math < RESIDUAL_MAX_MM:
+                failures.append(f"{cid}: 数学残差 {r_math:.6f} mm 超限")
             # 像素 / GT / 层序逐层核验
             arr, lab_arr = np.asarray(img.dataobj), np.asarray(lab.dataobj)
             pixel_ok = all(np.array_equal(arr[:, :, k], ls.pixels[k].T) for k in range(ls.n))
@@ -118,7 +124,8 @@ def main() -> int:
                 for k in range(ls.n)
                 if ls.stems[k] in ls.gt
             )
-            gt_cov_ok = len(ls.gt_names) == ls.n or all(n[:-4] in ls.stems for n in ls.gt_names)
+            # GT 缺层不静默填 0 通过：每个 DICOM 层须有同名 GT PNG
+            gt_cov_ok = len(ls.gt_names) == ls.n
 
             entry: dict = {
                 "n_slices": ls.n,
@@ -129,12 +136,12 @@ def main() -> int:
                 "residual_after_mm": r_math,
                 "pixel_layer_check": bool(pixel_ok),
                 "gt_layer_check": bool(gt_ok),
-                "gt_names_subset_of_dcm": bool(gt_cov_ok),
+                "gt_covers_all_layers": bool(gt_cov_ok),
                 "labels": sorted(int(v) for v in np.unique(lab_arr) if v != 0),
             }
             if not (pixel_ok and gt_ok and gt_cov_ok):
                 failures.append(f"{cid}: 像素/GT/层序核验失败 {entry}")
-            report[case if False else cid] = entry
+            report[cid] = entry
 
             if not args.audit_only:
                 img_p = out_dir / f"{cid}_image.nii.gz"
@@ -150,13 +157,22 @@ def main() -> int:
                     failures.append(f"{cid}: 写盘重读残差 {r_disk:.6f} mm 超限")
 
             # A0 审计：可审计映射逐层落文件
-            if args.src_root is not None:
+            if args.src_root is not None and not args.audit_only:
                 d = args.src_root / f"Train_Sets/MR/{case}/{seq}/DICOM_anon"
                 series_dir = d / phase if phase else d
                 rec = audit_series(series_dir, case=case, sequence=seq, phase=phase)
                 (audit_dir / f"{cid}.json").write_text(
                     json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8"
                 )
+
+    if args.audit_only:
+        print(
+            f"[rebuild] audit-only series={len(report)} residual_max={residual_max:.3e} mm "
+            f"failures={len(failures)}（未写盘）"
+        )
+        for f in failures:
+            print(f"FAIL {f}")
+        return 1 if failures else 0
 
     # convert_report 沿用旧格式（case -> {seq: entry}），便于对照
     convert_report: dict[str, dict] = {}
