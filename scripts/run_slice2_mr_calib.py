@@ -12,6 +12,8 @@
 纪律：
 - GPU 推理串行持 `~/data/BodyDonor/.gpu.lock`；不并行。
 - 输入内容指纹（sha256）决定缓存身份：同名不同内容 → 重跑，不复用旧预测。
+  分数缓存须 image 与 GT sha256 都与 jsonl 记录一致；预测目录须有
+  `input_fingerprint.json`（或上次记录）证明由同一 image 产出，否则清掉重推。
 - 结果写 `--out-dir`（缺省 `~/data/BodyDonor/downloads/n1/slice2_eval/`），
   逐例增量落 jsonl（断线可续跑），**不覆盖**任何历史 summary。
 
@@ -167,6 +169,19 @@ def _infer(image_path: Path, out_dir: Path, job_id: str) -> dict:
     }
 
 
+FINGERPRINT_FILE = "input_fingerprint.json"
+
+
+def _pred_matches(ts_dir: Path, img_sha: str, prev: dict | None) -> bool:
+    """预测目录是否由同一 image 内容产出（指纹文件优先，缺则看上次记录）。"""
+    if not any(ts_dir.glob("*.nii.gz")):
+        return False
+    fp = ts_dir / FINGERPRINT_FILE
+    if fp.exists():
+        return json.loads(fp.read_text(encoding="utf-8")).get("image_sha256") == img_sha
+    return bool(prev) and prev.get("input_sha256") == img_sha
+
+
 def _run_group(group: str, out_dir: Path, limit: int) -> int:
     import nibabel as nib
     import numpy as np
@@ -206,9 +221,8 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
 
     n_run = n_reuse = n_skip = n_err = 0
     for cid in ids:
-        if cid in done and "mean" in done[cid]:
-            n_reuse += 1
-            continue
+        prev = done.get(cid)
+        ts_meta = None
         if group == "amos_calib":
             paths = _amos_paths(cid)
             if paths is None:
@@ -220,13 +234,9 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
             gt_arr = np.asarray(gt_img.dataobj)
             ref = nib.load(str(img_p))
             name_to_value = {v: k for k, v in _amos_label_names().items()}
-            ts_dir = None
-            ts_meta = None
+            ts_dir = out_dir / "ts_out" / cid
             if cid in reused:
                 ts_dir, ts_meta = Path(reused[cid]["ts_dir"]), reused[cid]
-                n_reuse += 1
-            else:
-                ts_dir = out_dir / "ts_out" / cid
         elif group == "chaos_old":
             img_p, gt_p = _chaos_paths(cid, CHAOS_OLD)
             gt_img = nib.load(str(gt_p))
@@ -247,20 +257,38 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
             done[cid] = {"case_id": cid, "error": f"输入缺失 {img_p}"}
             n_skip += 1
             continue
-        app["input_sha256"][cid] = _sha256(img_p)
+        img_sha, gt_sha = _sha256(img_p), _sha256(gt_p)
+        app["input_sha256"][cid] = img_sha
+        # 分数缓存：image 与 GT 内容指纹都一致才复用
+        if (
+            prev
+            and "mean" in prev
+            and prev.get("input_sha256") == img_sha
+            and prev.get("gt_sha256") == gt_sha
+        ):
+            n_reuse += 1
+            continue
+        if ts_meta is not None and not _pred_matches(ts_dir, img_sha, prev):
+            ts_dir, ts_meta = out_dir / "ts_out" / cid, None  # 历史目录无法证明同输入，不复用
         n_slices = int(ref.shape[2])
         rec: dict = {
             "case_id": cid,
             "group": group,
             "input": str(img_p),
-            "input_sha256": app["input_sha256"][cid],
+            "input_sha256": img_sha,
+            "gt": str(gt_p),
+            "gt_sha256": gt_sha,
             "n_slices": n_slices,
         }
         try:
-            if ts_dir is None or not any(Path(ts_dir).glob("*.nii.gz")):
-                ts_dir = Path(ts_dir)
+            if not _pred_matches(ts_dir, img_sha, prev):
                 ts_dir.mkdir(parents=True, exist_ok=True)
+                for stale in ts_dir.glob("*.nii.gz"):  # 内容变：清旧预测，强制重推
+                    stale.unlink()
                 rec["inference"] = _infer(img_p, ts_dir, f"slice2-{group}-{cid}")
+                (ts_dir / FINGERPRINT_FILE).write_text(
+                    json.dumps({"image_sha256": img_sha}), encoding="utf-8"
+                )
                 if group == "amos_calib":
                     from bodydonor.distill_data import write_teacher_source_json
 
