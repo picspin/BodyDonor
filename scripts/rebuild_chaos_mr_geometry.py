@@ -4,8 +4,11 @@
 - 输入：CHAOS 源 zip（DICOM + GT PNG）。
 - 输出：`<out-root>/v2_mr_geometry/`（convert_report.json、version.json、audit/），
   与旧 `chaos_nii/` 完全分离。
-- 幂等：同输入同版本重跑，产物逐字节不变；版本/输入哈希落 version.json，二次
-  运行核验一致即跳过重写（仍复算残差）。
+- 原子发布：全部产物先写同文件系统的隔离暂存目录并在暂存目录完成全部验收
+  （含写盘重读残差），全部通过才 rename 发布为正式版本目录；任一失败 exit 1
+  且正式目录零改动。
+- 同版本目录已存在：内容（全部文件逐字节）相同 → 幂等通过不改写；不同 → 拒绝
+  覆盖 exit 1（换版本号或人工处置旧目录）。
 - 验收：逐层原始标头四角点残差（未四舍五入最大值）、像素/GT/层序逐层核验、
   写盘重读残差。任一不过即非零退出（fail-closed）。
 
@@ -21,7 +24,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -59,18 +64,6 @@ def _cases(zip_path: Path) -> list[str]:
 
 
 def main() -> int:
-    import nibabel as nib
-    import numpy as np
-
-    from bodydonor.chaos_mr_geometry import (
-        PHASE_BY_SEQUENCE,
-        audit_series,
-        layer_residuals_mm,
-        load_series_from_zip,
-        plan_series,
-        reconstruct_series,
-    )
-
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--zip", type=Path, required=True)
     ap.add_argument(
@@ -88,9 +81,52 @@ def main() -> int:
     ap.add_argument("--audit-only", action="store_true")
     args = ap.parse_args()
 
-    out_dir = args.out_root / CONVERSION_VERSION
+    final_dir = args.out_root / CONVERSION_VERSION
+    if args.audit_only:
+        return _build(args, final_dir, stage=None)
+    args.out_root.mkdir(parents=True, exist_ok=True)
+    # 暂存目录与正式目录同父（同文件系统）→ rename 原子发布
+    stage = Path(tempfile.mkdtemp(prefix=f".{CONVERSION_VERSION}.staging-", dir=args.out_root))
+    try:
+        rc = _build(args, final_dir, stage=stage)
+        if rc != 0:
+            print(f"[rebuild] 验收未通过，未发布；正式目录未改动：{final_dir}")
+            return rc
+        if final_dir.exists():
+            if _tree_bytes(final_dir) == _tree_bytes(stage):
+                print(f"[rebuild] 已发布且内容一致（幂等，未改写）：{final_dir}")
+                return 0
+            print(f"[rebuild] 拒绝覆盖：同版本目录已存在且内容不同：{final_dir}")
+            return 1
+        stage.rename(final_dir)
+        print(f"[rebuild] 已原子发布：{final_dir}")
+        return 0
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
+
+
+def _tree_bytes(d: Path) -> dict[str, str]:
+    return {str(f.relative_to(d)): _sha256(f) for f in sorted(d.rglob("*")) if f.is_file()}
+
+
+def _build(args, final_dir: Path, *, stage: Path | None) -> int:
+    """逐 series 重建+验收；stage 非 None 时全部产物写 stage（不碰正式目录）。"""
+    import nibabel as nib
+    import numpy as np
+
+    from bodydonor.chaos_mr_geometry import (
+        PHASE_BY_SEQUENCE,
+        audit_series,
+        layer_residuals_mm,
+        load_series_from_zip,
+        plan_series,
+        reconstruct_series,
+    )
+
+    out_dir = stage if stage is not None else final_dir
     audit_dir = out_dir / "audit"
-    if not args.audit_only:
+    if stage is not None:
         audit_dir.mkdir(parents=True, exist_ok=True)
 
     report: dict[str, dict] = {}
@@ -143,11 +179,11 @@ def main() -> int:
                 failures.append(f"{cid}: 像素/GT/层序核验失败 {entry}")
             report[cid] = entry
 
-            if not args.audit_only:
+            if stage is not None:
                 img_p = out_dir / f"{cid}_image.nii.gz"
                 lab_p = out_dir / f"{cid}_label.nii.gz"
-                _save_idempotent(img, img_p)
-                _save_idempotent(lab, lab_p)
+                nib.save(img, str(img_p))
+                nib.save(lab, str(lab_p))
                 # 写盘重读残差
                 r_disk = float(layer_residuals_mm(nib.load(str(img_p)).affine, ls).max())
                 entry["residual_reread_mm"] = r_disk
@@ -157,7 +193,7 @@ def main() -> int:
                     failures.append(f"{cid}: 写盘重读残差 {r_disk:.6f} mm 超限")
 
             # A0 审计：可审计映射逐层落文件
-            if args.src_root is not None and not args.audit_only:
+            if args.src_root is not None and stage is not None:
                 d = args.src_root / f"Train_Sets/MR/{case}/{seq}/DICOM_anon"
                 series_dir = d / phase if phase else d
                 rec = audit_series(series_dir, case=case, sequence=seq, phase=phase)
@@ -165,7 +201,7 @@ def main() -> int:
                     json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8"
                 )
 
-    if args.audit_only:
+    if stage is None:
         print(
             f"[rebuild] audit-only series={len(report)} residual_max={residual_max:.3e} mm "
             f"failures={len(failures)}（未写盘）"
@@ -194,7 +230,8 @@ def main() -> int:
         "geometry_module_sha256": _sha256(PROJECT_ROOT / "src/bodydonor/chaos_mr_geometry.py"),
     }
     ver_p = out_dir / "version.json"
-    prev = json.loads(ver_p.read_text(encoding="utf-8")) if ver_p.exists() else None
+    prev_p = final_dir / "version.json"
+    prev = json.loads(prev_p.read_text(encoding="utf-8")) if prev_p.exists() else None
     identical = prev == old if prev else None
     ver_p.write_text(json.dumps(old, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -209,21 +246,6 @@ def main() -> int:
 
 def _old_nii_path(cid: str) -> Path:
     return Path.home() / f"data/BodyDonor/downloads/n1/chaos_nii/{cid}_image.nii.gz"
-
-
-def _save_idempotent(img, path: Path) -> None:
-    """内容不变则不重写（NIfTI gzip 头含时间戳以外的确定性字段，逐字节比对）。"""
-    import nibabel as nib
-
-    if path.exists():
-        tmp = path.with_suffix(".tmp.nii.gz")
-        nib.save(img, str(tmp))
-        if _sha256(tmp) == _sha256(path):
-            tmp.unlink()
-            return
-        tmp.replace(path)
-        return
-    nib.save(img, str(path))
 
 
 if __name__ == "__main__":

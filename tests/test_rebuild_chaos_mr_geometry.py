@@ -198,3 +198,74 @@ class TestRealRebuildRun:
             assert np.array_equal(
                 np.asarray(nib.load(str(new_p)).dataobj), np.asarray(nib.load(str(f)).dataobj)
             ), cid
+
+
+class TestAtomicPublish:
+    """PR15 Copilot 批次 2（C4/C18）：隔离目录验收通过才原子发布；同版本异内容拒绝覆盖。"""
+
+    def _shim_env(self, tmp_path: Path, code: str) -> dict:
+        shim = tmp_path / "shim"
+        shim.mkdir(exist_ok=True)
+        (shim / "sitecustomize.py").write_text(code)
+        return {
+            "PYTHONPATH": f"{shim}:{REPO / 'src'}",
+            "PATH": "/usr/bin:/bin",
+            "HOME": str(Path.home()),
+        }
+
+    def test_failure_publishes_nothing(self, tmp_path: Path) -> None:
+        zip_path = tmp_path / "chaos.zip"
+        _build_synthetic_zip(zip_path, tmp_path, drop_gt=2)  # T2SPIR GT 缺层 → 验收失败
+        out_root = tmp_path / "out"
+        r = _run(zip_path, out_root)
+        assert r.returncode != 0, r.stdout
+        assert not (out_root / "v2_mr_geometry").exists()
+        assert list(out_root.iterdir()) == []  # 暂存目录也已清理
+
+    def test_failure_leaves_existing_dir_untouched(self, tmp_path: Path) -> None:
+        zip_path = tmp_path / "chaos.zip"
+        _build_synthetic_zip(zip_path, tmp_path)
+        out_root = tmp_path / "out"
+        assert _run(zip_path, out_root).returncode == 0
+        vdir = out_root / "v2_mr_geometry"
+        before = {f.name: _sha(f) for f in sorted(vdir.rglob("*")) if f.is_file()}
+        # 写盘重读残差门控：阈值压到 0 → 验收失败
+        env = self._shim_env(
+            tmp_path,
+            "import bodydonor.chaos_mr_geometry as m\nm.FROZEN_RESIDUAL_THRESHOLD_MM = 0.0\n",
+        )
+        r = subprocess.run(
+            [sys.executable, str(SCRIPT), "--zip", str(zip_path), "--out-root", str(out_root)],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        assert r.returncode != 0
+        after = {f.name: _sha(f) for f in sorted(vdir.rglob("*")) if f.is_file()}
+        assert after == before
+        assert sorted(p.name for p in out_root.iterdir()) == ["v2_mr_geometry"]
+
+    def test_same_version_different_content_refused(self, tmp_path: Path) -> None:
+        zip_path = tmp_path / "chaos.zip"
+        _build_synthetic_zip(zip_path, tmp_path)
+        out_root = tmp_path / "out"
+        vdir = out_root / "v2_mr_geometry"
+        vdir.mkdir(parents=True)
+        (vdir / "chaos_7_T1DUAL_image.nii.gz").write_bytes(b"other")
+        r = _run(zip_path, out_root)
+        assert r.returncode != 0
+        assert "拒绝覆盖" in r.stdout
+        assert (vdir / "chaos_7_T1DUAL_image.nii.gz").read_bytes() == b"other"
+        assert sorted(p.name for p in vdir.iterdir()) == ["chaos_7_T1DUAL_image.nii.gz"]
+
+    def test_idempotent_rerun_no_rewrite(self, tmp_path: Path) -> None:
+        zip_path = tmp_path / "chaos.zip"
+        _build_synthetic_zip(zip_path, tmp_path)
+        out_root = tmp_path / "out"
+        assert _run(zip_path, out_root).returncode == 0
+        vdir = out_root / "v2_mr_geometry"
+        mt = {f.name: f.stat().st_mtime_ns for f in vdir.rglob("*") if f.is_file()}
+        r = _run(zip_path, out_root)
+        assert r.returncode == 0, r.stdout
+        assert "幂等" in r.stdout
+        assert {f.name: f.stat().st_mtime_ns for f in vdir.rglob("*") if f.is_file()} == mt
