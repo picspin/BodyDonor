@@ -72,15 +72,13 @@ REJECTED_SOURCES: dict[str, str] = {
         "nnInteractive 修正产物（legacy 别名，永不再写出）：权重 CC BY-NC-SA 4.0 "
         "ShareAlike 传染，不进商用蒸馏训练集（LICENSES §8.1/§2.2）"
     ),
-    "segvol": (
-        "SegVol 逃生通道产物：BAAI/SegVol 权重许可待核实，"
-        "不进训练集（LICENSES §8.1/§4.2）"
-    ),
+    "segvol": ("SegVol 逃生通道产物：BAAI/SegVol 权重许可待核实，不进训练集（LICENSES §8.1/§4.2）"),
     "experimental": (
         "experimental 标记产物：逃生通道结果隔离，不进蒸馏训练集"
         "（ontology.mask_allowed_in_distill_training 同语义）"
     ),
 }
+
 
 def check_distill_source(
     source: str,
@@ -181,6 +179,7 @@ def nnunet_label_values() -> dict[int, str]:
 # 训练池构建（hold-out 泄漏检查强制前置）
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class DistillCase:
     """一个训练 case：图像 + 教师 mask 目录 + 来源清单。"""
@@ -264,14 +263,20 @@ def provenance_status_of(doc: dict[str, Any]) -> str:
         att = doc["attestation"]
         if att not in ("asserted", "inferred"):
             raise DistillDataError(
-                f"attestation 非法（{att!r} 不在 asserted/inferred 枚举，"
-                "不猜、不静默放行）"
+                f"attestation 非法（{att!r} 不在 asserted/inferred 枚举，不猜、不静默放行）"
             )
         return str(att)
     return "inferred" if doc.get("backfill") is True else "asserted"
 
 
-def write_teacher_source_json(teacher_out: Path, case_id: str) -> None:
+def write_teacher_source_json(
+    teacher_out: Path,
+    case_id: str,
+    *,
+    task: str = "total",
+    created_by: str = "run_distill_teacher_inference.py",
+    path: Path | None = None,
+) -> None:
     """写 ts_out 目录的来源清单（source.json，位置与 read_teacher_provenance 一致）。
 
     推理脚本在 run_total 成功后调用：新跑出的 ts_out 不再靠"缺文件默认 total"，
@@ -285,16 +290,20 @@ def write_teacher_source_json(teacher_out: Path, case_id: str) -> None:
     内容与 read_teacher_provenance 的实测读回约定对齐：
     {"source": "total", "task": "total", "created_by": ..., "case_id": ...,
      "attestation": "asserted", "evidence": "run_output"}
+
+    task / created_by 按调用方实际写（缺省=蒸馏路径原值）；path 缺省为
+    teacher_out.parent/source.json（读回约定），其它布局（如 slice2 逐例
+    ts_out/<cid>/）须显式传逐例路径，避免多例覆盖同一文件。
     """
     doc = {
         "source": "total",
-        "task": "total",
-        "created_by": "run_distill_teacher_inference.py",
+        "task": task,
+        "created_by": created_by,
         "case_id": case_id,
         "attestation": "asserted",
         "evidence": "run_output",
     }
-    path = teacher_out.parent / "source.json"
+    path = path if path is not None else teacher_out.parent / "source.json"
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -376,6 +385,7 @@ def build_train_pool(
 # ---------------------------------------------------------------------------
 # 合并 + 落盘（nnU-Net 原始数据格式）
 # ---------------------------------------------------------------------------
+
 
 def merge_teacher_mask(
     teacher_out: Path,
@@ -495,7 +505,8 @@ def prepare_dataset(
         c.attestation = str(prov.get("provenance_status", ""))
         # 许可门禁逐 case 强制：来源清单实测值（非硬编码）过白名单
         ok, reason = check_distill_source(
-            str(prov.get("source", "")), teacher_task=str(prov.get("task", "")),
+            str(prov.get("source", "")),
+            teacher_task=str(prov.get("task", "")),
             experimental=bool(prov.get("experimental", False)),
         )
         if not ok:
@@ -512,7 +523,8 @@ def prepare_dataset(
         detail = "；".join(
             (
                 f"{cid} 缺蒸馏类 {cls[:5]}{'…' if len(cls) > 5 else ''}"
-                if cls else f"{cid} 无/不全量 mask"
+                if cls
+                else f"{cid} 无/不全量 mask"
             )
             for cid, cls in missing_detail[:5]
         )
@@ -606,9 +618,7 @@ def prepare_dataset(
             # M7-S2 三集分离：train 冻结名单哈希（case_ids_hash 同格式）+
             # gate 哈希（eval/holdout.txt 30 例）；两集不相交（check_leak 兜底）
             "train_case_ids_hash": case_ids_hash([c.case_id for c in pool]),
-            "gate_case_ids_hash": case_ids_hash(
-                [e.case_id for e in load_holdout(holdout_path)]
-            ),
+            "gate_case_ids_hash": case_ids_hash([e.case_id for e in load_holdout(holdout_path)]),
         },
         "gpu_lock": {
             "task": "nnunet",

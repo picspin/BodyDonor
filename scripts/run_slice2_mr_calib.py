@@ -14,6 +14,11 @@
 - 输入内容指纹（sha256）决定缓存身份：同名不同内容 → 重跑，不复用旧预测。
   分数缓存须 image 与 GT sha256 都与 jsonl 记录一致；预测目录须有
   `input_fingerprint.json`（或上次记录）证明由同一 image 产出，否则清掉重推。
+- 推理失败记录不作完成证明：只有计分成功（含 mean）且 ts_dir 与本次预测目录相同的
+  本地记录才可在无指纹文件时背书；跨目录（如 mri_gate 历史目录）只认指纹文件。
+- 计分前断言 total_mr 50 类预测文件齐全；缺文件显式报错（不按空预测计、不省略进 mean）。
+- 缓存键只含 image/GT 内容指纹：教师身份/权重/推理配置入缓存键是 Slice 3B 换教师
+  前置门（未实施；换教师前必须先补，否则旧教师预测会被当作新教师复用）。
 - 结果写 `--out-dir`（缺省 `~/data/BodyDonor/downloads/n1/slice2_eval/`），
   逐例增量落 jsonl（断线可续跑），**不覆盖**任何历史 summary。
 
@@ -108,6 +113,22 @@ def _existing_worked() -> dict[str, dict]:
     return out
 
 
+def _expected_classes() -> set[str]:
+    from bodydonor.ontology import load_total_mr_classes
+
+    return {c["totalseg_class"] for c in load_total_mr_classes()}
+
+
+def _assert_pred_complete(ts_dir: Path) -> None:
+    """预测目录须含 total_mr 全部 50 类文件；缺文件 ≠ 空预测，显式报错。"""
+    got = {f.name.removesuffix(".nii.gz") for f in ts_dir.glob("*.nii.gz")}
+    missing = sorted(_expected_classes() - got)
+    if missing:
+        raise FileNotFoundError(
+            f"预测文件缺失 {len(missing)} 类（不按空预测计分）：{missing[:5]} @ {ts_dir}"
+        )
+
+
 def _score_teacher_dir(
     ts_dir: Path,
     gt_arr,
@@ -121,6 +142,7 @@ def _score_teacher_dir(
 
     from bodydonor.nifti_geom import assert_affine_match
 
+    _assert_pred_complete(ts_dir)
     per_class: dict[str, float] = {}
     for f in sorted(ts_dir.glob("*.nii.gz")):
         cls_name = f.name.removesuffix(".nii.gz")
@@ -172,14 +194,26 @@ def _infer(image_path: Path, out_dir: Path, job_id: str) -> dict:
 FINGERPRINT_FILE = "input_fingerprint.json"
 
 
-def _pred_matches(ts_dir: Path, img_sha: str, prev: dict | None) -> bool:
-    """预测目录是否由同一 image 内容产出（指纹文件优先，缺则看上次记录）。"""
+def _pred_matches(ts_dir: Path, img_sha: str, prev: dict | None, local_dir: Path) -> bool:
+    """预测目录是否由同一 image 内容产出。
+
+    指纹文件优先。无指纹时仅当：ts_dir 是本次本地目录（local_dir）、上次记录计分成功
+    （含 mean，失败记录不背书）、记录的 ts_dir 与之相同（存量记录无 ts_dir 字段 =
+    当时写的就是本地目录）且 input_sha256 一致，才回退信任。跨目录一律不背书。
+    """
     if not any(ts_dir.glob("*.nii.gz")):
         return False
     fp = ts_dir / FINGERPRINT_FILE
     if fp.exists():
         return json.loads(fp.read_text(encoding="utf-8")).get("image_sha256") == img_sha
-    return bool(prev) and prev.get("input_sha256") == img_sha
+    return (
+        ts_dir == local_dir
+        and bool(prev)
+        and "mean" in prev
+        and "error" not in prev
+        and prev.get("ts_dir", str(local_dir)) == str(ts_dir)
+        and prev.get("input_sha256") == img_sha
+    )
 
 
 def _run_group(group: str, out_dir: Path, limit: int) -> int:
@@ -223,6 +257,8 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
     for cid in ids:
         prev = done.get(cid)
         ts_meta = None
+        sub = {"amos_calib": (), "chaos_old": ("old",), "chaos_new": ("new",)}[group]
+        local_dir = out_dir.joinpath("ts_out", *sub, cid)
         if group == "amos_calib":
             paths = _amos_paths(cid)
             if paths is None:
@@ -268,8 +304,8 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
         ):
             n_reuse += 1
             continue
-        if ts_meta is not None and not _pred_matches(ts_dir, img_sha, prev):
-            ts_dir, ts_meta = out_dir / "ts_out" / cid, None  # 历史目录无法证明同输入，不复用
+        if ts_meta is not None and not _pred_matches(ts_dir, img_sha, prev, local_dir):
+            ts_dir, ts_meta = local_dir, None  # 历史目录无指纹证明同输入，不复用
         n_slices = int(ref.shape[2])
         rec: dict = {
             "case_id": cid,
@@ -279,31 +315,40 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
             "gt": str(gt_p),
             "gt_sha256": gt_sha,
             "n_slices": n_slices,
+            "ts_dir": str(ts_dir),
         }
         try:
-            if not _pred_matches(ts_dir, img_sha, prev):
+            if not _pred_matches(ts_dir, img_sha, prev, local_dir):
                 ts_dir.mkdir(parents=True, exist_ok=True)
                 for stale in ts_dir.glob("*.nii.gz"):  # 内容变：清旧预测，强制重推
                     stale.unlink()
+                (ts_dir / FINGERPRINT_FILE).unlink(missing_ok=True)  # 旧指纹随旧 mask 作废
                 rec["inference"] = _infer(img_p, ts_dir, f"slice2-{group}-{cid}")
+                _assert_pred_complete(ts_dir)  # 部分 mask 不写指纹、不作完成证明
                 (ts_dir / FINGERPRINT_FILE).write_text(
                     json.dumps({"image_sha256": img_sha}), encoding="utf-8"
                 )
                 if group == "amos_calib":
                     from bodydonor.distill_data import write_teacher_source_json
 
-                    write_teacher_source_json(ts_dir, cid)
+                    # 逐例文件（ts_out/<cid>/source.json），不写共享的 ts_out/source.json
+                    write_teacher_source_json(
+                        ts_dir,
+                        cid,
+                        task="total_mr",
+                        created_by="scripts/run_slice2_mr_calib.py",
+                        path=ts_dir / "source.json",
+                    )
                 n_run += 1
             else:
                 rec["inference"] = {"reused": True, **(ts_meta or {})}
             if group in ("chaos_old", "chaos_new"):
                 from bodydonor.holdout import dice_per_class
 
+                _assert_pred_complete(ts_dir)  # 缺文件显式报错，不按真空预测计
                 pred = np.zeros(gt_arr.shape, dtype=np.int16)
                 for cls_name, val in {v: k for k, v in C2T.items()}.items():
                     f = ts_dir / f"{cls_name}.nii.gz"
-                    if not f.exists():
-                        continue
                     m = nib.load(str(f))
                     from bodydonor.nifti_geom import assert_affine_match
 
