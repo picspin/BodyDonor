@@ -136,13 +136,21 @@ def _score_teacher_dir(
     name_to_value: dict[str, int],
     ref_img,
 ) -> tuple[float, dict[str, float]]:
-    """教师每类 NIfTI vs GT 逐类对称 Dice（类名对齐；与 evaluate_holdout.dice_one_case 同口径）。"""
+    """教师每类 NIfTI vs GT 逐类对称 Dice（类名对齐；与 evaluate_holdout.dice_one_case 同口径）。
+
+    shape 与 affine 同级 fail-closed：预测 shape 与 GT 不一致显式报错（广播兼容
+    shape 会把交集乘出 Dice>1，如 (8,8,4)×(8,8,1) → 1.6，不写 mean、不进缓存）。
+    """
     import nibabel as nib
     import numpy as np
 
     from bodydonor.nifti_geom import assert_affine_match
 
     _assert_pred_complete(ts_dir)
+    if tuple(gt_arr.shape) != tuple(ref_img.shape):
+        raise ValueError(
+            f"GT 与参考 image shape 不一致：{gt_arr.shape} vs {ref_img.shape}（拒绝计分）"
+        )
     per_class: dict[str, float] = {}
     for f in sorted(ts_dir.glob("*.nii.gz")):
         cls_name = f.name.removesuffix(".nii.gz")
@@ -150,6 +158,11 @@ def _score_teacher_dir(
         if val is None:
             continue
         mask_img = nib.load(str(f))
+        if tuple(mask_img.shape) != tuple(ref_img.shape):
+            raise ValueError(
+                f"预测 {cls_name} shape 与 image 不一致："
+                f"{tuple(mask_img.shape)} vs {tuple(ref_img.shape)}（拒绝计分，不静默广播）"
+            )
         assert_affine_match(ref_img, mask_img, label=f"slice2-dice {cls_name}")
         t = np.asarray(mask_img.dataobj) > 0
         g = gt_arr == val
@@ -350,6 +363,11 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
                 for cls_name, val in {v: k for k, v in C2T.items()}.items():
                     f = ts_dir / f"{cls_name}.nii.gz"
                     m = nib.load(str(f))
+                    if tuple(m.shape) != tuple(gt_arr.shape):  # shape 守卫（[50]，与 affine 同级）
+                        raise ValueError(
+                            f"预测 {cls_name} shape 与 GT 不一致："
+                            f"{tuple(m.shape)} vs {tuple(gt_arr.shape)}（拒绝计分，不静默广播）"
+                        )
                     from bodydonor.nifti_geom import assert_affine_match
 
                     assert_affine_match(gt_img, m, label=f"slice2 {cid} {cls_name}")

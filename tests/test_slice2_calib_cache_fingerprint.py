@@ -254,3 +254,98 @@ def test_source_json_per_case_with_real_task(env, monkeypatch, tmp_path) -> None
         assert doc["case_id"] == cid
         assert doc["task"] == "total_mr"
         assert doc["created_by"] == "scripts/run_slice2_mr_calib.py"
+
+
+# ---------------------------------------------------------------------------
+# PR15 Copilot Fix2 批次 2（[50]）：计分 shape 守卫
+# ---------------------------------------------------------------------------
+
+
+def test_score_teacher_dir_shape_mismatch_raises(tmp_path: Path) -> None:
+    """[50] 预测 shape 与 GT 不符 → 显式报错（不静默广播出 Dice>1，不写 mean）。
+
+    广播可乘出 Dice 1.6：(8,8,4) 全真预测 × (8,8,1) 全真 GT → g.sum()=64、
+    交集 256 → 2*256/320=1.6，还被分数缓存复用。shape 守卫与 affine 同级。
+    """
+    import nibabel as nib
+    import numpy as np
+
+    mod = _load()
+    _write_all_classes(tmp_path)  # 8x8x4
+    img = nib.Nifti1Image(np.zeros((8, 8, 4), np.uint8), np.eye(4))
+    gt = np.zeros((8, 8, 1), np.uint8)  # 广播兼容的另一 shape
+    with pytest.raises(Exception, match="shape"):
+        mod._score_teacher_dir(tmp_path, gt, img, {"liver": 63}, img)
+
+
+def test_amos_shape_mismatch_recorded_as_error_no_mean(env) -> None:
+    """[50] AMOS 计分遇 shape 不符：该例 error、不写 mean、不进分数缓存。"""
+    import nibabel as nib
+    import numpy as np
+
+    mod, data, out, calls = env
+    _write(data, img_val=1.0, gt_shift=2)
+
+    def wrong_shape_infer(image_path, out_dir, job_id):
+        calls.append(job_id)
+        # 预测 shape (9,9,4) ≠ 输入 (8,8,4)
+        from bodydonor.ontology import load_total_mr_classes
+
+        for c in load_total_mr_classes():
+            m = np.zeros((9, 9, 4), np.uint8)
+            if c["totalseg_class"] == "liver":
+                m[2:6, 2:6, :] = 1
+            nib.save(nib.Nifti1Image(m, np.eye(4)), str(out_dir / f"{c['totalseg_class']}.nii.gz"))
+        return {"wall_seconds": 0.0}
+
+    mod._infer = wrong_shape_infer
+    assert mod._run_group("chaos_old", out, 0) == 1
+    rec = _result(out)
+    assert "error" in rec and "mean" not in rec
+    assert "shape" in rec["error"]
+
+
+def test_score_teacher_dir_shape_guard_enum() -> None:
+    """[50] 差分枚举：shape 一致 → 正常计分（Dice∈[0,1]）；不一致 → 必拒。
+
+    覆盖广播兼容 ((8,8,4) vs (8,8,1)/(8,1,4)/(1,8,8)) 与完全不兼容 ((9,9,4))：
+    广播兼容会乘出 Dice>1，是本守卫的目标场景。
+    """
+    import nibabel as nib
+    import numpy as np
+
+    mod = _load()
+    gt8 = np.zeros((8, 8, 4), np.uint8)
+    gt8[2:6, 2:6, :] = 63
+    gt8[0:2, 0:2, :] = 126  # kidney_right
+    img = nib.Nifti1Image(np.zeros((8, 8, 4), np.uint8), np.eye(4))
+
+    bad_shapes = [(8, 8, 1), (8, 1, 4), (1, 8, 8), (9, 9, 4)]
+    for bad in bad_shapes:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            m = np.zeros(bad, np.uint8)
+            m.flat[: min(4, m.size)] = 1
+            nib.save(nib.Nifti1Image(m, np.eye(4)), str(td / "liver.nii.gz"))
+            nib.save(nib.Nifti1Image(np.zeros(bad, np.uint8), np.eye(4)), str(td / "spleen.nii.gz"))
+            # 其余 48 类齐全且同 bad shape
+            from bodydonor.ontology import load_total_mr_classes
+
+            for c in load_total_mr_classes():
+                p = td / f"{c['totalseg_class']}.nii.gz"
+                if not p.exists():
+                    nib.save(nib.Nifti1Image(np.zeros(bad, np.uint8), np.eye(4)), str(p))
+            with pytest.raises(Exception, match="shape"):
+                mod._score_teacher_dir(td, gt8, img, {"liver": 63, "spleen": 252}, img)
+
+    # shape 一致：门控隔离，正常路径输出不变
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        _write_all_classes(td)  # 8x8x4，liver 2:6
+        mean, per_class = mod._score_teacher_dir(td, gt8, img, {"liver": 63, "spleen": 252}, img)
+        assert per_class["liver"] == pytest.approx(1.0)
+        assert 0.0 <= mean <= 1.0

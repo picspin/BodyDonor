@@ -422,3 +422,20 @@ def test_main_amos_ids_exclude_error_records(tmp_path, monkeypatch) -> None:
     )
     # 双轨 cells 只含合格例
     assert {c["case_id"] for c in dual["cells"]} == {"amos_0001", "amos_0003"}
+
+
+def test_dual_track_shape_mismatch_raises(tmp_path: Path) -> None:
+    """C9：预测 shape 与 GT 不一致（广播兼容 (4,4,1) vs (4,4,4)）→ 显式报错，不静默广播。"""
+    import nibabel as nib
+    import numpy as np
+
+    mod = _load()
+    root, ts, meta = _fake_amos(tmp_path, with_gt=("amos_0001",), pred_prostate={"amos_0001": 8})
+    # GT 是 (4,4,4)；把预测 prostate 改成 (4,4,1)
+    (ts / "amos_0001" / "prostate.nii.gz").unlink()
+    nib.save(
+        nib.Nifti1Image(np.ones((4, 4, 1), np.uint8), np.eye(4)),
+        str(ts / "amos_0001" / "prostate.nii.gz"),
+    )
+    with pytest.raises(ValueError, match="shape"):
+        mod.amos_dual_track(["amos_0001"], amos_root=root, ts_root=ts, meta_csv=meta)

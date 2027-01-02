@@ -282,6 +282,7 @@ def amos_dual_track(
     import nibabel as nib
     import numpy as np
 
+    from bodydonor.nifti_geom import assert_affine_match
     from bodydonor.ontology import load_total_mr_classes
 
     teacher_classes = {c["totalseg_class"] for c in load_total_mr_classes()}
@@ -301,7 +302,17 @@ def amos_dual_track(
         for lm in PELVIS_LANDMARKS:
             f = ts_dir / f"{lm}.nii.gz"
             if f.exists():
-                pelvis_cover += int((np.asarray(nib.load(str(f)).dataobj) > 0).sum())
+                lm_img = nib.load(str(f))
+                # C9：读体素前核 shape/affine（与 GT 一致），不符显式报错不静默广播
+                if tuple(lm_img.shape) != tuple(gt_img.shape):
+                    raise ValueError(
+                        f"{cid} 教师 {lm} shape 与 GT 不一致："
+                        f"{tuple(lm_img.shape)} vs {tuple(gt_img.shape)}（拒绝广播）"
+                    )
+                from bodydonor.nifti_geom import assert_affine_match
+
+                assert_affine_match(gt_img, lm_img, label=f"pr15-supplement {cid} {lm}")
+                pelvis_cover += int((np.asarray(lm_img.dataobj) > 0).sum())
         covered = pelvis_cover >= PELVIS_COVERAGE_MIN_VOX
         for val, cls in AMOS_MAP.items():
             gt_present = bool((gt == val).any())
@@ -309,6 +320,18 @@ def amos_dual_track(
             # 通道存在与否看教师类表；文件缺失是 pred_missing（不是"无通道"，也不是空预测）
             has_channel = cls in teacher_classes
             pred_missing = has_channel and not pred_path.exists()
+            if has_channel and not pred_missing:
+                pred_img = nib.load(str(pred_path))
+                # C9：Dice/体积读预测体素前核 shape/affine，不符显式报错
+                if tuple(pred_img.shape) != tuple(gt_img.shape):
+                    raise ValueError(
+                        f"{cid} 预测 {cls} shape 与 GT 不一致："
+                        f"{tuple(pred_img.shape)} vs {tuple(gt_img.shape)}（拒绝广播）"
+                    )
+                assert_affine_match(gt_img, pred_img, label=f"pr15-supplement {cid} {cls}")
+                pmask = np.asarray(pred_img.dataobj) > 0
+            else:
+                pmask = None
             # label 15 语义按性别：M→prostate，F→uterus；女性 case 的 label 15
             # 不是前列腺（prostate 对该病例标注语义不适用）
             cls_for_state = cls
@@ -326,9 +349,7 @@ def amos_dual_track(
                     has_teacher_channel=has_channel if cls_for_state == cls else False,
                 )
             pred_vox = (
-                int((np.asarray(nib.load(str(pred_path)).dataobj) > 0).sum())
-                if has_channel and not pred_missing
-                else None
+                int(pmask.sum()) if (has_channel and not pred_missing) else None
             )
             dice = None
             if (
@@ -338,7 +359,6 @@ def amos_dual_track(
                 and cls_for_state == cls
             ):
                 gmask = gt == val
-                pmask = np.asarray(nib.load(str(pred_path)).dataobj) > 0
                 denom = float(pmask.sum()) + float(gmask.sum())
                 dice = 2.0 * float((pmask & gmask).sum()) / denom if denom > 0 else 0.0
             cells.append(
