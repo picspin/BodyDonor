@@ -62,9 +62,15 @@ def verify_case(cid: str, v2_dir: Path, ts_dir: Path) -> dict:
     gt_classes = sorted(c for v, c in C2T.items() if (gt == v).any())
     present = {f.name.removesuffix(".nii.gz") for f in masks}
     missing_classes = sorted(set(C2T.values()) - present)
+    nonfinite: list[str] = []
+    if not np.isfinite(ref.affine).all():  # N7：NaN/Inf 会被 max(0.0, NaN) 吞掉
+        nonfinite.append("ref image")
     for f in masks:
         m = nib.load(str(f))
         aff = m.affine
+        if not np.isfinite(aff).all():
+            nonfinite.append(f.name)
+            continue
         cols = aff[:3, :3] / np.linalg.norm(aff[:3, :3], axis=0)
         sp = np.linalg.norm(aff[:3, :3], axis=0)
         worst["affine_max_abs_diff"] = max(
@@ -93,6 +99,8 @@ def verify_case(cid: str, v2_dir: Path, ts_dir: Path) -> dict:
                 if not native > flipped:  # 相等也不放行（层序不可判定）
                     order_ok = False
     errors = []
+    if nonfinite:
+        errors.append(f"affine 含非有限值（NaN/Inf）：{nonfinite[:5]}")
     if len(masks) != EXPECTED_MASKS:
         errors.append(f"mask 数 {len(masks)} != {EXPECTED_MASKS}")
     if missing_classes:

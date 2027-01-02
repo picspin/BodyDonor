@@ -151,6 +151,7 @@ def _score_teacher_dir(
         raise ValueError(
             f"GT 与参考 image shape 不一致：{gt_arr.shape} vs {ref_img.shape}（拒绝计分）"
         )
+    assert_affine_match(ref_img, gt_img, label="slice2-dice GT vs image")  # N6：GT 须在原图网格
     per_class: dict[str, float] = {}
     for f in sorted(ts_dir.glob("*.nii.gz")):
         cls_name = f.name.removesuffix(".nii.gz")
@@ -409,7 +410,7 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
                 mean, per_class, _ = dice_per_class(pred, gt_arr, class_labels=C2T)
                 rec.update({"mean": mean, "per_class": per_class})
             else:
-                mean, per_class = _score_teacher_dir(ts_dir, gt_arr, gt_img, name_to_value, gt_img)
+                mean, per_class = _score_teacher_dir(ts_dir, gt_arr, gt_img, name_to_value, ref)
                 rec.update({"mean": mean, "per_class": per_class})
         except Exception as exc:  # noqa: BLE001 — 逐例隔离，如实记录
             rec["error"] = f"{type(exc).__name__}: {str(exc)[:800]}"

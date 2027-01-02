@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -132,6 +133,19 @@ def main() -> int:
             return "mismatch", "结果 gt_sha256 与 convert_report label_sha256 不一致"
         return "matched", None
 
+    def slices_mismatch(cid: str, n: int) -> str | None:
+        """N1：CHAOS 记录层数须与 convert_report 已验收 n_slices 一致（AMOS not_applicable）。"""
+        if not cid.startswith("chaos_"):
+            return None
+        conv_n = (geo.get(cid.removeprefix("chaos_")) or {}).get("n_slices")
+        if conv_n != n:
+            return f"记录层数 {n} 与 convert_report 已验收层数 {conv_n} 不一致（不可核验，排除）"
+        return None
+
+    def has_score(rec: dict) -> bool:
+        m = rec.get("mean")
+        return isinstance(m, (int, float)) and math.isfinite(m)
+
     per_case: dict[str, dict] = {}
     for cid, src in _calib_ids():
         g_status, g_reason, g_res = geometry_status(cid)
@@ -152,6 +166,8 @@ def main() -> int:
             s_status, s_reason = "not_eligible", "推理未完成"
         elif n_slices is None:
             s_status, s_reason = "excluded", "层数不可核验（记录无 n_slices）"
+        elif slices_mismatch(cid, n_slices):
+            s_status, s_reason = "excluded", slices_mismatch(cid, n_slices)
         elif n_slices < MIN_SLICES:
             s_status, s_reason = (
                 "excluded",
@@ -161,8 +177,8 @@ def main() -> int:
             s_status, s_reason = "excluded", f"几何未通过（{g_status}）"
         elif f_status == "mismatch":
             s_status, s_reason = "excluded", f"输入指纹不一致：{f_reason}"
-        elif not rec.get("mean") and rec.get("mean") != 0:
-            s_status, s_reason = "excluded", "有效分数缺失（记录无 mean）"
+        elif not has_score(rec):
+            s_status, s_reason = "excluded", "有效分数缺失（记录无 mean 或非有限值）"
         else:
             s_status, s_reason = "scored", None
         per_case[cid] = {
@@ -202,6 +218,22 @@ def main() -> int:
                 "reason": "层数不可核验（记录无 n_slices）",
                 "mean_dice": None,
                 "n_slices": None,
+                "geometry": g_status,
+            }
+        elif slices_mismatch(cid, n):
+            observation[cid] = {
+                "status": "excluded",
+                "reason": slices_mismatch(cid, n),
+                "mean_dice": None,
+                "n_slices": n,
+                "geometry": g_status,
+            }
+        elif not has_score(rec):
+            observation[cid] = {
+                "status": "excluded",
+                "reason": "有效分数非有限值",
+                "mean_dice": None,
+                "n_slices": n,
                 "geometry": g_status,
             }
         elif n < MIN_SLICES:

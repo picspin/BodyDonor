@@ -116,7 +116,7 @@ def pair_cases(chaos_new: dict, geo: dict) -> tuple[list[dict], list[dict]]:
         status, why = chaos_record_eligibility(cid, rec, geo)
         if status != "eligible":
             _, case, seq = cid.split("_", 2)
-            if case not in ok.get(case, {}) or seq == "T1DUAL":
+            if case not in excluded or seq == "T1DUAL":  # 两序列都不合格时原因优先 T1DUAL
                 excluded[case] = f"{cid}：{why}"
             continue
         _, case, seq = cid.split("_", 2)
@@ -148,6 +148,10 @@ def eligible_amos_ids(amos_res: dict) -> tuple[list[str], list[dict]]:
             continue
         if rec and "error" in rec:
             excluded.append({"case_id": cid, "reason": f"推理 error：{str(rec['error'])[:200]}"})
+            continue
+        m = (rec or {}).get("mean")
+        if not isinstance(m, (int, float)) or not math.isfinite(m):  # 空记录/NaN 不放行
+            excluded.append({"case_id": cid, "reason": "结果记录无有限 mean"})
             continue
         eligible.append(cid)
     return eligible, excluded

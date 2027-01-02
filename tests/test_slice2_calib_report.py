@@ -23,11 +23,13 @@ def _write(p: Path, obj) -> None:
     p.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
 
 
-def _entry(r: float, img: str) -> dict:
-    """完整验收通过的 convert_report 条目（image 指纹 = 结果 input_sha256）。"""
+def _entry(r: float, img: str, n: int = 34) -> dict:
+    """完整验收通过的 convert_report 条目（image 指纹 = 结果 input_sha256）。
+
+    n 须与结果记录 n_slices 一致（Fix3 N1：记录层数与 convert_report 核对）。"""
     return {
-        "n_slices": 34,
-        "n_slices_with_gt": 34,
+        "n_slices": n,
+        "n_slices_with_gt": n,
         "pixel_layer_check": True,
         "gt_layer_check": True,
         "gt_covers_all_layers": True,
@@ -99,8 +101,8 @@ def _fixture(tmp_path: Path, *, include_all: bool = True) -> tuple[Path, Path]:
         },
     )
     conv = {
-        "21": {"T1DUAL": _entry(1e-5, "a"), "T2SPIR": _entry(2e-5, "c")},
-        "2": {"T1DUAL": _entry(3e-5, "b")},
+        "21": {"T1DUAL": _entry(1e-5, "a"), "T2SPIR": _entry(2e-5, "c", 31)},
+        "2": {"T1DUAL": _entry(3e-5, "b", 26)},
     }
     _write(v2 / "convert_report.json", conv)
     _write(
