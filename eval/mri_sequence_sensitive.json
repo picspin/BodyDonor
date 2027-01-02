@@ -178,5 +178,27 @@
    }
   ],
   "insufficient_support": []
- }
+ },
+ "sequence_sensitive_candidates": [
+  {
+   "class": "kidney_left",
+   "evidence": {
+    "dataset": "CHAOS",
+    "comparison": "T1DUAL_InPhase_vs_T2SPIR",
+    "paired_patients": 14,
+    "status": "candidate"
+   },
+   "note": "切片 2 PR15：同患者 14 对 T2SPIR−T1DUAL 配对均值 +0.1021（配对 t 95% CI 0.0765–0.1278，符号检验 14/14 p=0.00012），配对样本同一患者、仅描述性观察，未升级为正式 sequence_sensitive_classes。"
+  },
+  {
+   "class": "kidney_right",
+   "evidence": {
+    "dataset": "CHAOS",
+    "comparison": "T1DUAL_InPhase_vs_T2SPIR",
+    "paired_patients": 14,
+    "status": "candidate"
+   },
+   "note": "切片 2 PR15：同患者 14 对 T2SPIR−T1DUAL 配对均值 +0.1054（配对 t 95% CI 0.0815–0.1293，符号检验 14/14 p=0.00012），配对样本同一患者、仅描述性观察，未升级为正式 sequence_sensitive_classes。"
+  }
+ ]
 }

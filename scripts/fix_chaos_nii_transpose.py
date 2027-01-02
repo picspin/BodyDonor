@@ -16,8 +16,11 @@ affine 为 RAS（axcodes LPS 对应的手性已修正）。
    affine 未编码小幅 IOP 倾斜（残留 2–26 mm，F1 审计 §3.3），严格断言会失败，
    故跳过严格断言并打印残留（完整修复 = 按标头重算 affine，由用户定）。
 
+legacy 守卫（PR15 M2）：chaos_nii/ 已是只读归档，`fix` 会原地改写，须显式
+CHAOS_ALLOW_LEGACY=1 才放行（与 rerun_chaos_gate_f2.py 同口径）；`verify` 只读不设防。
+
 用法（.venv）：
-  python scripts/fix_chaos_nii_transpose.py fix
+  CHAOS_ALLOW_LEGACY=1 python scripts/fix_chaos_nii_transpose.py fix
   python scripts/fix_chaos_nii_transpose.py verify
 """
 
@@ -33,10 +36,21 @@ CHAOS_ZIP = Path.home() / "data/BodyDonor/downloads/n1/chaos/CHAOS_Train_Sets.zi
 SAMPLE_CASES = ("13", "10")  # 像素级抽检病例（任抽口径，F1/F2 验证同源）
 
 
+def _require_legacy_opt_in() -> None:
+    import os
+
+    if os.environ.get("CHAOS_ALLOW_LEGACY") != "1":
+        raise SystemExit(
+            f"fix 会原地改写 legacy 只读归档（{CHAOS_NII}）；历史复现请设 "
+            "CHAOS_ALLOW_LEGACY=1，新研究默认用 chaos_nii_v2/v2_mr_geometry/"
+        )
+
+
 def fix() -> None:
     import nibabel as nib
     import numpy as np
 
+    _require_legacy_opt_in()
     if not CHAOS_NII.exists():
         sys.exit(f"chaos_nii 目录不存在：{CHAOS_NII}")
     # IOP=[1,0,0,0,1,0] 的 LPS IPP0 -> RAS affine 的 x/y 列为负；存储 affine 是

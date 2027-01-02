@@ -36,3 +36,7 @@ COMMERCIAL-CHECK-internal.md
 
 # 测试产物（JUnit 等，证据副本放 ~/work/bodydonor-plans，不入仓）
 *junit*.xml
+
+# 切片 2 本地运行日志与派工 prompt（不入仓）
+slice2-*-claude.log
+SLICE2-PROMPT-*.md

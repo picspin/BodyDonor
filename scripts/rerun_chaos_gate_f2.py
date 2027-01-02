@@ -1,5 +1,9 @@
 """N1-F2：CHAOS 泛化层全部 20 例重跑（T1DUAL + T2SPIR）。
 
+称呼订正（切片 2 / A5）：「CHAOS gate」不是门禁——CHAOS T1DUAL 属 calib，
+正式 MR gate 是 AMOS 30 例（eval/mri_gate.txt）。本脚本的输出仅是泛化观察，
+不参与任何阈值/准入判定。
+
 与 B1 同口径：run_total 直调（JSON runner，GPU），DB trial counter bypassed
 （N1-5 实录：chaos.db 试用月度上限 20 已满，run_gate_rest.sh 先例同路径）。
 门禁口径：scan+commit 正常走（selected 为空 = 层数 <30 排除，记 exclusion 不算 0）。
@@ -27,12 +31,76 @@ from bodydonor.nifti_geom import assert_affine_match  # noqa: E402
 from bodydonor.segmentation import run_total  # noqa: E402
 
 CHAOS_DIR = Path("/home/gogvf/data/BodyDonor/downloads/n1/chaos_nii")
-DATA = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/run_data")
-TS_OUT_ROOT = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/ts_out_f2")
-OUT_RESULTS = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/chaos_results.json")
-OUT_SUMMARY = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/chaos_summary.json")
-# 逐例增量落盘：SSH 断线重跑时跳过已完成例（不丢已跑出的结果）
-CASES_JSONL = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate/chaos_rerun_f2_cases.jsonl")
+
+
+def _require_legacy_opt_in(cond: str, dest: str) -> None:
+    """历史复现入口只读 legacy chaos_nii/：须显式 CHAOS_ALLOW_LEGACY=1 才放行，
+    新研究默认走 bodydonor.chaos_mr_geometry.resolve_chaos_nifti_dir()（v2）。"""
+    import os
+
+    if os.environ.get("CHAOS_ALLOW_LEGACY") != "1":
+        raise SystemExit(
+            f"{cond} 是 legacy 只读归档（{dest}）；历史复现请设 CHAOS_ALLOW_LEGACY=1，"
+            "新研究默认用 chaos_nii_v2/v2_mr_geometry/"
+        )
+
+
+N1_DATA = Path("/home/gogvf/data/BodyDonor/downloads/n1")
+
+
+def _frozen_paths():
+    """共享冻结名单/判定（src/bodydonor/frozen_paths.py）：按文件加载——本脚本 sys.path
+    指向 total-mr worktree，其 bodydonor 包不含该模块。"""
+    import importlib.util
+
+    f = Path(__file__).resolve().parents[1] / "src/bodydonor/frozen_paths.py"
+    spec = importlib.util.spec_from_file_location("_bd_frozen_paths", f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _guard_roots() -> list[Path]:
+    """共享名单（含 v2_mr_geometry，N3）+ 本脚本的归档/legacy 常量。"""
+    return [*_frozen_paths().frozen_roots(N1_DATA), MRI_GATE_ARCHIVE, CHAOS_DIR]
+
+
+def _check_target(path: Path, what: str) -> None:
+    fp = _frozen_paths()
+    g = fp.frozen_hit(path, _guard_roots())
+    if g is not None:
+        raise SystemExit(f"{what}={Path(path).resolve()} 在冻结输入/只读归档 {g} 内，拒绝")
+
+
+# mri_gate/ 是历史归档（results/summary/jsonl/DB/storage/ts_out_f2）：只读，本脚本绝不写入
+MRI_GATE_ARCHIVE = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate")
+
+
+def _legacy_out_paths() -> dict[str, Path]:
+    """opt-in 后的输出全部落 CHAOS_LEGACY_OUT（独立新目录，不得在归档树或 legacy 输入树内）。"""
+    import os
+
+    raw = os.environ.get("CHAOS_LEGACY_OUT")
+    if not raw:
+        raise SystemExit(
+            "历史复现须设 CHAOS_LEGACY_OUT=<独立新目录>；mri_gate/ 归档只作输入、不写回"
+        )
+    out = Path(raw).expanduser().resolve()
+    _check_target(out, "CHAOS_LEGACY_OUT")
+    paths = {
+        "root": out,
+        "data": out / "run_data",
+        "ts_out": out / "ts_out_f2",
+        "results": out / "chaos_results.json",
+        "summary": out / "chaos_summary.json",
+        # 逐例增量落盘：断线重跑时跳过已完成例（只读本目录，不读归档 jsonl）
+        "cases_jsonl": out / "chaos_rerun_f2_cases.jsonl",
+    }
+    for k, p in paths.items():  # N4：具体写入目标（含预置符号链接）先于一切写盘核验
+        _check_target(p, f"CHAOS_LEGACY_OUT/{k}")
+    return paths
+
+
 # 共享 GPU 锁（与 segment_series 的 run_data 锁不同；批量推理互斥须用同一把）
 SHARED_GPU_LOCK = Path("/home/gogvf/data/BodyDonor/.gpu.lock")
 
@@ -42,12 +110,18 @@ T2C = {v: k for k, v in C2T.items()}
 
 
 def main() -> None:
-    settings = Settings(data_dir=DATA, database=DatabaseConfig(url=f"sqlite:///{DATA}/chaos.db"))
+    _require_legacy_opt_in("CHAOS 泛化观察跑分", str(CHAOS_DIR))
+    paths = _legacy_out_paths()
+    data_dir, ts_out_root, cases_jsonl = paths["data"], paths["ts_out"], paths["cases_jsonl"]
+    data_dir.mkdir(parents=True, exist_ok=True)
+    settings = Settings(
+        data_dir=data_dir, database=DatabaseConfig(url=f"sqlite:///{data_dir}/chaos.db")
+    )
     results = {}
     n_run = n_skip = n_err = 0
     done = {}
-    if CASES_JSONL.exists():
-        for line in CASES_JSONL.read_text().splitlines():
+    if cases_jsonl.exists():
+        for line in cases_jsonl.read_text().splitlines():
             rec = json.loads(line)
             done[rec["cid"]] = rec["result"]
         print(f"resume: {len(done)} cases already recorded", flush=True)
@@ -72,7 +146,8 @@ def main() -> None:
                 print(f"{cid} EXCLUDED slices={n_slices}", flush=True)
                 continue
             try:
-                out_dir = TS_OUT_ROOT / cid
+                out_dir = ts_out_root / cid
+                _check_target(out_dir, "ts_out_f2/<cid>")  # N4
                 out_dir.mkdir(parents=True, exist_ok=True)
                 job_id = f"f2-{cid}"
                 lock = acquire(
@@ -116,11 +191,11 @@ def main() -> None:
                 results[cid] = {"error": f"{type(e).__name__}: {e}", "sequence": seq}
                 n_err += 1
                 print(f"{cid} ERROR {e}", flush=True)
-            with CASES_JSONL.open("a") as fh:  # 逐例增量落盘（断线可续跑）
+            with cases_jsonl.open("a") as fh:  # 逐例增量落盘（断线可续跑）
                 fh.write(json.dumps({"cid": cid, "result": results[cid]}) + "\n")
 
     # 逐序列统计（仅计入跑分例，excluded 不进 mean/min/max）
-    summary = {"sequences": {}, "gate_notes": []}
+    summary = {"sequences": {}, "notes": []}
     for seq in ("T1DUAL", "T2SPIR"):
         rs = {k: v for k, v in results.items() if v.get("sequence") == seq and "mean" in v}
         ex = {k: v for k, v in results.items() if v.get("sequence") == seq and v.get("excluded")}
@@ -156,15 +231,15 @@ def main() -> None:
                 "max": None,
                 "per_class": {},
             }
-    summary["gate_notes"] = [
+    summary["notes"] = [
         "N1 裁决轮重跑（2026-12-04）：A-prime 数据修复（NIfTI 体数据 .T，affine 手性修正）"
         "+ F1/F2 裁决后的评分口径（GT 最近邻重采样到 pred 网格 + affine 守卫），"
         "入口 scripts/run_chaos_gate.sh → rerun_chaos_gate_f2.py。旧 2026-11-27 的 "
         "mean~0.002 结论作废（几何 bug 非模型失效）。excluded 例（层数 <30 被门禁排除）"
         "不计入 mean/min/max。",
     ]
-    OUT_RESULTS.write_text(json.dumps(results, indent=1))
-    OUT_SUMMARY.write_text(json.dumps(summary, indent=1, ensure_ascii=False))
+    paths["results"].write_text(json.dumps(results, indent=1))
+    paths["summary"].write_text(json.dumps(summary, indent=1, ensure_ascii=False))
     print(f"F2DONE run={n_run} skipped={n_skip} err={n_err}")
 
 

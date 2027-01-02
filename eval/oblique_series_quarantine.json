@@ -1,7 +1,7 @@
 {
  "record": "M7 §4#1 / D10 倾斜 series 隔离记录（12 个 CHAOS MRI series）",
  "modality": "MR",
- "status": "quarantined_recorded",
+ "status": "repaired_v2_mr_geometry",
  "reason": "NIfTI affine 与 DICOM IOP/IPP 独立重算 affine 的角点残差 > 0.01° 轴倾差阈值（2.249–25.579 mm）：转换保留原始像素、未按 DICOM 标头重算斜扫 affine。本轮（e1c CT 训练/校准/门禁）不消费这些 series；完整修复切片见 docs/M7-OBLIQUE-SERIES-SLICE-PLAN.md（未实施，接受/修复待用户定）。",
  "generated_from": {
   "dicom_geometry": "~/data/BodyDonor/downloads/n1/chaos_dicom_geometry.json（DICOM IOP/IPP 快照，40 series）",
@@ -40,7 +40,18 @@
    "n_slices": 34,
    "in_mr_calib": true,
    "chaos_gate_status": "scored",
-   "chaos_gate_mean_dice": 0.8484
+   "chaos_gate_mean_dice": 0.8484,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 2.144919475976917e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "e75ccb47ff089d65e77188fd13ba9cbd8d8f452b67ff04dd025d77584510b6ca",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": true,
+   "score_exclusion_reason": null
   },
   {
    "case_id": "chaos_21_T2SPIR",
@@ -51,7 +62,18 @@
    "n_slices": 31,
    "in_mr_calib": false,
    "chaos_gate_status": "scored",
-   "chaos_gate_mean_dice": 0.8985
+   "chaos_gate_mean_dice": 0.8985,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 2.642600126636096e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "b3223ff182af7a15ba0fdb12b700e7bafd6460ee0a36f305a3c1bb525307cd2b",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": true,
+   "score_exclusion_reason": null
   },
   {
    "case_id": "chaos_22_T1DUAL",
@@ -62,7 +84,18 @@
    "n_slices": 35,
    "in_mr_calib": true,
    "chaos_gate_status": "scored",
-   "chaos_gate_mean_dice": 0.8369
+   "chaos_gate_mean_dice": 0.8369,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 4.454523510298702e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "58fd90dd34a536ad873d3d25624f010602bdc33584262f0826d8596533afeaef",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": true,
+   "score_exclusion_reason": null
   },
   {
    "case_id": "chaos_22_T2SPIR",
@@ -73,7 +106,18 @@
    "n_slices": 33,
    "in_mr_calib": false,
    "chaos_gate_status": "scored",
-   "chaos_gate_mean_dice": 0.8907
+   "chaos_gate_mean_dice": 0.8907,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 4.576540087742698e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "28753a441dfe53a322d598b3387cc4f5363614d6fad8d0defe218b0e288c3a83",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": true,
+   "score_exclusion_reason": null
   },
   {
    "case_id": "chaos_2_T1DUAL",
@@ -84,7 +128,18 @@
    "n_slices": 26,
    "in_mr_calib": true,
    "chaos_gate_status": "excluded",
-   "chaos_gate_mean_dice": null
+   "chaos_gate_mean_dice": null,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 1.9865036925206555e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "7afe4907fe80c0327e523b73373972c6a6bb9b2a137fb92e7be4dfe4e588cc3d",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": false,
+   "score_exclusion_reason": "insufficient_slices"
   },
   {
    "case_id": "chaos_2_T2SPIR",
@@ -95,7 +150,18 @@
    "n_slices": 26,
    "in_mr_calib": false,
    "chaos_gate_status": "excluded",
-   "chaos_gate_mean_dice": null
+   "chaos_gate_mean_dice": null,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 1.720984374214433e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "a969a1df3ba40310b11b9865b57005e91d5714087f7ab64146f3393535fc4ab6",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": false,
+   "score_exclusion_reason": "insufficient_slices"
   },
   {
    "case_id": "chaos_31_T1DUAL",
@@ -106,7 +172,18 @@
    "n_slices": 30,
    "in_mr_calib": true,
    "chaos_gate_status": "scored",
-   "chaos_gate_mean_dice": 0.844
+   "chaos_gate_mean_dice": 0.844,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 0.00018161044389978858,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "4e94abe2cd61210ab7af9f6e1dd34af137d29d2ea5237c3096e2c58dafef1357",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": true,
+   "score_exclusion_reason": null
   },
   {
    "case_id": "chaos_31_T2SPIR",
@@ -117,7 +194,18 @@
    "n_slices": 29,
    "in_mr_calib": false,
    "chaos_gate_status": "excluded",
-   "chaos_gate_mean_dice": null
+   "chaos_gate_mean_dice": null,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 0.00018585835226711772,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "6b399f8fbde4479fbe74836fd45075164c24cb89e2b67bec9bec39ac471de40c",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": false,
+   "score_exclusion_reason": "insufficient_slices"
   },
   {
    "case_id": "chaos_33_T1DUAL",
@@ -128,7 +216,18 @@
    "n_slices": 33,
    "in_mr_calib": true,
    "chaos_gate_status": "scored",
-   "chaos_gate_mean_dice": 0.77
+   "chaos_gate_mean_dice": 0.77,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 1.7484172377332972e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "1523020c4b6bf19b5b46e4149af05e82833e83f692c77856117655ad565fc8e8",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": true,
+   "score_exclusion_reason": null
   },
   {
    "case_id": "chaos_33_T2SPIR",
@@ -139,7 +238,18 @@
    "n_slices": 29,
    "in_mr_calib": false,
    "chaos_gate_status": "excluded",
-   "chaos_gate_mean_dice": null
+   "chaos_gate_mean_dice": null,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 1.0922162731500075e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "81b41dcd4e11040780653e345b603eb11bbe87e138bd07c4e2c6a4cbbc30dfe9",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": false,
+   "score_exclusion_reason": "insufficient_slices"
   },
   {
    "case_id": "chaos_39_T1DUAL",
@@ -150,7 +260,18 @@
    "n_slices": 26,
    "in_mr_calib": true,
    "chaos_gate_status": "excluded",
-   "chaos_gate_mean_dice": null
+   "chaos_gate_mean_dice": null,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 2.2059925601537805e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "b4ac60d06c0f35d73fc8c0e3651b5188978c8b7e68fddd1b6e29deda66ae8589",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": false,
+   "score_exclusion_reason": "insufficient_slices"
   },
   {
    "case_id": "chaos_39_T2SPIR",
@@ -161,7 +282,37 @@
    "n_slices": 26,
    "in_mr_calib": false,
    "chaos_gate_status": "excluded",
-   "chaos_gate_mean_dice": null
+   "chaos_gate_mean_dice": null,
+   "geometry_status_after_rebuild": "passed",
+   "residual_after_mm": 2.831288617327088e-05,
+   "rebuilt_conversion_version": "v2_mr_geometry",
+   "rebuilt_input_sha256": "418b9f28b3f482797fe100b1af9c096d6137bdcf3b6e31c7cde34ef7e91bd661",
+   "legacy_geometry_status": "quarantined",
+   "current_geometry_status": "repaired",
+   "conversion_version": "v2_mr_geometry",
+   "geometry_passed": true,
+   "inference_eligible": true,
+   "score_eligible": false,
+   "score_exclusion_reason": "insufficient_slices"
   }
- ]
+ ],
+ "chaos_gate_note_correction": "称呼订正（切片 2 / A5）：本文中的「CHAOS gate」/chaos_gate 是历史字段名与历史称呼，指 CHAOS 泛化层观察跑分，不是门禁；正式 MR gate 是 AMOS 30 例（eval/mri_gate.txt）。历史数值与字段名保留原样（不改旧哈希），只在当前生效文档/代码中订正称呼。",
+ "status_note": "2026-12-31 切片 2：12 个倾斜 series 已按源 DICOM IOP/IPP 重建几何（独立版本目录 v2_mr_geometry），历史残差（max_residual_mm）原样保留；有效校准资格另见 ~/data/BodyDonor/downloads/n1/slice2_eval/valid_calib.json。",
+ "legacy_archive": {
+  "status": "readonly_legacy",
+  "purpose": "只读归档：历史复现用途（A-prime 转换产物与历史 summary），新研究默认 v2_mr_geometry；不删不改文件内容。数据目录各有 LEGACY_README.md 标注。",
+  "legacy_dir": "~/data/BodyDonor/downloads/n1/chaos_nii/",
+  "legacy_convert_report_sha256": "3ae11827fb66667834c14659c607babe50fdd0f2fc5b4f61097f0581f427a8a3",
+  "current_version_json_sha256": "93fe745c522e32c7e72d08426938e540654a3d8fc21a7ae52e3ddbbf73069058",
+  "current_convert_report_sha256": "ad627be509efb369bddc63e9c31c27859e2aa2912965110853b153b87e6186d2",
+  "historical_chaos_summary_sha256": "f2cd22bc44504eace0590b96103841f7e0075ebaaa4308c53af370d9e98c4cc2",
+  "historical_chaos_results_sha256": "3aad37209dea2f7c4ac58790f8d8abff9111081bdf4a7dab3d7e28e6ea9af426",
+  "historical_gate_summary_sha256": "c9cb1a2bea7d1b37f5ad33ec81abeff090b2eee8c25e5d224f8db3dc8618f78f",
+  "input_content_comparison": {
+   "n_compared": 40,
+   "n_image_sha256_different": 40,
+   "n_label_sha256_different": 40,
+   "note": "缓存身份按输入内容指纹：新旧转换 40/40 image 与 label sha256 不同，不能按名单哈希复用旧预测。"
+  }
+ }
 }

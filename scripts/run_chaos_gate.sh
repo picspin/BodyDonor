@@ -1,6 +1,25 @@
 #!/bin/bash
 # Waits for AMOS batch (pid $1) then runs CHAOS generalization inference
 # 无 pid 参数或 pid 已不存在时直接跑，不挂死等待（重跑入口）
+# 历史复现入口：读 legacy chaos_nii/（只读归档），须显式 CHAOS_ALLOW_LEGACY=1；
+# 新研究默认用 chaos_nii_v2/v2_mr_geometry/。
+if [ "${CHAOS_ALLOW_LEGACY:-}" != "1" ]; then
+  echo "run_chaos_gate.sh 是 legacy chaos_nii/ 历史复现入口；设 CHAOS_ALLOW_LEGACY=1 才放行（新研究用 v2_mr_geometry）" >&2
+  exit 2
+fi
+# mri_gate/ 归档（results/summary/DB/storage）只读：输出须落 CHAOS_LEGACY_OUT 独立新目录
+if [ -z "${CHAOS_LEGACY_OUT:-}" ]; then
+  echo "须设 CHAOS_LEGACY_OUT=<独立新目录>；mri_gate/ 归档只作输入、不写回" >&2
+  exit 2
+fi
+OUT_ABS=$(realpath -m "$CHAOS_LEGACY_OUT")
+# N3/N4：冻结/归档名单与判定单一来源 src/bodydonor/frozen_paths.py（仅标准库，直接按文件调用）；
+# 输出根 + 下方 heredoc 的全部写入目标（解析跟随预置符号链接）先于一切写盘核验
+REPO_DIR=$(cd "$(dirname "$0")/.." && pwd)
+python3 "$REPO_DIR/src/bodydonor/frozen_paths.py" --n1 "$HOME/data/BodyDonor/downloads/n1" \
+  "$OUT_ABS" "$OUT_ABS/run_data" "$OUT_ABS/run_data/chaos.db" "$OUT_ABS/run_data/storage" \
+  "$OUT_ABS/chaos_gate_results.json" || exit 2
+export CHAOS_LEGACY_OUT="$OUT_ABS"
 if [ -n "$1" ]; then while kill -0 "$1" 2>/dev/null; do sleep 10; done; fi
 exec ~/work/BodyDonor/.venv/bin/python - <<'EOF'
 import json, os, sys, traceback
@@ -20,7 +39,8 @@ from bodydonor.nifti_geom import assert_affine_match
 from nibabel.processing import resample_from_to
 
 chaos_dir = Path.home()/"data/BodyDonor/downloads/n1/chaos_nii"
-data = Path.home()/"data/BodyDonor/downloads/n1/mri_gate/run_data"
+data = Path(os.environ["CHAOS_LEGACY_OUT"])/"run_data"
+data.mkdir(parents=True, exist_ok=True)
 settings = Settings(data_dir=data, database=DatabaseConfig(url=f"sqlite:///{data}/chaos.db"))
 
 # CHAOS 63=liver 126=kidney_right 189=kidney_left 252=spleen
@@ -65,9 +85,7 @@ for seq in ("T1DUAL","T2SPIR"):
         except Exception as e:
             results[cid] = {"error": f"{type(e).__name__}: {e}"}
             print(f"{cid} ERROR {e}", flush=True)
-# 默认不写 chaos_results.json（ts_out_f2 口径的权威结果，防覆盖）；显式 OUT 环境变量才写
-out = os.environ.get("CHAOS_GATE_OUT")
-if out:
-    json.dump(results, open(out, "w"), indent=1)
+# 结果只写 CHAOS_LEGACY_OUT（不写归档 mri_gate/chaos_results.json）
+json.dump(results, open(Path(os.environ["CHAOS_LEGACY_OUT"])/"chaos_gate_results.json", "w"), indent=1)
 print("CHAOSDONE")
 EOF
