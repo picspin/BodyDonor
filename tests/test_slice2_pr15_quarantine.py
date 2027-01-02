@@ -300,7 +300,8 @@ class TestDefaultConsumptionPath:
 
 
 class TestQuarantineUpdateFailClosed:
-    """C17/C2/C24：update_slice2_quarantine_status 用冻结阈值 + 完整验收，不信任 version.json。"""
+    """C17/C2/C24/[54]：入口 resolve_chaos_nifti_dir 整目录核验（版本+40 条+文件+哈希），
+    任一不符报错退出、零写入（不产生 repaired/geometry_passed/inference_eligible=true）。"""
 
     def _setup(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         mod = _load_script("update_slice2_quarantine_status.py")
@@ -315,6 +316,14 @@ class TestQuarantineUpdateFailClosed:
         monkeypatch.setattr("sys.argv", ["x", "--v2-dir", str(d)])
         return mod, d, q
 
+    def test_valid_dir_passes_and_writes(self, tmp_path: Path, monkeypatch) -> None:
+        mod, d, q = self._setup(tmp_path, monkeypatch)
+        assert mod.main() == 0
+        s = json.loads(q.read_text(encoding="utf-8"))["series"][0]
+        assert s["geometry_status_after_rebuild"] == "passed"
+        assert s["geometry_passed"] is True
+        assert s["inference_eligible"] is True
+
     def test_tampered_threshold_rejected(self, tmp_path: Path, monkeypatch) -> None:
         mod, d, q = self._setup(tmp_path, monkeypatch)
         before = q.read_text(encoding="utf-8")
@@ -325,21 +334,45 @@ class TestQuarantineUpdateFailClosed:
         assert q.read_text(encoding="utf-8") == before
 
     @pytest.mark.parametrize("patch", [{"pixel_layer_check": False}, {"residual_reread_mm": 5e-3}])
-    def test_acceptance_failure_marks_failed(self, tmp_path, monkeypatch, patch) -> None:
+    def test_acceptance_failure_rejected_no_write(self, tmp_path, monkeypatch, patch) -> None:
+        """[54] 逐 series 验收失败 → 报错退出、零写入（不再写 failed 状态）。"""
         mod, d, q = self._setup(tmp_path, monkeypatch)
+        before = q.read_text(encoding="utf-8")
         rep = json.loads((d / "convert_report.json").read_text(encoding="utf-8"))
         rep["1"]["T1DUAL"].update(patch)
         (d / "convert_report.json").write_text(json.dumps(rep), encoding="utf-8")
         assert mod.main() == 1
-        s = json.loads(q.read_text(encoding="utf-8"))["series"][0]
-        assert s["geometry_status_after_rebuild"] == "failed"
-        assert s["score_eligible"] is False
+        assert q.read_text(encoding="utf-8") == before
 
-    def test_missing_entry_marks_failed(self, tmp_path, monkeypatch) -> None:
+    def test_missing_entry_rejected_no_write(self, tmp_path, monkeypatch) -> None:
         mod, d, q = self._setup(tmp_path, monkeypatch)
+        before = q.read_text(encoding="utf-8")
         rep = json.loads((d / "convert_report.json").read_text(encoding="utf-8"))
         rep["1"].pop("T1DUAL")
         (d / "convert_report.json").write_text(json.dumps(rep), encoding="utf-8")
         assert mod.main() == 1
-        s = json.loads(q.read_text(encoding="utf-8"))["series"][0]
-        assert s["geometry_status_after_rebuild"] == "failed"
+        assert q.read_text(encoding="utf-8") == before
+
+    def test_wrong_conversion_version_rejected_no_write(self, tmp_path, monkeypatch) -> None:
+        """[54] conversion_version 不是 v2_mr_geometry → 拒绝。"""
+        mod, d, q = self._setup(tmp_path, monkeypatch)
+        before = q.read_text(encoding="utf-8")
+        ver = json.loads((d / "version.json").read_text(encoding="utf-8"))
+        ver["conversion_version"] = "v3_future"
+        (d / "version.json").write_text(json.dumps(ver), encoding="utf-8")
+        assert mod.main() == 1
+        assert q.read_text(encoding="utf-8") == before
+
+    def test_missing_file_rejected_no_write(self, tmp_path, monkeypatch) -> None:
+        mod, d, q = self._setup(tmp_path, monkeypatch)
+        before = q.read_text(encoding="utf-8")
+        (d / "chaos_1_T1DUAL_image.nii.gz").unlink()
+        assert mod.main() == 1
+        assert q.read_text(encoding="utf-8") == before
+
+    def test_hash_mismatch_rejected_no_write(self, tmp_path, monkeypatch) -> None:
+        mod, d, q = self._setup(tmp_path, monkeypatch)
+        before = q.read_text(encoding="utf-8")
+        (d / "chaos_1_T1DUAL_label.nii.gz").write_bytes(b"tampered")
+        assert mod.main() == 1
+        assert q.read_text(encoding="utf-8") == before

@@ -92,9 +92,18 @@ def main() -> int:
     from bodydonor.chaos_mr_geometry import (
         ChaosSourceError,
         check_version_threshold,
+        resolve_chaos_nifti_dir,
         series_acceptance_failures,
     )
 
+    try:
+        # 入口整目录核验（[54]）：版本号+冻结阈值+40 条+逐 series 验收+文件在盘+哈希
+        # 一致，任一不符报错退出、零写入（不产生 repaired/geometry_passed/
+        # inference_eligible=true）。
+        resolve_chaos_nifti_dir(args.v2_dir)
+    except ChaosSourceError as exc:
+        print(f"拒绝：{exc}")
+        return 1
     conv = json.loads(conv_p.read_text(encoding="utf-8"))
     ver = json.loads(ver_p.read_text(encoding="utf-8"))
     try:  # 阈值以冻结常量为准，不信任 version.json 可变值
