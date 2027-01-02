@@ -115,8 +115,9 @@ def main() -> int:
     def fingerprint_status(cid: str, rec: dict | None) -> tuple[str, str | None]:
         """结果 input/gt 指纹 vs convert_report image/label 指纹（仅 CHAOS）。
 
-        存量结果无 gt_sha256：显式记 gt_unrecorded（仍计分，逐例可查、版本记录列出），
-        image 指纹必须在且一致；任一已记录指纹不一致 → mismatch 排除。
+        指纹必须记录齐全且一致（fail-closed）：input_sha256 / gt_sha256 缺失或任一
+        与 convert_report 不一致 → mismatch 排除（不再有 gt_unrecorded 准入路径；
+        正式结果 2027-01-02 刷新后 90 例全部带 gt_sha256）。
         """
         if not cid.startswith("chaos_") or rec is None:
             return "not_applicable", None
@@ -124,13 +125,8 @@ def main() -> int:
         img, gt = rec.get("input_sha256"), rec.get("gt_sha256")
         if not img or img != e.get("image_sha256"):
             return "mismatch", "结果 input_sha256 与 convert_report image_sha256 不一致或缺失"
-        if gt is None:
-            # 存量口径：结果无 gt_sha256 → 以盘上 v2 label 实测哈希对 convert_report
-            lab = args.v2_dir / f"{cid}_label.nii.gz"
-            disk = hashlib.sha256(lab.read_bytes()).hexdigest() if lab.exists() else None
-            if disk is None or disk != e.get("label_sha256"):
-                return "mismatch", "结果无 gt_sha256 且盘上 label 与 convert_report 不一致/缺失"
-            return "gt_unrecorded", "存量结果未记录 gt_sha256（盘上 label 哈希已核对一致）"
+        if not gt:
+            return "mismatch", "结果未记录 gt_sha256（不可核验，与不一致同级排除）"
         if gt != e.get("label_sha256"):
             return "mismatch", "结果 gt_sha256 与 convert_report label_sha256 不一致"
         return "matched", None
@@ -150,10 +146,12 @@ def main() -> int:
             n_slices = rec.get("n_slices")
             i_status, i_reason = "passed", None
         f_status, f_reason = fingerprint_status(cid, rec)
-        # 评分资格：MIN_SLICES（<30 排除）、几何状态与输入指纹
+        # 评分资格：MIN_SLICES（<30 排除）、几何状态、输入指纹、可核验层数与有效分数
         if i_status != "passed":
             s_status, s_reason = "not_eligible", "推理未完成"
-        elif n_slices is not None and n_slices < MIN_SLICES:
+        elif n_slices is None:
+            s_status, s_reason = "excluded", "层数不可核验（记录无 n_slices）"
+        elif n_slices < MIN_SLICES:
             s_status, s_reason = (
                 "excluded",
                 f"层数 {n_slices} < MIN_SLICES={MIN_SLICES}（几何通过不绕过层数门禁）",
@@ -162,6 +160,8 @@ def main() -> int:
             s_status, s_reason = "excluded", f"几何未通过（{g_status}）"
         elif f_status == "mismatch":
             s_status, s_reason = "excluded", f"输入指纹不一致：{f_reason}"
+        elif not rec.get("mean") and rec.get("mean") != 0:
+            s_status, s_reason = "excluded", "有效分数缺失（记录无 mean）"
         else:
             s_status, s_reason = "scored", None
         per_case[cid] = {
@@ -195,7 +195,15 @@ def main() -> int:
         g_status, g_reason, g_res = geometry_status(cid)
         f_status, f_reason = fingerprint_status(cid, rec)
         n = rec.get("n_slices")
-        if n is not None and n < MIN_SLICES:
+        if n is None:
+            observation[cid] = {
+                "status": "excluded",
+                "reason": "层数不可核验（记录无 n_slices）",
+                "mean_dice": None,
+                "n_slices": None,
+                "geometry": g_status,
+            }
+        elif n < MIN_SLICES:
             observation[cid] = {
                 "status": "excluded",
                 "reason": f"层数 {n} < MIN_SLICES={MIN_SLICES}",
@@ -240,13 +248,9 @@ def main() -> int:
         "valid_calib_ids": valid,
         "valid_calib_hash": hashlib.sha256("\n".join(valid).encode()).hexdigest()[:16],
         "n_valid": len(valid),
-        "gt_fingerprint_unrecorded": sorted(
-            [c for c, v in per_case.items() if v["fingerprint"]["status"] == "gt_unrecorded"]
-            + [c for c, v in observation.items() if v.get("fingerprint") == "gt_unrecorded"]
-        ),
-        "gt_fingerprint_note": "存量 CHAOS 结果未记录 gt_sha256：image 指纹逐例对 "
-        "convert_report 核对一致，label 以盘上 v2 label 实测哈希对 convert_report 核验；"
-        "显式列出、不静默放行。新跑结果带 gt_sha256 后按一致性判定。",
+        "gt_fingerprint_note": "指纹准入 fail-closed：input_sha256/gt_sha256 缺失或任一与 "
+        "convert_report 不一致一律 mismatch 排除（gt_unrecorded 准入路径已退役；正式结果 "
+        "2027-01-02 刷新后 90 例全部带 gt_sha256，冻结名单内 20 例 + 观察 14 例全 matched）。",
         "n_frozen": len(per_case),
         "observation_cases": observation,
         "observation_note": "观察集不进有效校准清单：CHAOS T2SPIR 与未进冻结名单的 T1DUAL，"
@@ -384,12 +388,39 @@ def main() -> int:
         "AMOS 30 例门禁（eval/mri_gate.txt）不参与本报告的任何阈值调整。\n"
     )
 
-    # 修复前后对照（仅 T1DUAL 20 例，同一序列）
+    # 修复前后对照（仅 T1DUAL，同一序列）。资格判定与 per_case/observation 同源
+    # （几何 + 指纹）：几何失败/指纹不匹配的新结果不进差值；短序列（<MIN_SLICES）
+    # 有意保留在本附报（不进有效校准清单）。
+    def pair_eligible(cid: str, n_rec: dict) -> tuple[bool, str | None]:
+        if cid in per_case:
+            v = per_case[cid]
+            if v["geometry"]["status"] in ("failed", "missing"):
+                return False, f"几何未通过（{v['geometry']['status']}）"
+            if v["fingerprint"]["status"] == "mismatch":
+                return False, f"输入指纹不一致：{v['fingerprint']['reason']}"
+            if "error" in (n_rec or {}):
+                return False, "新结果为 error 记录"
+            return True, None
+        g_status, _, _ = geometry_status(cid)
+        f_status, f_reason = fingerprint_status(cid, n_rec or None)
+        if g_status in ("failed", "missing"):
+            return False, f"几何未通过（{g_status}）"
+        if f_status == "mismatch":
+            return False, f"输入指纹不一致：{f_reason}"
+        if "error" in (n_rec or {}):
+            return False, "新结果为 error 记录"
+        return True, None
+
     pairs = []
+    n_pair_ineligible: list[tuple[str, str]] = []
     for cid in sorted(old, key=lambda c: (int(c.removeprefix("chaos_").split("_")[0]), c)):
         o = old.get(cid) or {}
         n = new.get(cid) or {}
         if "mean" in o and "mean" in n:
+            ok, why = pair_eligible(cid, n)
+            if not ok:
+                n_pair_ineligible.append((cid, why or "不合格"))
+                continue
             pairs.append((cid, o["mean"], n["mean"], n["mean"] - o["mean"]))
     if pairs:
         lines.append("## 3. 几何修复前后的模型表现（独立结论，不作几何通过判据）\n")
@@ -403,6 +434,13 @@ def main() -> int:
             f"median {statistics.median(deltas):+.4f}、范围 "
             f"{min(deltas):+.4f}…{max(deltas):+.4f}。\n"
         )
+        if n_pair_ineligible:
+            lines.append("不合格未进差值（几何/指纹资格判定同 per_case）：\n")
+            lines.append("| 病例 | 原因 |")
+            lines.append("|---|---|")
+            for cid, why in n_pair_ineligible:
+                lines.append(f"| {cid} | {why} |")
+            lines.append("")
         lines.append(
             "残差已修复到 < 1e-3 mm 的 series 上，Dice 变化方向与量级如上；"
             "这是教师模型在新几何上的表现结论，几何通过与否由 A3 残差独立判定。\n"

@@ -256,15 +256,19 @@ def test_fingerprint_mismatch_excluded(tmp_path: Path, field: str) -> None:
 
 
 def test_legacy_result_without_gt_sha_checked_against_disk(tmp_path: Path) -> None:
-    """存量结果无 gt_sha256：盘上 label 哈希对 convert_report 一致 → 显式 gt_unrecorded 计分；
-    盘上缺失/不一致 → mismatch 排除（不静默放行）。"""
+    """[45] 存量结果无 gt_sha256：一律排除（与 mismatch 同级），不再有 gt_unrecorded 准入路径。"""
     import hashlib
 
     s2, v2 = _fixture(tmp_path)
     _edit(s2 / "chaos_new_results.json", lambda d: d["results"]["chaos_21_T1DUAL"].pop("gt_sha256"))
     assert _run(s2, v2).returncode == 0
-    assert _doc(s2)["cases"]["chaos_21_T1DUAL"]["fingerprint"]["status"] == "mismatch"
+    doc = _doc(s2)
+    c21 = doc["cases"]["chaos_21_T1DUAL"]
+    assert c21["fingerprint"]["status"] == "mismatch"
+    assert c21["score"]["status"] == "excluded"
+    assert "chaos_21_T1DUAL" not in doc["version_record"]["valid_calib_ids"]
 
+    # 盘上 label 与 convert_report 一致也不能救回：无 gt_sha256 即排除
     lab = v2 / "chaos_21_T1DUAL_label.nii.gz"
     lab.write_bytes(b"label")
     sha = hashlib.sha256(b"label").hexdigest()
@@ -272,6 +276,126 @@ def test_legacy_result_without_gt_sha_checked_against_disk(tmp_path: Path) -> No
     assert _run(s2, v2).returncode == 0
     doc = _doc(s2)
     c21 = doc["cases"]["chaos_21_T1DUAL"]
-    assert c21["fingerprint"]["status"] == "gt_unrecorded"
-    assert c21["score"]["status"] == "scored"
-    assert "chaos_21_T1DUAL" in doc["version_record"]["gt_fingerprint_unrecorded"]
+    assert c21["fingerprint"]["status"] == "mismatch"
+    assert c21["score"]["status"] == "excluded"
+    # gt_unrecorded 准入路径整体退役：无该状态、版本记录不再有该字段（或恒为空）
+    all_fp = {v["fingerprint"]["status"] for v in doc["cases"].values()}
+    all_fp |= {
+        v.get("fingerprint") for v in doc["version_record"]["observation_cases"].values()
+    }
+    assert "gt_unrecorded" not in all_fp
+    assert not doc["version_record"].get("gt_fingerprint_unrecorded")
+
+
+def test_observation_without_gt_sha_excluded(tmp_path: Path) -> None:
+    """[45] 观察集同样：无 gt_sha256 的记录不进 observed。"""
+    s2, v2 = _fixture(tmp_path)
+    _edit(s2 / "chaos_new_results.json", lambda d: d["results"]["chaos_21_T2SPIR"].pop("gt_sha256"))
+    assert _run(s2, v2).returncode == 0
+    obs = _doc(s2)["version_record"]["observation_cases"]["chaos_21_T2SPIR"]
+    assert obs["status"] == "excluded"
+    assert obs["mean_dice"] is None
+
+
+# ---------------------------------------------------------------------------
+# PR15 Copilot Fix2 批次 1（[46]）：有效分数与可核验层数齐备才 scored/observed
+# ---------------------------------------------------------------------------
+
+
+def test_amos_record_without_n_slices_not_scored(tmp_path: Path) -> None:
+    """[46] AMOS 记录缺 n_slices（{} 或仅 mean）不得标 scored 进 valid 清单。"""
+    s2, v2 = _fixture(tmp_path, include_all=False)
+    _edit(
+        s2 / "amos_calib_results.json",
+        lambda d: d["results"].update(
+            {"amos_0514": {"mean": 0.9, "per_class": {"liver": 0.9}, "input_sha256": "d" * 64}}
+        ),
+    )
+    assert _run(s2, v2).returncode == 0
+    doc = _doc(s2)
+    c = doc["cases"]["amos_0514"]
+    assert c["score"]["status"] != "scored"
+    assert c["score"]["reason"]
+    assert "amos_0514" not in doc["version_record"]["valid_calib_ids"]
+
+
+def test_headline_valid_count_equals_stats_n(tmp_path: Path) -> None:
+    """[46] 头条有效数与统计 n 必须一致：每个 scored 例都有可计入统计的 mean。"""
+    s2, v2 = _fixture(tmp_path, include_all=False)
+    _edit(
+        s2 / "amos_calib_results.json",
+        lambda d: d["results"].update({"amos_0514": {"mean": 0.9}}),
+    )
+    assert _run(s2, v2).returncode == 0
+    doc = _doc(s2)
+    valid_ids = doc["version_record"]["valid_calib_ids"]
+    n_with_mean = sum(
+        1 for c in valid_ids if doc["cases"][c]["mean_dice"] is not None
+    )
+    assert n_with_mean == len(valid_ids)
+
+
+def test_observation_without_n_slices_not_observed(tmp_path: Path) -> None:
+    """[46] 观察集缺 n_slices：不进 observed，显式排除。"""
+    s2, v2 = _fixture(tmp_path, include_all=False)
+    _edit(
+        s2 / "chaos_new_results.json",
+        lambda d: d["results"]["chaos_21_T2SPIR"].pop("n_slices"),
+    )
+    assert _run(s2, v2).returncode == 0
+    obs = _doc(s2)["version_record"]["observation_cases"]["chaos_21_T2SPIR"]
+    assert obs["status"] == "excluded"
+    assert obs["mean_dice"] is None
+
+
+# ---------------------------------------------------------------------------
+# PR15 Copilot Fix2 批次 1（[47]）：修复前后对照复用资格判定
+# ---------------------------------------------------------------------------
+
+
+def test_before_after_pairs_require_new_eligibility(tmp_path: Path) -> None:
+    """[47] 几何失败/指纹不匹配的新结果不进差值均值；合格短序列仍保留。"""
+
+    def pairs_in_table(text: str) -> set[str]:
+        ids = set()
+        in_sec = False
+        for ln in text.splitlines():
+            if ln.startswith("## 3."):
+                in_sec = True
+                continue
+            if ln.startswith("## "):
+                in_sec = False
+            if not in_sec:
+                continue
+            if "不合格未进差值" in ln:  # 第二张表（不合格清单）不算进差值
+                break
+            if ln.startswith("| chaos_"):
+                ids.add(ln.split("|")[1].strip())
+        return ids
+
+    # 基线：合格例（21 长序列、2 短序列）都在 §3 表
+    s2, v2 = _fixture(tmp_path, include_all=False)
+    assert _run(s2, v2).returncode == 0
+    assert pairs_in_table((s2 / "descriptive.md").read_text(encoding="utf-8")) == {
+        "chaos_21_T1DUAL",
+        "chaos_2_T1DUAL",
+    }
+    # 指纹不匹配的新结果不进差值
+    _edit(
+        s2 / "chaos_new_results.json",
+        lambda d: d["results"]["chaos_21_T1DUAL"].update({"gt_sha256": "9" * 64}),
+    )
+    assert _run(s2, v2).returncode == 0
+    assert pairs_in_table((s2 / "descriptive.md").read_text(encoding="utf-8")) == {
+        "chaos_2_T1DUAL"
+    }
+    # 几何失败的新结果同样不进差值（短序列合格例仍保留）
+    _edit(
+        s2 / "chaos_new_results.json",
+        lambda d: d["results"]["chaos_21_T1DUAL"].update({"gt_sha256": "f" * 64}),
+    )
+    _edit(v2 / "convert_report.json", lambda c: c["21"]["T1DUAL"].update(pixel_layer_check=False))
+    assert _run(s2, v2).returncode == 0
+    assert pairs_in_table((s2 / "descriptive.md").read_text(encoding="utf-8")) == {
+        "chaos_2_T1DUAL"
+    }
