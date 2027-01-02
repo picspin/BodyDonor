@@ -280,9 +280,7 @@ def test_legacy_result_without_gt_sha_checked_against_disk(tmp_path: Path) -> No
     assert c21["score"]["status"] == "excluded"
     # gt_unrecorded 准入路径整体退役：无该状态、版本记录不再有该字段（或恒为空）
     all_fp = {v["fingerprint"]["status"] for v in doc["cases"].values()}
-    all_fp |= {
-        v.get("fingerprint") for v in doc["version_record"]["observation_cases"].values()
-    }
+    all_fp |= {v.get("fingerprint") for v in doc["version_record"]["observation_cases"].values()}
     assert "gt_unrecorded" not in all_fp
     assert not doc["version_record"].get("gt_fingerprint_unrecorded")
 
@@ -329,9 +327,7 @@ def test_headline_valid_count_equals_stats_n(tmp_path: Path) -> None:
     assert _run(s2, v2).returncode == 0
     doc = _doc(s2)
     valid_ids = doc["version_record"]["valid_calib_ids"]
-    n_with_mean = sum(
-        1 for c in valid_ids if doc["cases"][c]["mean_dice"] is not None
-    )
+    n_with_mean = sum(1 for c in valid_ids if doc["cases"][c]["mean_dice"] is not None)
     assert n_with_mean == len(valid_ids)
 
 
@@ -386,9 +382,7 @@ def test_before_after_pairs_require_new_eligibility(tmp_path: Path) -> None:
         lambda d: d["results"]["chaos_21_T1DUAL"].update({"gt_sha256": "9" * 64}),
     )
     assert _run(s2, v2).returncode == 0
-    assert pairs_in_table((s2 / "descriptive.md").read_text(encoding="utf-8")) == {
-        "chaos_2_T1DUAL"
-    }
+    assert pairs_in_table((s2 / "descriptive.md").read_text(encoding="utf-8")) == {"chaos_2_T1DUAL"}
     # 几何失败的新结果同样不进差值（短序列合格例仍保留）
     _edit(
         s2 / "chaos_new_results.json",
@@ -396,6 +390,4 @@ def test_before_after_pairs_require_new_eligibility(tmp_path: Path) -> None:
     )
     _edit(v2 / "convert_report.json", lambda c: c["21"]["T1DUAL"].update(pixel_layer_check=False))
     assert _run(s2, v2).returncode == 0
-    assert pairs_in_table((s2 / "descriptive.md").read_text(encoding="utf-8")) == {
-        "chaos_2_T1DUAL"
-    }
+    assert pairs_in_table((s2 / "descriptive.md").read_text(encoding="utf-8")) == {"chaos_2_T1DUAL"}

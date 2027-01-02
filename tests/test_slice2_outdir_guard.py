@@ -8,7 +8,6 @@ mask。守卫在解析后、任何写盘前报错退出。
 from __future__ import annotations
 
 import importlib.util
-import json
 from pathlib import Path
 
 import pytest
@@ -69,7 +68,13 @@ def test_outdir_frozen_tree_real_layout(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(mod, "N1_DATA", n1)
     # 守卫树函数化（从 N1_DATA 派生），改 N1_DATA 后跟随
     monkeypatch.setattr(
-        mod, "_frozen_out_roots", lambda: [n1 / "mri_gate", n1 / "chaos_nii", n1 / "chaos_nii_v2" / "v2_mr_geometry"]
+        mod,
+        "_frozen_out_roots",
+        lambda: [
+            n1 / "mri_gate",
+            n1 / "chaos_nii",
+            n1 / "chaos_nii_v2" / "v2_mr_geometry",
+        ],
     )
     with pytest.raises(SystemExit):
         mod._check_out_dir(n1 / "mri_gate" / "x")

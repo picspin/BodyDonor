@@ -115,9 +115,10 @@ def main() -> int:
     def fingerprint_status(cid: str, rec: dict | None) -> tuple[str, str | None]:
         """结果 input/gt 指纹 vs convert_report image/label 指纹（仅 CHAOS）。
 
-        指纹必须记录齐全且一致（fail-closed）：input_sha256 / gt_sha256 缺失或任一
-        与 convert_report 不一致 → mismatch 排除（不再有 gt_unrecorded 准入路径；
-        正式结果 2027-01-02 刷新后 90 例全部带 gt_sha256）。
+        判定与 `chaos_record_eligibility`（build/supplement 共用）同源 fail-closed：
+        指纹记录齐全且一致才 matched；缺失或任一不一致 → mismatch 排除
+        （gt_unrecorded 准入路径已退役；正式结果 2027-01-02 刷新后 90 例全部带
+        gt_sha256）。
         """
         if not cid.startswith("chaos_") or rec is None:
             return "not_applicable", None

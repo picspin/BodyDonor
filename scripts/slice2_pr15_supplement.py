@@ -131,7 +131,8 @@ def pair_cases(chaos_new: dict, geo: dict) -> tuple[list[dict], list[dict]]:
         if case in excluded:
             ok.pop(case)
     return pairs, [
-        {"patient": case, "reason": why} for case, why in sorted(excluded.items(), key=lambda kv: int(kv[0]))
+        {"patient": case, "reason": why}
+        for case, why in sorted(excluded.items(), key=lambda kv: int(kv[0]))
     ]
 
 
@@ -348,9 +349,7 @@ def amos_dual_track(
                     pelvis_covered=covered,
                     has_teacher_channel=has_channel if cls_for_state == cls else False,
                 )
-            pred_vox = (
-                int(pmask.sum()) if (has_channel and not pred_missing) else None
-            )
+            pred_vox = int(pmask.sum()) if (has_channel and not pred_missing) else None
             dice = None
             if (
                 state == "labeled_present"

@@ -56,7 +56,13 @@ def test_pair_cases_requires_both_sequences_min_slices() -> None:
     }
 
     def rec(n: int) -> dict:
-        return {"n_slices": n, "mean": 0.8, "per_class": {}, "input_sha256": zero, "gt_sha256": zero}
+        return {
+            "n_slices": n,
+            "mean": 0.8,
+            "per_class": {},
+            "input_sha256": zero,
+            "gt_sha256": zero,
+        }
 
     res = {
         "chaos_1_T1DUAL": rec(35),
@@ -362,7 +368,9 @@ def test_pair_cases_rejects_fingerprint_and_geometry_failures() -> None:
         "chaos_2_T1DUAL": _elig_rec("chaos_2_T1DUAL", img="9"),
         "chaos_2_T2SPIR": _elig_rec("chaos_2_T2SPIR", n=36),
         # 无 gt_sha256
-        "chaos_3_T1DUAL": {k: v for k, v in _elig_rec("chaos_3_T1DUAL").items() if k != "gt_sha256"},
+        "chaos_3_T1DUAL": {
+            k: v for k, v in _elig_rec("chaos_3_T1DUAL").items() if k != "gt_sha256"
+        },
         "chaos_3_T2SPIR": _elig_rec("chaos_3_T2SPIR", n=36),
         # error 记录
         "chaos_4_T1DUAL": {**_elig_rec("chaos_4_T1DUAL"), "error": "boom"},
@@ -371,11 +379,7 @@ def test_pair_cases_rejects_fingerprint_and_geometry_failures() -> None:
         "chaos_5_T1DUAL": _elig_rec("chaos_5_T1DUAL"),
         "chaos_5_T2SPIR": _elig_rec("chaos_5_T2SPIR", n=36),
     }
-    geo = {
-        f"{i}_{seq}": _elig_entry()
-        for i in (1, 2, 3, 4, 5)
-        for seq in ("T1DUAL", "T2SPIR")
-    }
+    geo = {f"{i}_{seq}": _elig_entry() for i in (1, 2, 3, 4, 5) for seq in ("T1DUAL", "T2SPIR")}
     pairs, excluded = mod.pair_cases(res, geo)
     assert [p["patient"] for p in pairs] == ["1", "5"]
     # 不合格逐对显式计数并给原因
@@ -417,9 +421,7 @@ def test_main_amos_ids_exclude_error_records(tmp_path, monkeypatch) -> None:
     eligible, excluded = mod.eligible_amos_ids(res)
     assert eligible == ["amos_0001", "amos_0003"]
     assert excluded == [{"case_id": "amos_0002", "reason": "推理 error：gpu died"}]
-    dual = mod.amos_dual_track(
-        eligible, amos_root=root, ts_root=ts, meta_csv=meta
-    )
+    dual = mod.amos_dual_track(eligible, amos_root=root, ts_root=ts, meta_csv=meta)
     # 双轨 cells 只含合格例
     assert {c["case_id"] for c in dual["cells"]} == {"amos_0001", "amos_0003"}
 
