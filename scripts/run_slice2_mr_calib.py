@@ -229,10 +229,32 @@ def _pred_matches(ts_dir: Path, img_sha: str, prev: dict | None, local_dir: Path
     )
 
 
+def _frozen_out_roots() -> list[Path]:
+    """--out-dir 不得落入的冻结输入/只读归档树（[51]，与 legacy 双守卫同判定）。"""
+    return [
+        N1_DATA / "mri_gate",  # 历史归档（results/summary/ts_out 只读）
+        N1_DATA / "chaos_nii",  # legacy 只读归档
+        N1_DATA / "chaos_nii_v2" / "v2_mr_geometry",  # v2 冻结输入（含 convert 指纹）
+    ]
+
+
+def _check_out_dir(out_dir: Path) -> None:
+    """out-dir 解析后校验：指向冻结树（或其子目录）即报错退出（先于一切写盘）。"""
+    out = Path(out_dir).expanduser().resolve()
+    for guarded in _frozen_out_roots():
+        g = guarded.resolve()
+        if out == g or g in out.parents:
+            raise SystemExit(
+                f"--out-dir={out} 在冻结输入/只读归档 {g} 内（results/jsonl/ts_out 会写进"
+                "冻结树，重推清理可删归档 mask），拒绝；请用独立目录（如 slice2_eval）"
+            )
+
+
 def _run_group(group: str, out_dir: Path, limit: int) -> int:
     import nibabel as nib
     import numpy as np
 
+    _check_out_dir(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     results_p = out_dir / f"{group}_results.json"
     cases_p = out_dir / f"{group}_cases.jsonl"
