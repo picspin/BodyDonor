@@ -266,6 +266,24 @@ def main() -> int:
                 "fingerprint": f_status,
             }
 
+    # N8：注记计数按本次输入动态生成（不硬编码）
+    def _fp_tally(statuses: list[str]) -> dict[str, int]:
+        return {k: statuses.count(k) for k in ("matched", "mismatch")}
+
+    all_recs = [r for grp in (old, new, amos) for r in grp.values() if isinstance(r, dict)]
+    fp_counts = {
+        "frozen_chaos": _fp_tally(
+            [
+                v["fingerprint"]["status"]
+                for c, v in per_case.items()
+                if c.startswith("chaos_") and v["fingerprint"]["status"] != "not_applicable"
+            ]
+        ),
+        "observation": _fp_tally([fingerprint_status(c, new[c])[0] for c in observation]),
+        "results_with_gt_sha256": sum(1 for r in all_recs if r.get("gt_sha256")),
+        "results_total": len(all_recs),
+    }
+
     # 版本记录（A4）：内容哈希 + 转换版本 + 教师权重 + 推理配置
     version_record = {
         "calibration_version": "v2_mr_geometry_calib（切片 2）",
@@ -282,8 +300,13 @@ def main() -> int:
         "valid_calib_hash": hashlib.sha256("\n".join(valid).encode()).hexdigest()[:16],
         "n_valid": len(valid),
         "gt_fingerprint_note": "指纹准入 fail-closed：input_sha256/gt_sha256 缺失或任一与 "
-        "convert_report 不一致一律 mismatch 排除（gt_unrecorded 准入路径已退役；正式结果 "
-        "2027-01-02 刷新后 90 例全部带 gt_sha256，冻结名单内 20 例 + 观察 14 例全 matched）。",
+        "convert_report 不一致一律 mismatch 排除（gt_unrecorded 准入路径已退役）。本次输入："
+        f"结果记录带 gt_sha256 {fp_counts['results_with_gt_sha256']}/{fp_counts['results_total']}；"
+        f"冻结名单 CHAOS matched {fp_counts['frozen_chaos']['matched']}/"
+        f"{sum(fp_counts['frozen_chaos'].values())}；观察集 matched "
+        f"{fp_counts['observation']['matched']}/{sum(fp_counts['observation'].values())}"
+        "（计数按本次输入动态生成，逐例状态见 cases/observation_cases）。",
+        "gt_fingerprint_counts": fp_counts,
         "n_frozen": len(per_case),
         "observation_cases": observation,
         "observation_note": "观察集不进有效校准清单：CHAOS T2SPIR 与未进冻结名单的 T1DUAL，"

@@ -225,3 +225,44 @@ def test_n7_finite_path_unchanged(tmp_path: Path) -> None:
     row = json.loads((tmp_path / "o.json").read_text())["cases"]["chaos_1_T1DUAL"]
     assert r.returncode == 0 and row["ok"] is True and row["errors"] == []
     assert row["affine_max_abs_diff"] == 0.0 and math.isfinite(row["origin_max_abs_diff_mm"])
+
+
+# ------------------------------------------------------------------ N8 注记计数动态化
+
+
+def _note(s2: Path) -> str:
+    return _doc(s2)["version_record"]["gt_fingerprint_note"]
+
+
+def test_n8_note_counts_follow_input(tmp_path: Path) -> None:
+    """fixture：冻结名单内 CHAOS 记录 2 例（21/2）+ 观察 1 例（21 T2SPIR）全 matched。"""
+    s2, v2 = _fixture(tmp_path, include_all=False)
+    assert _run(s2, v2).returncode == 0
+    note = _note(s2)
+    for stale in ("90 例", "20 例", "14 例", "2027-01-02"):
+        assert stale not in note, stale
+    assert "冻结名单 CHAOS matched 2/2" in note
+    assert "观察集 matched 1/1" in note
+    fp = _doc(s2)["version_record"]["gt_fingerprint_counts"]
+    assert fp == {
+        "frozen_chaos": {"matched": 2, "mismatch": 0},
+        "observation": {"matched": 1, "mismatch": 0},
+        "results_with_gt_sha256": 3,  # 三组结果记录合计（old 2 + new 3 + amos 2）
+        "results_total": 7,
+    }
+
+
+def test_n8_note_counts_mismatch_rerun(tmp_path: Path) -> None:
+    s2, v2 = _fixture(tmp_path, include_all=False)
+    _edit(
+        s2 / "chaos_new_results.json",
+        lambda d: d["results"]["chaos_21_T1DUAL"].update({"gt_sha256": "9" * 64}),
+    )
+    _edit(s2 / "chaos_new_results.json", lambda d: d["results"]["chaos_21_T2SPIR"].pop("gt_sha256"))
+    assert _run(s2, v2).returncode == 0
+    note = _note(s2)
+    assert "冻结名单 CHAOS matched 1/2" in note
+    assert "观察集 matched 0/1" in note
+    fp = _doc(s2)["version_record"]["gt_fingerprint_counts"]
+    assert fp["frozen_chaos"] == {"matched": 1, "mismatch": 1}
+    assert fp["results_with_gt_sha256"] == 2
