@@ -84,6 +84,35 @@ def series_acceptance_failures(e: dict) -> list[str]:
     return bad
 
 
+def chaos_record_eligibility(cid: str, rec: dict | None, geo: dict) -> tuple[str, str | None]:
+    """切片 2 结果记录的统一资格判定（build / supplement 共用；fail-closed）。
+
+    返回 (状态, 原因)：状态 `eligible` 才可进有效校准清单 / 配对统计 / 双轨统计。
+    判定：结果记录存在且非 error、几何通过（CHAOS 依 convert_report，AMOS 沿既有
+    路径）、input/gt 指纹记录齐全且与 convert_report 一致。
+    """
+    if rec is None:
+        return "ineligible", "推理结果缺失"
+    if "error" in rec:
+        return "ineligible", f"推理 error：{str(rec['error'])[:200]}"
+    if not cid.startswith("chaos_"):
+        return "eligible", None  # AMOS：本切片未改动其转换入口
+    e = geo.get(cid.removeprefix("chaos_"))
+    if e is None:
+        return "ineligible", "convert_report 无该例（几何 missing）"
+    bad = series_acceptance_failures(e)
+    if bad:
+        return "ineligible", "几何未通过：" + "；".join(bad)
+    img, gt = rec.get("input_sha256"), rec.get("gt_sha256")
+    if not img or img != e.get("image_sha256"):
+        return "ineligible", "结果 input_sha256 与 convert_report image_sha256 不一致或缺失"
+    if not gt:
+        return "ineligible", "结果未记录 gt_sha256（不可核验）"
+    if gt != e.get("label_sha256"):
+        return "ineligible", "结果 gt_sha256 与 convert_report label_sha256 不一致"
+    return "eligible", None
+
+
 def resolve_chaos_nifti_dir(path: Path | None = None, *, verify_hashes: bool = True) -> Path:
     """解析并校验 CHAOS NIfTI 目录：必须是带版本记录的修复版，legacy chaos_nii 拒绝。
 

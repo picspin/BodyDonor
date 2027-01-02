@@ -102,18 +102,54 @@ def paired_stats(diffs: list[float]) -> dict:
     }
 
 
-def pair_cases(chaos_new: dict) -> list[dict]:
-    """同患者 14 对：同一 case 的 T1DUAL 与 T2SPIR 均 >= MIN_SLICES。"""
-    by: dict[str, dict[str, str]] = {}
+def pair_cases(chaos_new: dict, geo: dict) -> tuple[list[dict], list[dict]]:
+    """同患者配对：同一 case 的 T1DUAL 与 T2SPIR 均合格（几何+指纹+无 error）且
+    >= MIN_SLICES。返回 (pairs, excluded)：被资格判定排除的逐对显式列出
+    （短序列属层数门禁、不计入 excluded，仍留在 short_series 附报）。"""
+    from bodydonor.chaos_mr_geometry import chaos_record_eligibility
+
+    ok: dict[str, dict[str, str]] = {}
+    excluded: dict[str, str] = {}
     for cid, rec in chaos_new.items():
-        if rec.get("n_slices") is not None and rec["n_slices"] >= MIN_SLICES and "mean" in rec:
+        if rec.get("n_slices") is None or rec["n_slices"] < MIN_SLICES or "mean" not in rec:
+            continue  # 层数门禁/无分数：不算资格不合格（short_series 附报口径）
+        status, why = chaos_record_eligibility(cid, rec, geo)
+        if status != "eligible":
             _, case, seq = cid.split("_", 2)
-            by.setdefault(case, {})[seq] = cid
-    return [
-        {"patient": case, "t1": by[case]["T1DUAL"], "t2": by[case]["T2SPIR"]}
-        for case in sorted(by, key=int)
-        if "T1DUAL" in by[case] and "T2SPIR" in by[case]
+            if case not in ok.get(case, {}) or seq == "T1DUAL":
+                excluded[case] = f"{cid}：{why}"
+            continue
+        _, case, seq = cid.split("_", 2)
+        ok.setdefault(case, {})[seq] = cid
+    pairs = [
+        {"patient": case, "t1": ok[case]["T1DUAL"], "t2": ok[case]["T2SPIR"]}
+        for case in sorted(ok, key=int)
+        if "T1DUAL" in ok[case] and "T2SPIR" in ok[case]
     ]
+    # excluded 聚合到 patient 级：任一序列不合格 → 该患者不进配对
+    for case in list(ok):
+        if case in excluded:
+            ok.pop(case)
+    return pairs, [
+        {"patient": case, "reason": why} for case, why in sorted(excluded.items(), key=lambda kv: int(kv[0]))
+    ]
+
+
+def eligible_amos_ids(amos_res: dict) -> tuple[list[str], list[dict]]:
+    """AMOS 双轨资格：error 记录不进统计（无指纹/几何判定，AMOS 沿既有转换路径）。
+
+    返回 (合格 id 列表, 被排除逐例)。
+    """
+    eligible: list[str] = []
+    excluded: list[dict] = []
+    for cid, rec in sorted(amos_res.items()):
+        if cid.startswith("chaos_"):
+            continue
+        if rec and "error" in rec:
+            excluded.append({"case_id": cid, "reason": f"推理 error：{str(rec['error'])[:200]}"})
+            continue
+        eligible.append(cid)
+    return eligible, excluded
 
 
 def paired_by_organ(chaos_new: dict, pairs: list[dict]) -> dict:
@@ -421,10 +457,18 @@ def main() -> int:
     amos_res = json.loads(
         (args.slice2_dir / "amos_calib_results.json").read_text(encoding="utf-8")
     )["results"]
-    pairs = pair_cases(chaos_new)
+    from bodydonor.chaos_mr_geometry import resolve_chaos_nifti_dir
+
+    conv = json.loads(
+        (
+            resolve_chaos_nifti_dir(N1_DATA / "chaos_nii_v2/v2_mr_geometry") / "convert_report.json"
+        ).read_text(encoding="utf-8")
+    )
+    geo = {f"{case}_{seq}": e for case, seqs in conv.items() for seq, e in seqs.items()}
+    pairs, pair_excluded = pair_cases(chaos_new, geo)
     stats = paired_by_organ(chaos_new, pairs)
     case_diffs = [chaos_new[p["t2"]]["mean"] - chaos_new[p["t1"]]["mean"] for p in pairs]
-    amos_ids = [cid for cid in amos_res if not cid.startswith("chaos_")]
+    amos_ids, amos_excluded = eligible_amos_ids(amos_res)
     ts_dirs = amos_pred_dirs({c: amos_res[c] for c in amos_ids}, args.slice2_dir / "ts_out")
     dual = amos_dual_track(
         sorted(amos_ids),
@@ -450,13 +494,14 @@ def main() -> int:
             "min_slices": MIN_SLICES,
             "n_pairs": len(pairs),
             "pairs": pairs,
+            "eligibility_excluded": pair_excluded,
             "ci_method": "配对 t 分布 95% 置信区间（scipy.stats.t.ppf）；"
             "符号检验为精确二项检验（p=0.5）",
             "per_organ": stats,
             "case_mean_diff": paired_stats(case_diffs),
         },
         "short_series": short_series_report(chaos_new, args.src_root),
-        "amos_dual_track": dual,
+        "amos_dual_track": {**dual, "eligibility_excluded": amos_excluded},
     }
     out_path = args.out or (args.slice2_dir / "pr15_supplement.json")
     out_path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

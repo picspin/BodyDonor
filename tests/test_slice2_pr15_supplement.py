@@ -11,6 +11,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "eval/mri_sequence_sensitive.json"
+COMMON4 = ("liver", "kidney_right", "kidney_left", "spleen")
 
 
 def _load():
@@ -41,16 +42,35 @@ def test_paired_stats_values_and_sign_test() -> None:
 
 def test_pair_cases_requires_both_sequences_min_slices() -> None:
     mod = _load()
-    res = {
-        "chaos_1_T1DUAL": {"n_slices": 35, "mean": 0.8, "per_class": {}},
-        "chaos_1_T2SPIR": {"n_slices": 36, "mean": 0.9, "per_class": {}},
-        "chaos_2_T1DUAL": {"n_slices": 26, "mean": 0.8, "per_class": {}},
-        "chaos_2_T2SPIR": {"n_slices": 26, "mean": 0.9, "per_class": {}},
-        "chaos_3_T1DUAL": {"n_slices": 30, "mean": 0.8, "per_class": {}},
-        "chaos_3_T2SPIR": {"n_slices": 29, "mean": 0.9, "per_class": {}},
+    zero = "0" * 64
+    e = {
+        "n_slices": 30,
+        "n_slices_with_gt": 30,
+        "pixel_layer_check": True,
+        "gt_layer_check": True,
+        "gt_covers_all_layers": True,
+        "residual_after_mm": 1e-5,
+        "residual_reread_mm": 1e-5,
+        "image_sha256": zero,
+        "label_sha256": zero,
     }
-    pairs = mod.pair_cases(res)
+
+    def rec(n: int) -> dict:
+        return {"n_slices": n, "mean": 0.8, "per_class": {}, "input_sha256": zero, "gt_sha256": zero}
+
+    res = {
+        "chaos_1_T1DUAL": rec(35),
+        "chaos_1_T2SPIR": rec(36),
+        "chaos_2_T1DUAL": rec(26),
+        "chaos_2_T2SPIR": rec(26),
+        "chaos_3_T1DUAL": rec(30),
+        "chaos_3_T2SPIR": rec(29),
+    }
+    geo = {f"{i}_{s}": e for i in (1, 2, 3) for s in ("T1DUAL", "T2SPIR")}
+    pairs, excluded = mod.pair_cases(res, geo)
     assert pairs == [{"patient": "1", "t1": "chaos_1_T1DUAL", "t2": "chaos_1_T2SPIR"}]
+    # 2/3 层数门禁不算资格不合格
+    assert excluded == []
 
 
 def test_gt_state_five_categories() -> None:
@@ -299,3 +319,106 @@ def test_reused_dir_read_in_dual_track(tmp_path: Path) -> None:
         ts_dirs={"amos_0001": moved},
     )["classes"]["prostate"]
     assert pr["prediction_missing_n"] == 0 and pr["confirmed_absent_fp_n"] == 1
+
+
+# ---------------------------------------------------------------------------
+# PR15 Copilot Fix2 批次 1（[53]）：配对/双轨复用统一资格判定
+# ---------------------------------------------------------------------------
+
+
+def _elig_entry(sha_img: str = "a", sha_lab: str = "f") -> dict:
+    """完整验收通过的 convert_report 条目。"""
+    return {
+        "n_slices": 30,
+        "n_slices_with_gt": 30,
+        "pixel_layer_check": True,
+        "gt_layer_check": True,
+        "gt_covers_all_layers": True,
+        "residual_after_mm": 1e-5,
+        "residual_reread_mm": 1e-5,
+        "image_sha256": sha_img * 64,
+        "label_sha256": sha_lab * 64,
+    }
+
+
+def _elig_rec(cid: str, img: str = "a", gt: str = "f", n: int = 35) -> dict:
+    return {
+        "case_id": cid,
+        "mean": 0.8,
+        "per_class": {c: 0.8 for c in COMMON4},
+        "n_slices": n,
+        "input_sha256": img * 64,
+        "gt_sha256": gt * 64,
+    }
+
+
+def test_pair_cases_rejects_fingerprint_and_geometry_failures() -> None:
+    """[53] 指纹不一致/几何失败/无指纹的病例不进配对统计；不合格显式计数。"""
+    mod = _load()
+    res = {
+        "chaos_1_T1DUAL": _elig_rec("chaos_1_T1DUAL"),
+        "chaos_1_T2SPIR": _elig_rec("chaos_1_T2SPIR", n=36),
+        # 指纹不匹配
+        "chaos_2_T1DUAL": _elig_rec("chaos_2_T1DUAL", img="9"),
+        "chaos_2_T2SPIR": _elig_rec("chaos_2_T2SPIR", n=36),
+        # 无 gt_sha256
+        "chaos_3_T1DUAL": {k: v for k, v in _elig_rec("chaos_3_T1DUAL").items() if k != "gt_sha256"},
+        "chaos_3_T2SPIR": _elig_rec("chaos_3_T2SPIR", n=36),
+        # error 记录
+        "chaos_4_T1DUAL": {**_elig_rec("chaos_4_T1DUAL"), "error": "boom"},
+        "chaos_4_T2SPIR": _elig_rec("chaos_4_T2SPIR", n=36),
+        # 全合格
+        "chaos_5_T1DUAL": _elig_rec("chaos_5_T1DUAL"),
+        "chaos_5_T2SPIR": _elig_rec("chaos_5_T2SPIR", n=36),
+    }
+    geo = {
+        f"{i}_{seq}": _elig_entry()
+        for i in (1, 2, 3, 4, 5)
+        for seq in ("T1DUAL", "T2SPIR")
+    }
+    pairs, excluded = mod.pair_cases(res, geo)
+    assert [p["patient"] for p in pairs] == ["1", "5"]
+    # 不合格逐对显式计数并给原因
+    assert {e["patient"] for e in excluded} == {"2", "3", "4"}
+    for e in excluded:
+        assert e["reason"]
+    reasons = {e["patient"]: e["reason"] for e in excluded}
+    assert "input_sha256" in reasons["2"]
+    assert "gt_sha256" in reasons["3"]
+    assert "error" in reasons["4"]
+
+
+def test_pair_cases_short_series_still_paired_with_eligibility() -> None:
+    """[53] 合格短序列（<MIN_SLICES）仍被层数门禁排除在配对外（与 build scored 同口径）。"""
+    mod = _load()
+    res = {
+        "chaos_1_T1DUAL": _elig_rec("chaos_1_T1DUAL", n=26),
+        "chaos_1_T2SPIR": _elig_rec("chaos_1_T2SPIR", n=36),
+        "chaos_2_T1DUAL": _elig_rec("chaos_2_T1DUAL"),
+        "chaos_2_T2SPIR": _elig_rec("chaos_2_T2SPIR", n=36),
+    }
+    geo = {f"{i}_{seq}": _elig_entry() for i in (1, 2) for seq in ("T1DUAL", "T2SPIR")}
+    pairs, excluded = mod.pair_cases(res, geo)
+    assert [p["patient"] for p in pairs] == ["2"]
+    # 短序列不算"不合格"，不计入 excluded（仍留在 short_series 附报）
+    assert not any(e["patient"] == "1" for e in excluded)
+
+
+def test_main_amos_ids_exclude_error_records(tmp_path, monkeypatch) -> None:
+    """[53] AMOS 分支：error 记录不进双轨统计，显式计数。"""
+    mod = _load()
+    ids = ("amos_0001", "amos_0002", "amos_0003")
+    root, ts, meta = _fake_amos(tmp_path, with_gt=ids, pred_prostate={"amos_0001": 8})
+    res = {
+        "amos_0001": {"mean": 0.8, "n_slices": 72},
+        "amos_0002": {"error": "gpu died", "n_slices": 72},
+        "amos_0003": {"mean": 0.7, "n_slices": 64},
+    }
+    eligible, excluded = mod.eligible_amos_ids(res)
+    assert eligible == ["amos_0001", "amos_0003"]
+    assert excluded == [{"case_id": "amos_0002", "reason": "推理 error：gpu died"}]
+    dual = mod.amos_dual_track(
+        eligible, amos_root=root, ts_root=ts, meta_csv=meta
+    )
+    # 双轨 cells 只含合格例
+    assert {c["case_id"] for c in dual["cells"]} == {"amos_0001", "amos_0003"}
