@@ -84,6 +84,11 @@ def main() -> int:
     final_dir = args.out_root / CONVERSION_VERSION
     if args.audit_only:
         return _build(args, final_dir, stage=None)
+    # N2：任何 mkdir/暂存/发布前，out-root 与发布目标解析后不得落在冻结/归档树内
+    from bodydonor.frozen_paths import assert_not_frozen
+
+    assert_not_frozen(args.out_root, what="--out-root")
+    assert_not_frozen(final_dir, what="发布目录")
     args.out_root.mkdir(parents=True, exist_ok=True)
     # 暂存目录与正式目录同父（同文件系统）→ rename 原子发布
     stage = Path(tempfile.mkdtemp(prefix=f".{CONVERSION_VERSION}.staging-", dir=args.out_root))

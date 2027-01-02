@@ -45,6 +45,33 @@ def _require_legacy_opt_in(cond: str, dest: str) -> None:
         )
 
 
+N1_DATA = Path("/home/gogvf/data/BodyDonor/downloads/n1")
+
+
+def _frozen_paths():
+    """共享冻结名单/判定（src/bodydonor/frozen_paths.py）：按文件加载——本脚本 sys.path
+    指向 total-mr worktree，其 bodydonor 包不含该模块。"""
+    import importlib.util
+
+    f = Path(__file__).resolve().parents[1] / "src/bodydonor/frozen_paths.py"
+    spec = importlib.util.spec_from_file_location("_bd_frozen_paths", f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _guard_roots() -> list[Path]:
+    """共享名单（含 v2_mr_geometry，N3）+ 本脚本的归档/legacy 常量。"""
+    return [*_frozen_paths().frozen_roots(N1_DATA), MRI_GATE_ARCHIVE, CHAOS_DIR]
+
+
+def _check_target(path: Path, what: str) -> None:
+    fp = _frozen_paths()
+    g = fp.frozen_hit(path, _guard_roots())
+    if g is not None:
+        raise SystemExit(f"{what}={Path(path).resolve()} 在冻结输入/只读归档 {g} 内，拒绝")
+
+
 # mri_gate/ 是历史归档（results/summary/jsonl/DB/storage/ts_out_f2）：只读，本脚本绝不写入
 MRI_GATE_ARCHIVE = Path("/home/gogvf/data/BodyDonor/downloads/n1/mri_gate")
 
@@ -59,11 +86,8 @@ def _legacy_out_paths() -> dict[str, Path]:
             "历史复现须设 CHAOS_LEGACY_OUT=<独立新目录>；mri_gate/ 归档只作输入、不写回"
         )
     out = Path(raw).expanduser().resolve()
-    for guarded in (MRI_GATE_ARCHIVE, CHAOS_DIR):
-        g = guarded.resolve()
-        if out == g or g in out.parents:
-            raise SystemExit(f"CHAOS_LEGACY_OUT={out} 在只读归档 {g} 内，拒绝")
-    return {
+    _check_target(out, "CHAOS_LEGACY_OUT")
+    paths = {
         "root": out,
         "data": out / "run_data",
         "ts_out": out / "ts_out_f2",
@@ -72,6 +96,9 @@ def _legacy_out_paths() -> dict[str, Path]:
         # 逐例增量落盘：断线重跑时跳过已完成例（只读本目录，不读归档 jsonl）
         "cases_jsonl": out / "chaos_rerun_f2_cases.jsonl",
     }
+    for k, p in paths.items():  # N4：具体写入目标（含预置符号链接）先于一切写盘核验
+        _check_target(p, f"CHAOS_LEGACY_OUT/{k}")
+    return paths
 
 
 # 共享 GPU 锁（与 segment_series 的 run_data 锁不同；批量推理互斥须用同一把）
@@ -120,6 +147,7 @@ def main() -> None:
                 continue
             try:
                 out_dir = ts_out_root / cid
+                _check_target(out_dir, "ts_out_f2/<cid>")  # N4
                 out_dir.mkdir(parents=True, exist_ok=True)
                 job_id = f"f2-{cid}"
                 lock = acquire(

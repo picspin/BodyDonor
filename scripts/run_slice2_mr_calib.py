@@ -230,12 +230,17 @@ def _pred_matches(ts_dir: Path, img_sha: str, prev: dict | None, local_dir: Path
 
 
 def _frozen_out_roots() -> list[Path]:
-    """--out-dir 不得落入的冻结输入/只读归档树（[51]，与 legacy 双守卫同判定）。"""
-    return [
-        N1_DATA / "mri_gate",  # 历史归档（results/summary/ts_out 只读）
-        N1_DATA / "chaos_nii",  # legacy 只读归档
-        N1_DATA / "chaos_nii_v2" / "v2_mr_geometry",  # v2 冻结输入（含 convert 指纹）
-    ]
+    """冻结输入/只读归档树：名单单一来源 bodydonor.frozen_paths（N4，三入口共用）。"""
+    from bodydonor.frozen_paths import frozen_roots
+
+    return frozen_roots(N1_DATA)
+
+
+def _check_target(path: Path, what: str) -> None:
+    """具体写入/删除目标解析后（跟随符号链接）不得落在冻结树内（N4）。"""
+    from bodydonor.frozen_paths import assert_not_frozen
+
+    assert_not_frozen(path, what=what, roots=_frozen_out_roots())
 
 
 def _check_out_dir(out_dir: Path) -> None:
@@ -255,9 +260,15 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
     import numpy as np
 
     _check_out_dir(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
     results_p = out_dir / f"{group}_results.json"
     cases_p = out_dir / f"{group}_cases.jsonl"
+    for tgt, what in (
+        (results_p, "结果文件"),
+        (cases_p, "逐例 jsonl"),
+        (out_dir / "ts_out", "ts_out"),
+    ):
+        _check_target(tgt, what)  # N4：先于一切写盘
+    out_dir.mkdir(parents=True, exist_ok=True)
     done: dict[str, dict] = {}
     if cases_p.exists():
         for line in cases_p.read_text(encoding="utf-8").splitlines():
@@ -354,6 +365,7 @@ def _run_group(group: str, out_dir: Path, limit: int) -> int:
         }
         try:
             if not _pred_matches(ts_dir, img_sha, prev, local_dir):
+                _check_target(ts_dir, "预测目录")  # N4：清理/重推前；只读复用分支不经此处
                 ts_dir.mkdir(parents=True, exist_ok=True)
                 for stale in ts_dir.glob("*.nii.gz"):  # 内容变：清旧预测，强制重推
                     stale.unlink()

@@ -8,17 +8,17 @@ if [ "${CHAOS_ALLOW_LEGACY:-}" != "1" ]; then
   exit 2
 fi
 # mri_gate/ 归档（results/summary/DB/storage）只读：输出须落 CHAOS_LEGACY_OUT 独立新目录
-ARCHIVE="$HOME/data/BodyDonor/downloads/n1/mri_gate"
-LEGACY_IN="$HOME/data/BodyDonor/downloads/n1/chaos_nii"
 if [ -z "${CHAOS_LEGACY_OUT:-}" ]; then
   echo "须设 CHAOS_LEGACY_OUT=<独立新目录>；mri_gate/ 归档只作输入、不写回" >&2
   exit 2
 fi
 OUT_ABS=$(realpath -m "$CHAOS_LEGACY_OUT")
-for g in "$ARCHIVE" "$LEGACY_IN"; do
-  G=$(realpath -m "$g")
-  case "$OUT_ABS/" in "$G"/*) echo "CHAOS_LEGACY_OUT=$OUT_ABS 在只读归档 $G 内，拒绝" >&2; exit 2;; esac
-done
+# N3/N4：冻结/归档名单与判定单一来源 src/bodydonor/frozen_paths.py（仅标准库，直接按文件调用）；
+# 输出根 + 下方 heredoc 的全部写入目标（解析跟随预置符号链接）先于一切写盘核验
+REPO_DIR=$(cd "$(dirname "$0")/.." && pwd)
+python3 "$REPO_DIR/src/bodydonor/frozen_paths.py" --n1 "$HOME/data/BodyDonor/downloads/n1" \
+  "$OUT_ABS" "$OUT_ABS/run_data" "$OUT_ABS/run_data/chaos.db" "$OUT_ABS/run_data/storage" \
+  "$OUT_ABS/chaos_gate_results.json" || exit 2
 export CHAOS_LEGACY_OUT="$OUT_ABS"
 if [ -n "$1" ]; then while kill -0 "$1" 2>/dev/null; do sleep 10; done; fi
 exec ~/work/BodyDonor/.venv/bin/python - <<'EOF'
